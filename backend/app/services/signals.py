@@ -13,6 +13,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import NewsItem, NewsSymbolMap, TickerSignalDaily
+from app.services.market_clock import news_available_at
 from app.services.sentiment import engine
 from app.services.symbols import canonical
 
@@ -189,6 +190,8 @@ async def score_pending(session: AsyncSession, limit: int = 80) -> list[str]:
         item.event_type = event
         item.importance = importance
         item.embedding_json = embedding
+        if item.available_at is None:
+            item.available_at = news_available_at(item.published_at)
         session.add(item)
         affected.update(symbols)
         for symbol in symbols:
@@ -209,10 +212,13 @@ def _et_date(dt: datetime):
 async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 180) -> int:
     symbol = canonical(symbol)
     cutoff = datetime.utcnow() - timedelta(days=days)
+    await session.execute(delete(TickerSignalDaily).where(TickerSignalDaily.symbol == symbol))
+    await session.commit()
     rows = (
         await session.execute(
             select(
                 NewsItem.published_at,
+                NewsItem.available_at,
                 NewsItem.sentiment,
                 NewsItem.novelty,
                 NewsItem.event_type,
@@ -231,10 +237,11 @@ async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 
         return 0
 
     records = []
-    for published_at, sentiment, novelty, event, importance in rows:
+    for published_at, available_at, sentiment, novelty, event, importance in rows:
+        effective = available_at or news_available_at(published_at)
         records.append(
             {
-                "date": _et_date(published_at),
+                "date": _et_date(effective),
                 "sentiment": float(sentiment or 0),
                 "novelty": float(novelty or 0),
                 "event": event or "general",

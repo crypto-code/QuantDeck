@@ -119,6 +119,10 @@ async def profile(symbol: str) -> dict[str, Any] | None:
     return await _get("/stock/profile2", {"symbol": symbol})
 
 
+async def basic_financials(symbol: str) -> dict[str, Any] | None:
+    return await _get("/stock/metric", {"symbol": symbol, "metric": "all"})
+
+
 async def recommendation_trends(symbol: str) -> list[dict[str, Any]]:
     data = await _get("/stock/recommendation", {"symbol": symbol})
     return data or []

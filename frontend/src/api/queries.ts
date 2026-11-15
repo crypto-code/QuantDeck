@@ -6,15 +6,18 @@ import type {
   AuthResponse,
   Bar,
   Insight,
+  MacroItem,
   MarketOverview,
   MarketState,
   EnsembleSummary,
+  Fundamentals,
   ModelRun,
   Movers,
   NewsItem,
   NewsPage,
   Prediction,
   SearchResult,
+  SignalDay,
   SyncStatus,
   SystemHealth,
   TickerSummary,
@@ -27,6 +30,7 @@ import type {
 export const keys = {
   watchlist: ["watchlist"] as const,
   overview: ["market", "overview"] as const,
+  macro: ["market", "macro"] as const,
   marketStatus: ["market", "status"] as const,
   movers: (symbols: string) => ["market", "movers", symbols] as const,
   search: (q: string) => ["search", q] as const,
@@ -98,7 +102,17 @@ export function useMarketOverview() {
   return useQuery({
     queryKey: keys.overview,
     queryFn: () => api.get<MarketOverview>("/api/market/overview"),
+    staleTime: 20_000,
     refetchInterval: 30_000,
+  });
+}
+
+export function useMacro() {
+  return useQuery({
+    queryKey: keys.macro,
+    queryFn: () => api.get<{ items: MacroItem[]; as_of: string }>("/api/market/macro"),
+    staleTime: 60_000,
+    refetchInterval: 120_000,
   });
 }
 
@@ -187,10 +201,21 @@ export function useTechnicals(symbol: string) {
 export function useFundamentals(symbol: string) {
   return useQuery({
     queryKey: keys.fundamentals(symbol),
-    queryFn: () =>
-      api.get<Record<string, string | number | null>>(`/api/tickers/${symbol}/fundamentals`),
+    queryFn: () => api.get<Fundamentals>(`/api/tickers/${symbol}/fundamentals`),
     enabled: Boolean(symbol),
     staleTime: 600_000,
+  });
+}
+
+export function useRefreshFundamentals() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (symbol: string) =>
+      api.get<Fundamentals>(`/api/tickers/${symbol}/fundamentals${qs({ refresh: true })}`),
+    onSuccess: (data, symbol) => {
+      qc.setQueryData(keys.fundamentals(symbol), data);
+      qc.invalidateQueries({ queryKey: keys.earnings(symbol) });
+    },
   });
 }
 
@@ -215,14 +240,14 @@ export function useTickerNews(symbol: string) {
   });
 }
 
-export function useSignals(symbol: string) {
+export function useSignals(symbol: string, enabled = true) {
   return useQuery({
     queryKey: keys.signals(symbol),
     queryFn: () =>
-      api.get<{ symbol: string; items: Record<string, number | string>[] }>(
+      api.get<{ symbol: string; items: SignalDay[] }>(
         `/api/tickers/${symbol}/signals`,
       ),
-    enabled: Boolean(symbol),
+    enabled: Boolean(symbol) && enabled,
     staleTime: 120_000,
   });
 }
@@ -275,6 +300,7 @@ export function useNewsUnread() {
   return useQuery({
     queryKey: keys.newsUnread,
     queryFn: () => api.get<{ unread: number }>("/api/news/unread-count"),
+    staleTime: 45_000,
     refetchInterval: 60_000,
   });
 }
@@ -313,6 +339,7 @@ export function useAlerts(limit = 60) {
   return useQuery({
     queryKey: [...keys.alerts, limit],
     queryFn: () => api.get<{ items: AlertItem[]; unread: number }>(`/api/alerts${qs({ limit })}`),
+    staleTime: 20_000,
     refetchInterval: 30_000,
   });
 }
@@ -378,7 +405,12 @@ export function useTrainingJobs() {
   return useQuery({
     queryKey: keys.jobs,
     queryFn: () => api.get<{ items: TrainingJob[] }>("/api/ml/jobs"),
-    refetchInterval: 5_000,
+    // Poll fast only while a job is actively running; otherwise 30s is plenty
+    refetchInterval: (query) => {
+      const items = query.state.data?.items ?? [];
+      const busy = items.some((j) => j.status === "running" || j.status === "pending");
+      return busy ? 3_000 : 30_000;
+    },
   });
 }
 

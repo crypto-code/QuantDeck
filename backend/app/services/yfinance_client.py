@@ -8,6 +8,7 @@ import pandas as pd
 import yfinance as yf
 
 from app.services.cache import cache
+from app.services.fundamental_schema import normalize_yahoo_info
 from app.utils import safe_float
 
 log = logging.getLogger(__name__)
@@ -113,48 +114,27 @@ def _info_sync(symbol: str) -> dict[str, Any]:
     try:
         ticker = yf.Ticker(symbol)
         info = ticker.info or {}
-        return {
-            "symbol": symbol.upper(),
-            "name": info.get("longName") or info.get("shortName") or "",
-            "sector": info.get("sector") or "",
-            "industry": info.get("industry") or "",
-            "summary": info.get("longBusinessSummary") or "",
-            "market_cap": safe_float(info.get("marketCap")),
-            "pe_ratio": safe_float(info.get("trailingPE")),
-            "forward_pe": safe_float(info.get("forwardPE")),
-            "eps": safe_float(info.get("trailingEps")),
-            "dividend_yield": safe_float(info.get("dividendYield")),
-            "beta": safe_float(info.get("beta")),
-            "fifty_two_week_high": safe_float(info.get("fiftyTwoWeekHigh")),
-            "fifty_two_week_low": safe_float(info.get("fiftyTwoWeekLow")),
-            "fifty_day_average": safe_float(info.get("fiftyDayAverage")),
-            "two_hundred_day_average": safe_float(info.get("twoHundredDayAverage")),
-            "target_mean_price": safe_float(info.get("targetMeanPrice")),
-            "target_high_price": safe_float(info.get("targetHighPrice")),
-            "target_low_price": safe_float(info.get("targetLowPrice")),
-            "recommendation": info.get("recommendationKey") or "",
-            "analyst_count": info.get("numberOfAnalystOpinions"),
-            "shares_outstanding": safe_float(info.get("sharesOutstanding")),
-            "float_shares": safe_float(info.get("floatShares")),
-            "avg_volume": safe_float(info.get("averageVolume")),
-            "employees": info.get("fullTimeEmployees"),
-            "website": info.get("website") or "",
-            "exchange": info.get("exchange") or "",
-            "currency": info.get("currency") or "USD",
-            "quote_type": info.get("quoteType") or "EQUITY",
-        }
+        normalized = normalize_yahoo_info(info)
+        normalized["symbol"] = symbol.upper()
+        normalized["quote_type"] = info.get("quoteType") or "EQUITY"
+        normalized["fifty_day_average"] = safe_float(info.get("fiftyDayAverage"))
+        normalized["two_hundred_day_average"] = safe_float(info.get("twoHundredDayAverage"))
+        normalized["avg_volume"] = safe_float(info.get("averageVolume"))
+        return normalized
     except Exception as exc:  # pragma: no cover
         log.warning("yfinance info failed for %s: %s", symbol, exc)
         return {"symbol": symbol.upper()}
 
 
-async def fetch_info(symbol: str) -> dict[str, Any]:
+async def fetch_info(symbol: str, refresh: bool = False) -> dict[str, Any]:
     key = f"yf:info:{symbol}"
-    cached = cache.get(key)
-    if cached is not None:
-        return cached
+    if not refresh:
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
     info = await asyncio.to_thread(_info_sync, symbol)
-    cache.set(key, info, ttl=3600)
+    if info.get("name"):
+        cache.set(key, info, ttl=3600)
     return info
 
 
@@ -183,13 +163,15 @@ def _earnings_sync(symbol: str) -> list[dict[str, Any]]:
         return []
 
 
-async def fetch_earnings(symbol: str) -> list[dict[str, Any]]:
+async def fetch_earnings(symbol: str, refresh: bool = False) -> list[dict[str, Any]]:
     key = f"yf:earnings:{symbol}"
-    cached = cache.get(key)
-    if cached is not None:
-        return cached
+    if not refresh:
+        cached = cache.get(key)
+        if cached is not None:
+            return cached
     rows = await asyncio.to_thread(_earnings_sync, symbol)
-    cache.set(key, rows, ttl=3600)
+    if rows:
+        cache.set(key, rows, ttl=3600)
     return rows
 
 

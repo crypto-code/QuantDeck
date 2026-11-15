@@ -247,18 +247,25 @@ def predict_arrays(
     else:
         weights = {arch: float(weights.get(arch, 0.0)) / total_weight for arch in used}
 
-    expected = float(sum(used[arch] * weights.get(arch, 0.0) for arch in used))
+    score = float(sum(used[arch] * weights.get(arch, 0.0) for arch in used))
+    ensemble_meta = artifacts.get("ensemble") or {}
+    target_mode = str(ensemble_meta.get("target") or "absolute")
+    direction_score = score
+    expected = score if target_mode == "absolute" else float(baseline.get("expected_return") or 0.0)
     close = pd.to_numeric(featured["close"], errors="coerce").dropna()
     last = float(close.iloc[-1]) if len(close) else baseline["expected_price"]
     vol = baseline.get("volatility") or 0.3
     sigma_h = max(1e-4, vol * np.sqrt(horizon / 252.0))
 
-    ensemble_meta = artifacts.get("ensemble") or {}
     selected = ensemble_meta.get("ensemble") or {}
     selected_metrics = selected.get("test") or selected.get("val") or {}
     rmse = float(selected_metrics.get("rmse") or 0.0) or sigma_h
 
-    if chronos_payload.get("q10_return") is not None and "chronos" in used:
+    calibration = ensemble_meta.get("calibration") or {}
+    conformal_width = float(calibration.get("half_width") or 0.0)
+    if target_mode == "absolute" and conformal_width > 0:
+        q10, q90 = expected - conformal_width, expected + conformal_width
+    elif chronos_payload.get("q10_return") is not None and "chronos" in used:
         spread_low = chronos_payload["q10_return"] - chronos_payload["median_return"]
         spread_high = chronos_payload["q90_return"] - chronos_payload["median_return"]
         q10 = expected + spread_low
@@ -271,11 +278,12 @@ def predict_arrays(
     version = ensemble_meta.get("version") or datetime.utcnow().strftime("%Y%m%d%H%M%S")
 
     return {
-        "direction": "up" if expected > 0.0015 else ("down" if expected < -0.0015 else "neutral"),
+        "direction": "up" if direction_score > 0.0015 else ("down" if direction_score < -0.0015 else "neutral"),
         "expected_return": round(expected, 6),
         "expected_price": round(last * (1 + expected), 4),
         "confidence": round(confidence, 3),
         "model_version": f"ensemble-{version}",
+        "target": target_mode,
         "models": {arch: round(value, 6) for arch, value in used.items()},
         "weights": {arch: round(value, 4) for arch, value in weights.items()},
         "ensemble": {
@@ -287,6 +295,7 @@ def predict_arrays(
         },
         "drivers": _drivers(artifacts, featured, horizon),
         "quantiles": {"q10": round(q10, 6), "q50": round(expected, 6), "q90": round(q90, 6)},
+        "calibration": calibration,
         "volatility": round(vol, 4),
         "horizon_days": horizon,
         "disclaimer": "Research output, not investment advice.",

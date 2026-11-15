@@ -1,16 +1,26 @@
-import { type ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
-import { TickerPage } from "@/pages/TickerPage";
-import { MarketsPage } from "@/pages/MarketsPage";
-import { NewsPage } from "@/pages/NewsPage";
-import { AlertsPage } from "@/pages/AlertsPage";
-import { ModelsPage } from "@/pages/ModelsPage";
-import { GuidesPage } from "@/pages/GuidesPage";
-import { SettingsPage } from "@/pages/SettingsPage";
 import { useAuth } from "@/store/auth";
+
+// Heavy routes lazy-loaded — not part of the initial bundle
+const TickerPage   = lazy(() => import("@/pages/TickerPage").then((m) => ({ default: m.TickerPage })));
+const MarketsPage  = lazy(() => import("@/pages/MarketsPage").then((m) => ({ default: m.MarketsPage })));
+const NewsPage     = lazy(() => import("@/pages/NewsPage").then((m) => ({ default: m.NewsPage })));
+const AlertsPage   = lazy(() => import("@/pages/AlertsPage").then((m) => ({ default: m.AlertsPage })));
+const ModelsPage   = lazy(() => import("@/pages/ModelsPage").then((m) => ({ default: m.ModelsPage })));
+const GuidesPage   = lazy(() => import("@/pages/GuidesPage").then((m) => ({ default: m.GuidesPage })));
+const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+
+function PageFallback() {
+  return (
+    <div className="flex h-48 items-center justify-center text-mist-500 text-sm">
+      Loading…
+    </div>
+  );
+}
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const status = useAuth((s) => s.status);
@@ -45,14 +55,66 @@ export default function App() {
           </RequireAuth>
         }
       >
+        {/* Dashboard is critical — eagerly loaded */}
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/ticker/:symbol" element={<TickerPage />} />
-        <Route path="/markets" element={<MarketsPage />} />
-        <Route path="/news" element={<NewsPage />} />
-        <Route path="/alerts" element={<AlertsPage />} />
-        <Route path="/models" element={<ModelsPage />} />
-        <Route path="/guides" element={<GuidesPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+
+        {/* All other routes are code-split */}
+        <Route
+          path="/ticker/:symbol"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <TickerPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/markets"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <MarketsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/news"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <NewsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/alerts"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <AlertsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/models"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <ModelsPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/guides"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <GuidesPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <SettingsPage />
+            </Suspense>
+          }
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

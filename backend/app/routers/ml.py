@@ -4,6 +4,8 @@ import json
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
+from typing import Literal
+
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +27,8 @@ class TrainRequest(BaseModel):
     window: int | None = None
     batch_size: int | None = None
     include_chronos: bool | None = None
+    target: Literal["absolute", "rank", "excess"] = "absolute"
+    include_torch: bool | None = None
     device: str = "auto"
 
 

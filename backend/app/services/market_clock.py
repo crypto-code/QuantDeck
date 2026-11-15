@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from functools import lru_cache
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -36,6 +37,36 @@ def _trading_days(start: date, end: date) -> list[date]:
     if sched.empty:
         return []
     return [d.date() if hasattr(d, "date") else d for d in sched.index]
+
+
+@lru_cache(maxsize=1024)
+def _is_trading_day_cached(day: date) -> bool:
+    return bool(_trading_days(day, day))
+
+
+@lru_cache(maxsize=1024)
+def next_trading_day(day: date) -> date:
+    start = day + timedelta(days=1)
+    for _ in range(14):
+        days = _trading_days(start, start + timedelta(days=14))
+        if days:
+            return days[0]
+        start += timedelta(days=14)
+    return day + timedelta(days=1)
+
+
+def news_available_at(published_at: datetime) -> datetime:
+    if published_at.tzinfo is None:
+        published_utc = published_at.replace(tzinfo=UTC)
+    else:
+        published_utc = published_at.astimezone(UTC)
+    published_et = published_utc.astimezone(ET)
+    day = published_et.date()
+    if _is_trading_day_cached(day) and published_et.time() < REG_CLOSE:
+        return published_utc.replace(tzinfo=None)
+    session = next_trading_day(day)
+    open_et = datetime.combine(session, REG_OPEN, ET)
+    return open_et.astimezone(UTC).replace(tzinfo=None)
 
 
 def _next_session(now_et: datetime) -> tuple[datetime | None, datetime | None]:

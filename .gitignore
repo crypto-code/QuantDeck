@@ -1,5 +1,30 @@
 docs/
 logs/
+
+# Local SQLite database — too large and machine-specific
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Local cache and backfill state
+data/cache/
+
+# Model artifacts are versioned; everything else under data/ is excluded
+!data/
+!data/models/
+!data/models/**
+
 */.venv/
 */alphascope_backend.egg-info/
 .env
+
+# Python bytecode
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Node / build output
+node_modules/
+**/node_modules/
+frontend/dist/

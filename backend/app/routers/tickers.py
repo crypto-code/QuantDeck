@@ -142,10 +142,11 @@ async def technicals_endpoint(
 @router.get("/{symbol}/fundamentals")
 async def fundamentals_endpoint(
     symbol: str,
+    refresh: bool = False,
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     symbol = canonical(symbol)
-    return await fundamentals.get_fundamentals(session, symbol)
+    return await fundamentals.get_fundamentals(session, symbol, refresh=refresh)
 
 
 @router.get("/{symbol}/earnings")

@@ -1,16 +1,20 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
 from datetime import date, datetime, timedelta
 from typing import Any
+
+import httpx
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import NewsItem, NewsRead, NewsSymbolMap
-from app.services import finnhub, yfinance_client
+from app.services import finnhub, gdelt, sec_edgar, yfinance_client
+from app.services.market_clock import news_available_at
 from app.services.symbols import canonical, finnhub_symbol, yahoo_symbol
 from app.utils import iso
 
@@ -35,6 +39,7 @@ def _from_finnhub(item: dict[str, Any], symbol: str) -> dict[str, Any] | None:
         "image_url": item.get("image") or "",
         "source": item.get("source") or "",
         "published_at": published,
+        "available_at": news_available_at(published),
         "raw_json": item,
         "symbols": [symbol],
     }
@@ -66,6 +71,7 @@ def _from_yahoo(item: dict[str, Any], symbol: str) -> dict[str, Any] | None:
         "image_url": image,
         "source": provider.get("displayName") or "Yahoo Finance",
         "published_at": published,
+        "available_at": news_available_at(published),
         "raw_json": content,
         "symbols": [symbol],
     }
@@ -78,11 +84,17 @@ async def ingest_symbol(session: AsyncSession, symbol: str, days: int = 7, limit
     if not any(normalized):
         remote = await yfinance_client.fetch_news(yahoo_symbol(symbol))
         normalized = [_from_yahoo(i, symbol) for i in remote[:limit]]
-    normalized = [n for n in normalized if n]
+    return await _store_normalized(session, normalized)
+
+
+async def _store_normalized(session: AsyncSession, normalized: list[dict[str, Any] | None]) -> int:
+    normalized = [item for item in normalized if item]
     if not normalized:
         return 0
-
-    ids = [n["id"] for n in normalized]
+    for item in normalized:
+        if item.get("available_at") is None and item.get("published_at") is not None:
+            item["available_at"] = news_available_at(item["published_at"])
+    ids = [item["id"] for item in normalized]
     existing = set(
         (
             await session.execute(select(NewsItem.id).where(NewsItem.id.in_(ids)))
@@ -90,7 +102,7 @@ async def ingest_symbol(session: AsyncSession, symbol: str, days: int = 7, limit
     )
     inserted = 0
     for item in normalized:
-        symbols = item.pop("symbols")
+        symbols = item.pop("symbols", [])
         if item["id"] not in existing:
             session.add(NewsItem(**item, fetched_at=datetime.utcnow()))
             inserted += 1
@@ -100,6 +112,134 @@ async def ingest_symbol(session: AsyncSession, symbol: str, days: int = 7, limit
             await session.execute(stmt)
     await session.commit()
     return inserted
+
+
+async def ingest_sec_symbol(
+    session: AsyncSession,
+    symbol: str,
+    days: int = 3650,
+    limit: int = 500,
+) -> int:
+    symbol = canonical(symbol)
+    since = date.today() - timedelta(days=days)
+    rows = await sec_edgar.fetch_8k_filings(symbol, since, limit=limit)
+    return await _store_normalized(session, rows)
+
+
+async def ingest_sec_for_symbols(
+    session: AsyncSession,
+    symbols: list[str],
+    days: int = 120,
+    limit: int = 200,
+) -> dict[str, int]:
+    result: dict[str, int] = {}
+    seen: set[str] = set()
+    for symbol in symbols:
+        sym = canonical(symbol)
+        if sym in seen:
+            continue
+        seen.add(sym)
+        try:
+            result[sym] = await ingest_sec_symbol(session, sym, days=days, limit=limit)
+        except Exception as exc:  # pragma: no cover
+            log.debug("SEC ingest failed for %s: %s", sym, exc)
+            result[sym] = 0
+    return result
+
+
+async def backfill_sec(
+    session: AsyncSession,
+    symbols: list[str],
+    years: int = 10,
+    limit: int = 500,
+) -> dict[str, int]:
+    return await ingest_sec_for_symbols(
+        session,
+        symbols,
+        days=max(1, years) * 365,
+        limit=limit,
+    )
+
+
+async def ingest_gdelt_day(
+    session: AsyncSession,
+    day: date,
+    symbols: list[str] | None = None,
+) -> int:
+    items = await gdelt.fetch_day(day, symbols)
+    return await _store_normalized(session, items)
+
+
+async def backfill_gdelt(
+    session: AsyncSession,
+    symbols: list[str],
+    start: date | None = None,
+    end: date | None = None,
+    years: int = 10,
+    concurrency: int = 4,
+) -> dict[str, Any]:
+    symbols = sorted({canonical(symbol) for symbol in symbols})
+    today = date.today()
+    end = min(end or today - timedelta(days=1), today - timedelta(days=1))
+    start = max(gdelt.GDELT_START, start or end - timedelta(days=max(1, years) * 365))
+    if start > end:
+        return {"days": 0, "inserted": 0, "items": 0, "start": start.isoformat(), "end": end.isoformat()}
+
+    key = ",".join(sorted(symbols)) or "ALL"
+    state = gdelt.load_state()
+    completed = set(state.get(key, []))
+    pending = [day for day in gdelt.iter_days(start, end) if day.isoformat() not in completed]
+    if not pending:
+        return {
+            "days": 0,
+            "inserted": 0,
+            "items": 0,
+            "start": start.isoformat(),
+            "end": end.isoformat(),
+        }
+
+    inserted = 0
+    items_seen = 0
+    concurrency = max(1, min(concurrency, 8))
+    semaphore = asyncio.Semaphore(concurrency)
+    async with httpx.AsyncClient(
+        timeout=90.0,
+        follow_redirects=True,
+        limits=httpx.Limits(max_connections=concurrency + 2, max_keepalive_connections=concurrency),
+    ) as client:
+        for offset in range(0, len(pending), concurrency * 2):
+            batch = pending[offset : offset + concurrency * 2]
+
+            async def fetch(day: date):
+                async with semaphore:
+                    return day, await gdelt.fetch_day(day, symbols, client)
+
+            results = await asyncio.gather(*(fetch(day) for day in batch), return_exceptions=True)
+            for result in results:
+                if isinstance(result, Exception):
+                    log.warning("GDELT day failed: %s", result)
+                    continue
+                day, items = result
+                items_seen += len(items)
+                inserted += await _store_normalized(session, items)
+                completed.add(day.isoformat())
+            state[key] = sorted(completed)
+            gdelt.save_state(state)
+            log.info(
+                "GDELT backfill %s..%s: %s/%s days, %s items",
+                start,
+                end,
+                len(completed),
+                len(pending),
+                items_seen,
+            )
+    return {
+        "days": len(pending),
+        "inserted": inserted,
+        "items": items_seen,
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+    }
 
 
 async def ingest_for_symbols(session: AsyncSession, symbols: list[str], days: int = 7) -> dict[str, int]:
@@ -139,6 +279,7 @@ def serialize_news(item: NewsItem, symbols: list[str], read: bool = False) -> di
         "image_url": item.image_url,
         "source": item.source,
         "published_at": iso(item.published_at),
+        "available_at": iso(item.available_at),
         "sentiment": item.sentiment,
         "sentiment_label": item.sentiment_label,
         "sentiment_pos": item.sentiment_pos,
@@ -163,11 +304,20 @@ async def list_news(
     unread_only: bool = False,
     days: int | None = None,
 ) -> dict[str, Any]:
-    query = select(NewsItem).distinct()
+    # Avoid JOIN+DISTINCT: use EXISTS so the partial index on published_at drives the scan
+    query = select(NewsItem).where(~NewsItem.id.like("gdelt-%"))
     if symbols:
-        query = query.join(NewsSymbolMap, NewsSymbolMap.news_id == NewsItem.id).where(
-            NewsSymbolMap.symbol.in_([canonical(s) for s in symbols])
+        sym_list = [canonical(s) for s in symbols]
+        exists_sub = (
+            select(NewsSymbolMap.news_id)
+            .where(
+                NewsSymbolMap.news_id == NewsItem.id,
+                NewsSymbolMap.symbol.in_(sym_list),
+            )
+            .correlate(NewsItem)
+            .exists()
         )
+        query = query.where(exists_sub)
     if sentiment in ("positive", "negative", "neutral"):
         query = query.where(NewsItem.sentiment_label == sentiment)
     if event:
@@ -210,7 +360,7 @@ async def mark_read(session: AsyncSession, user_id: int, news_ids: list[str]) ->
 
 
 async def mark_all_read(session: AsyncSession, user_id: int, symbols: list[str] | None = None) -> int:
-    query = select(NewsItem.id)
+    query = select(NewsItem.id).where(~NewsItem.id.like("gdelt-%"))
     if symbols:
         query = query.join(NewsSymbolMap, NewsSymbolMap.news_id == NewsItem.id).where(
             NewsSymbolMap.symbol.in_([canonical(s) for s in symbols])
@@ -220,11 +370,23 @@ async def mark_all_read(session: AsyncSession, user_id: int, symbols: list[str] 
 
 
 async def unread_count(session: AsyncSession, user_id: int, symbols: list[str] | None = None) -> int:
-    query = select(func.count(func.distinct(NewsItem.id))).select_from(NewsItem)
+    query = (
+        select(func.count(NewsItem.id))
+        .select_from(NewsItem)
+        .where(~NewsItem.id.like("gdelt-%"))
+    )
     if symbols:
-        query = query.join(NewsSymbolMap, NewsSymbolMap.news_id == NewsItem.id).where(
-            NewsSymbolMap.symbol.in_([canonical(s) for s in symbols])
+        sym_list = [canonical(s) for s in symbols]
+        exists_sub = (
+            select(NewsSymbolMap.news_id)
+            .where(
+                NewsSymbolMap.news_id == NewsItem.id,
+                NewsSymbolMap.symbol.in_(sym_list),
+            )
+            .correlate(NewsItem)
+            .exists()
         )
+        query = query.where(exists_sub)
     query = query.outerjoin(
         NewsRead,
         (NewsRead.news_id == NewsItem.id) & (NewsRead.user_id == user_id),

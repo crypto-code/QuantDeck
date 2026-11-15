@@ -32,6 +32,7 @@ import { PredictionPanel } from "@/components/ticker/PredictionPanel";
 import { InsightPanel } from "@/components/ticker/InsightPanel";
 import { TechnicalsGrid } from "@/components/ticker/TechnicalsGrid";
 import { FundamentalsCard } from "@/components/ticker/FundamentalsCard";
+import { SignalChart } from "@/components/ticker/SignalChart";
 import { NewsList } from "@/components/NewsList";
 import { SyncRing } from "@/components/sync/SyncRing";
 import { SyncStageList } from "@/components/sync/SyncStageList";
@@ -365,6 +366,8 @@ export function TickerPage() {
               </div>
             </div>
           </div>
+
+          <SignalChart symbol={symbol} days={90} />
         </div>
 
         <aside className="space-y-4">

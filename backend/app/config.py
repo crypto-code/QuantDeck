@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     alpaca_api_key_id: str = ""
     alpaca_api_secret_key: str = ""
     alpaca_feed: str = "iex"
+    sec_user_agent: str = "AlphaScope/0.1 (local research; contact: alphascope@example.com)"
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
@@ -44,6 +45,11 @@ class Settings(BaseSettings):
 
     news_poll_minutes_open: int = 5
     news_poll_minutes_closed: int = 30
+    news_retention_days: int = 3650
+    news_signal_lookback_days: int = 4000
+    gdelt_backfill_concurrency: int = 4
+    gdelt_backfill_years: int = 10
+    recency_half_life_days: int = 252
     default_horizon: int = 5
     prediction_ttl_hours: int = 12
     max_ws_symbols: int = 30

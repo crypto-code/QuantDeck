@@ -2,25 +2,62 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowDownRight, ArrowUpRight, Plus, Search, Check, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
-import { useAddWatchlist, useMarketOverview, useUniverse, useWatchlist } from "@/api/queries";
+import { useAddWatchlist, useMacro, useMarketOverview, useUniverse, useWatchlist } from "@/api/queries";
 import { Sparkline } from "@/components/Sparkline";
 import { SectionHeader } from "@/components/ui/Section";
 import { RowsSkeleton } from "@/components/ui/Skeleton";
 import { useUi } from "@/store/ui";
 import { changeColor, fmtPct, fmtPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { MarketOverview } from "@/lib/types";
+import type { MacroItem, MarketOverview } from "@/lib/types";
 
 type Filter = "all" | "gainers" | "losers";
 type Sort = "change" | "price" | "symbol";
+
+function MacroTile({ item }: { item: MacroItem }) {
+  const up = item.change_pct >= 0;
+  const isVix = item.label === "VIX";
+  // VIX: rising = bad (rose), falling = mint; others: rising = mint
+  const positive = isVix ? !up : up;
+  return (
+    <div className="panel flex flex-col gap-1.5 p-3.5">
+      <div className="flex items-center justify-between">
+        <span className="text-[9.5px] font-semibold uppercase tracking-wider text-mist-500">
+          {item.label}
+        </span>
+        <span
+          className={cn(
+            "flex items-center gap-0.5 text-[10px] font-semibold",
+            positive ? "text-mint-400" : "text-rose-400",
+          )}
+        >
+          {up ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+          {fmtPct(item.change_pct)}
+        </span>
+      </div>
+      <div className="num text-lg font-semibold text-mist-100">
+        {item.label === "10Y" || item.label === "30Y" || item.label === "3M"
+          ? `${item.price.toFixed(2)}%`
+          : item.label === "VIX"
+            ? item.price.toFixed(2)
+            : item.price < 10
+              ? item.price.toFixed(4)
+              : `$${fmtPrice(item.price)}`}
+      </div>
+      <div className="text-[9px] text-mist-600">{item.description}</div>
+    </div>
+  );
+}
 
 export function MarketsPage() {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("change");
+  const [sectorFilter, setSectorFilter] = useState<string>("all");
   const { data, isLoading } = useUniverse(deferredQuery);
   const { data: overview } = useMarketOverview();
+  const { data: macro } = useMacro();
   const { data: watchlist } = useWatchlist();
   const addWatchlist = useAddWatchlist();
   const openAdd = useUi((s) => s.openAdd);
@@ -31,17 +68,24 @@ export function MarketsPage() {
     [watchlist],
   );
 
+  // Collect unique sectors for the filter
+  const sectors = useMemo(() => {
+    const all = [...new Set((data?.items ?? []).map((item) => item.sector).filter(Boolean))].sort();
+    return all;
+  }, [data]);
+
   const rows = useMemo(() => {
     let items = [...(data?.items ?? [])];
     if (filter === "gainers") items = items.filter((item) => (item.quote?.change_pct ?? 0) > 0);
     if (filter === "losers") items = items.filter((item) => (item.quote?.change_pct ?? 0) < 0);
+    if (sectorFilter !== "all") items = items.filter((item) => item.sector === sectorFilter);
     items.sort((a, b) => {
       if (sort === "symbol") return a.symbol.localeCompare(b.symbol);
       if (sort === "price") return (b.quote?.price ?? 0) - (a.quote?.price ?? 0);
       return (b.quote?.change_pct ?? 0) - (a.quote?.change_pct ?? 0);
     });
     return items;
-  }, [data, filter, sort]);
+  }, [data, filter, sort, sectorFilter]);
 
   const gainers = (data?.items ?? []).filter((item) => (item.quote?.change_pct ?? 0) > 0).length;
   const losers = (data?.items ?? []).filter((item) => (item.quote?.change_pct ?? 0) < 0).length;
@@ -60,6 +104,7 @@ export function MarketsPage() {
         </button>
       </div>
 
+      {/* Index overview */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(overview?.indices ?? []).map((index: MarketOverview["indices"][number]) => (
           <Link
@@ -86,47 +131,87 @@ export function MarketsPage() {
         ))}
       </div>
 
+      {/* Macro dashboard */}
+      {(macro?.items ?? []).length > 0 && (
+        <section>
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="font-display text-[13px] font-semibold text-mist-300">Macro</h2>
+            {macro?.as_of && (
+              <span className="text-[9px] text-mist-600">
+                Updated {new Date(macro.as_of).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+            {macro!.items.map((item) => (
+              <MacroTile key={item.symbol} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Universe screener */}
       <section>
         <SectionHeader
           title="Universe"
           subtitle="Tap a row to open the research page"
           action={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="relative hidden sm:block">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-mist-500" />
                 <input
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter symbol…"
-                  className="input h-9 w-48 pl-9 text-xs"
+                  className="input h-9 w-40 pl-9 text-xs"
                 />
               </div>
+
+              {/* Sector filter */}
+              {sectors.length > 0 && (
+                <div className="flex items-center gap-1 rounded-lg border border-white/[0.07] px-2 py-1.5">
+                  <SlidersHorizontal className="h-3 w-3 text-mist-500" />
+                  <select
+                    value={sectorFilter}
+                    onChange={(e) => setSectorFilter(e.target.value)}
+                    className="bg-transparent text-[10px] font-semibold text-mist-300 outline-none"
+                  >
+                    <option value="all" className="bg-ink-900">All sectors</option>
+                    {sectors.map((s) => (
+                      <option key={s} value={s} className="bg-ink-900">{s}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Gainers / losers */}
               <div className="flex gap-0.5 rounded-lg border border-white/[0.07] p-0.5">
-                {(["all", "gainers", "losers"] as Filter[]).map((option) => (
+                {(["all", "gainers", "losers"] as Filter[]).map((opt) => (
                   <button
-                    key={option}
-                    onClick={() => setFilter(option)}
+                    key={opt}
+                    onClick={() => setFilter(opt)}
                     className={cn(
                       "rounded-md px-2.5 py-1 text-[10px] font-semibold capitalize transition",
-                      filter === option
+                      filter === opt
                         ? "bg-white/[0.08] text-mist-100"
                         : "text-mist-500 hover:text-mist-300",
                     )}
                   >
-                    {option}
+                    {opt}
                   </button>
                 ))}
               </div>
+
+              {/* Sort */}
               <div className="flex items-center gap-1 rounded-lg border border-white/[0.07] px-2 py-1.5">
-                <SlidersHorizontal className="h-3 w-3 text-mist-500" />
                 <select
                   value={sort}
-                  onChange={(event) => setSort(event.target.value as Sort)}
+                  onChange={(e) => setSort(e.target.value as Sort)}
                   className="bg-transparent text-[10px] font-semibold text-mist-300 outline-none"
                 >
-                  <option value="change" className="bg-ink-900">Change %</option>
-                  <option value="price" className="bg-ink-900">Price</option>
-                  <option value="symbol" className="bg-ink-900">Symbol</option>
+                  <option value="change"  className="bg-ink-900">Change %</option>
+                  <option value="price"   className="bg-ink-900">Price</option>
+                  <option value="symbol"  className="bg-ink-900">Symbol</option>
                 </select>
               </div>
             </div>
@@ -143,9 +228,7 @@ export function MarketsPage() {
           </div>
 
           {isLoading ? (
-            <div className="p-4">
-              <RowsSkeleton rows={8} />
-            </div>
+            <div className="p-4"><RowsSkeleton rows={8} /></div>
           ) : (
             <div className="divide-y divide-white/[0.04]">
               {rows.map((item) => {
@@ -176,24 +259,10 @@ export function MarketsPage() {
                       {item.quote?.price ? `$${fmtPrice(item.quote.price)}` : "—"}
                     </span>
                     <div className="hidden justify-end sm:flex">
-                      <Sparkline
-                        data={item.sparkline}
-                        positive={change >= 0}
-                        height={26}
-                        className="w-24"
-                      />
+                      <Sparkline data={item.sparkline} positive={change >= 0} height={26} className="w-24" />
                     </div>
-                    <span
-                      className={cn(
-                        "num flex items-center justify-end gap-0.5 text-[11px] font-semibold",
-                        changeColor(change),
-                      )}
-                    >
-                      {change >= 0 ? (
-                        <ArrowUpRight className="h-3 w-3" />
-                      ) : (
-                        <ArrowDownRight className="h-3 w-3" />
-                      )}
+                    <span className={cn("num flex items-center justify-end gap-0.5 text-[11px] font-semibold", changeColor(change))}>
+                      {change >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                       {fmtPct(change)}
                     </span>
                     <div className="flex justify-end">
@@ -203,17 +272,13 @@ export function MarketsPage() {
                         </span>
                       ) : (
                         <button
-                          onClick={(event) => {
-                            event.stopPropagation();
+                          onClick={(e) => {
+                            e.stopPropagation();
                             addWatchlist.mutate(
                               { symbol: item.symbol },
                               {
-                                onSuccess: () => {
-                                  toast.success(`${item.symbol} added`, {
-                                    description: "Syncing 30 days of context in the background.",
-                                  });
-                                },
-                                onError: () => toast.error(`Could not add ${item.symbol}`),
+                                onSuccess: () => toast.success(`${item.symbol} added`, { description: "Syncing in the background." }),
+                                onError:   () => toast.error(`Could not add ${item.symbol}`),
                               },
                             );
                           }}

@@ -16,8 +16,11 @@ export default defineConfig({
     },
   },
   build: {
+    // Raise the inline threshold so small modules aren't split into tiny chunks
+    assetsInlineLimit: 4096,
     rollupOptions: {
       output: {
+        // Keep lazy page chunks separate so the initial JS payload stays small
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
           if (["lightweight-charts", "recharts", "d3-", "victory-vendor"].some((pkg) => id.includes(pkg))) {

@@ -132,31 +132,66 @@ export function Sidebar() {
 
 export function MobileNav() {
   const openAdd = useUi((s) => s.openAdd);
+  const { data } = useAlerts(60);
+  const unread = data?.unread ?? 0;
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-white/[0.08] bg-ink-950/95 px-2 py-2 backdrop-blur-xl lg:hidden">
-      {NAV_ITEMS.slice(0, 4).map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          className={({ isActive }) =>
-            cn(
-              "flex flex-col items-center gap-1 rounded-lg px-4 py-1 text-[10px]",
-              isActive ? "text-mint-400" : "text-mist-500",
-            )
-          }
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-950/95 backdrop-blur-xl lg:hidden">
+      {/* Primary 5-item row */}
+      <div className="flex items-center justify-around px-1 py-1.5">
+        {NAV_ITEMS.slice(0, 4).map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              cn(
+                "flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[9px]",
+                isActive ? "text-mint-400" : "text-mist-500",
+              )
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <span className="relative">
+                  <Icon className="h-[18px] w-[18px]" />
+                  {label === "Alerts" && unread > 0 && (
+                    <span className="absolute -right-1.5 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-[7px] font-bold text-white">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  )}
+                </span>
+                <span className={isActive ? "text-mint-400" : ""}>{label}</span>
+              </>
+            )}
+          </NavLink>
+        ))}
+        <button
+          onClick={() => openAdd()}
+          className="flex flex-col items-center gap-0.5 rounded-lg px-3 py-1 text-[9px] text-mint-400"
         >
-          <Icon className="h-5 w-5" />
-          {label}
-        </NavLink>
-      ))}
-      <button
-        onClick={() => openAdd()}
-        className="flex flex-col items-center gap-1 rounded-lg px-4 py-1 text-[10px] text-mint-400"
-      >
-        <Plus className="h-5 w-5" />
-        Add
-      </button>
+          <Plus className="h-[18px] w-[18px]" />
+          Add
+        </button>
+      </div>
+      {/* Secondary 3-item row */}
+      <div className="flex items-center justify-center gap-1 border-t border-white/[0.05] px-4 pb-1 pt-0.5">
+        {NAV_ITEMS.slice(4).map(({ to, label, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) =>
+              cn(
+                "flex items-center gap-1.5 rounded-lg px-4 py-0.5 text-[9px]",
+                isActive ? "text-mint-400" : "text-mist-500",
+              )
+            }
+          >
+            <Icon className="h-3 w-3" />
+            {label}
+          </NavLink>
+        ))}
+      </div>
     </nav>
   );
 }

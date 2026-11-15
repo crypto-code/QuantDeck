@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import logging
+import time
 from datetime import timedelta
 from typing import Any
 
@@ -21,6 +23,57 @@ from app.utils import iso, utcnow
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/market", tags=["market"])
+
+# ---------------------------------------------------------------------------
+# Macro data cache (in-process, TTL 5 min)
+# ---------------------------------------------------------------------------
+_MACRO_CACHE: dict[str, Any] = {}
+_MACRO_TTL = 300  # seconds
+
+_MACRO_SYMBOLS: list[tuple[str, str, str]] = [
+    ("^VIX",      "VIX",     "Volatility index"),
+    ("^TNX",      "10Y",     "10-yr Treasury yield"),
+    ("^IRX",      "3M",      "3-month Treasury yield"),
+    ("^TYX",      "30Y",     "30-yr Treasury yield"),
+    ("DX-Y.NYB",  "DXY",     "US Dollar index"),
+    ("GC=F",      "Gold",    "Gold ($/oz)"),
+    ("CL=F",      "WTI",     "WTI Crude Oil ($/bbl)"),
+    ("BTC-USD",   "BTC",     "Bitcoin"),
+]
+
+
+def _fetch_macro_sync() -> list[dict[str, Any]]:
+    import yfinance as yf  # noqa: PLC0415
+
+    tickers = yf.Tickers(" ".join(sym for sym, _, _ in _MACRO_SYMBOLS))
+    items = []
+    for yf_sym, label, description in _MACRO_SYMBOLS:
+        try:
+            ticker = tickers.tickers[yf_sym]
+            info = ticker.fast_info
+            price = float(getattr(info, "last_price", None) or 0)
+            prev  = float(getattr(info, "previous_close", None) or price)
+            change_pct = ((price - prev) / prev * 100) if prev else 0.0
+            items.append({
+                "symbol":      yf_sym,
+                "label":       label,
+                "description": description,
+                "price":       round(price, 4),
+                "change_pct":  round(change_pct, 3),
+            })
+        except Exception as exc:  # pragma: no cover
+            log.debug("macro fetch failed for %s: %s", yf_sym, exc)
+    return items
+
+
+async def _get_macro() -> list[dict[str, Any]]:
+    now = time.time()
+    if _MACRO_CACHE.get("ts", 0) + _MACRO_TTL > now:
+        return _MACRO_CACHE["data"]  # type: ignore[return-value]
+    data = await asyncio.to_thread(_fetch_macro_sync)
+    _MACRO_CACHE["data"] = data
+    _MACRO_CACHE["ts"] = now
+    return data
 
 
 @router.get("/status")
@@ -205,6 +258,13 @@ async def universe(
             }
         )
     return {"items": items, "count": len(items)}
+
+
+@router.get("/macro")
+async def macro_data() -> dict:
+    """Live macro indicators: VIX, Treasury yields, DXY, Gold, Oil, BTC."""
+    items = await _get_macro()
+    return {"items": items, "as_of": utcnow().isoformat()}
 
 
 @router.get("/news")

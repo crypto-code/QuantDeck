@@ -223,11 +223,20 @@ def compute_features(
         ]:
             out[target] = pd.to_numeric(aligned.get(column), errors="coerce").fillna(0.0)
         flags = aligned.get("event_flags_json")
+
+        def flag_value(value: Any, flag: str) -> float:
+            if isinstance(value, dict):
+                return float(bool(value.get(flag)))
+            if isinstance(value, str):
+                try:
+                    return float(bool(json.loads(value).get(flag)))
+                except (TypeError, ValueError):
+                    return 0.0
+            return 0.0
+
         for flag in EVENT_FLAGS:
             if flags is not None:
-                out[f"ev_{flag}"] = flags.apply(
-                    lambda value, f=flag: float(bool(json.loads(value).get(f))) if isinstance(value, str) else 0.0
-                )
+                out[f"ev_{flag}"] = flags.apply(lambda value, f=flag: flag_value(value, f))
             else:
                 out[f"ev_{flag}"] = 0.0
     else:

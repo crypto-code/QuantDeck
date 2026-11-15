@@ -18,14 +18,35 @@ from app.config import settings
 from app.db import SessionLocal
 from app.ml.dataset import Panel, SequenceDataset, TabularSet, build_panel
 from app.ml.device import configure_threads, pick_device
+from app.ml.evaluation import conformal_calibration, evaluation_report
 from app.models import ModelRun, PredictionCache, TrainingJob
 from app.utils import utcnow
 
 log = logging.getLogger(__name__)
 
 ARCH_ORDER = ("ridge", "lightgbm", "histgb", "extratrees", "patchtst", "moderntcn")
+MIN_ENSEMBLE_VAL_ROWS = 80
+MAX_ENSEMBLE_MEMBERS = 4
+MIN_ENSEMBLE_WEIGHT = 0.02
 
 Progress = Callable[[float, str], None]
+
+SECTOR_FALLBACK = {
+    "AAPL": "Technology",
+    "AMD": "Technology",
+    "AMZN": "Consumer Cyclical",
+    "AVGO": "Technology",
+    "COST": "Consumer Defensive",
+    "GOOG": "Communication Services",
+    "GOOGL": "Communication Services",
+    "JPM": "Financial Services",
+    "META": "Communication Services",
+    "MSFT": "Technology",
+    "NFLX": "Communication Services",
+    "NVDA": "Technology",
+    "TSLA": "Consumer Cyclical",
+    "SPY": "ETF",
+}
 
 
 def _metrics(pred: np.ndarray, actual: np.ndarray) -> dict[str, float]:
@@ -82,6 +103,7 @@ def _train_torch(
     lr: float,
     progress: Progress | None = None,
     progress_span: tuple[float, float] = (0, 1),
+    target: str = "absolute",
 ) -> tuple[dict[str, float], dict[str, float], np.ndarray, np.ndarray, Path]:
     import torch
     from torch import nn
@@ -90,9 +112,9 @@ def _train_torch(
     from app.ml.models_moderntcn import ModernTCN
     from app.ml.models_patchtst import PatchTST
 
-    train_ds = SequenceDataset(panel, "train")
-    val_ds = SequenceDataset(panel, "val")
-    test_ds = SequenceDataset(panel, "test")
+    train_ds = SequenceDataset(panel, "train", target=target)
+    val_ds = SequenceDataset(panel, "val", target=target)
+    test_ds = SequenceDataset(panel, "test", target=target)
     if len(train_ds) < 200 or len(val_ds) < 20:
         raise ValueError(f"Not enough windows for {arch}: train={len(train_ds)} val={len(val_ds)}")
 
@@ -105,7 +127,7 @@ def _train_torch(
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, epochs))
-    loss_fn = nn.HuberLoss(delta=1.0)
+    loss_fn = nn.HuberLoss(delta=1.0, reduction="none")
     train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, drop_last=True)
     val_loader = DataLoader(val_ds, batch_size=batch_size * 2, shuffle=False)
     test_loader = DataLoader(test_ds, batch_size=batch_size * 2, shuffle=False)
@@ -120,11 +142,11 @@ def _train_torch(
         preds = []
         actuals = []
         with torch.no_grad():
-            for xb, yb in loader:
+            for xb, yb, _wb in loader:
                 xb = xb.to(device)
                 yb = yb.to(device)
                 out = model(xb)
-                losses.append(float(loss_fn(out, yb).item()))
+                losses.append(float(loss_fn(out, yb).mean().item()))
                 preds.append(out.detach().cpu().numpy())
                 actuals.append(yb.detach().cpu().numpy())
         if not preds:
@@ -133,11 +155,13 @@ def _train_torch(
 
     for epoch in range(epochs):
         model.train()
-        for xb, yb in train_loader:
+        for xb, yb, wb in train_loader:
             xb = xb.to(device)
             yb = yb.to(device)
+            wb = wb.to(device)
             optimizer.zero_grad(set_to_none=True)
-            loss = loss_fn(model(xb), yb)
+            raw = loss_fn(model(xb), yb)
+            loss = (raw * wb).sum() / wb.sum().clamp_min(1e-6)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
@@ -178,25 +202,31 @@ def _train_torch(
         panel.horizon,
         panel,
         {"val": val_metrics, "test": test_metrics},
-        {"device": device, "epochs": epochs},
+        {"device": device, "epochs": epochs, "target": target},
     )
     return val_metrics, test_metrics, val_pred, test_pred, path
 
 
-def _fit_predict(model, train: TabularSet, val: TabularSet, test: TabularSet) -> tuple:
-    model.fit(train.x, train.y)
+def _fit_predict(
+    model,
+    train: TabularSet,
+    val: TabularSet,
+    test: TabularSet,
+    **fit_params: Any,
+) -> tuple:
+    model.fit(train.x, train.y, **fit_params)
     return model, model.predict(val.x), model.predict(test.x)
 
 
-def _train_ridge(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
+def _train_ridge(panel: Panel, target: str = "absolute") -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
     from joblib import dump
     from sklearn.linear_model import Ridge
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler
 
-    train = TabularSet(panel, "train")
-    val = TabularSet(panel, "val")
-    test = TabularSet(panel, "test")
+    train = TabularSet(panel, "train", target=target)
+    val = TabularSet(panel, "val", target=target)
+    test = TabularSet(panel, "test", target=target)
     if len(train) < 200:
         raise ValueError("Not enough rows for ridge")
 
@@ -205,7 +235,7 @@ def _train_ridge(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray
     best_val = np.zeros(len(val.y), dtype=np.float32)
     for alpha in (0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0):
         candidate = make_pipeline(StandardScaler(), Ridge(alpha=alpha))
-        candidate.fit(train.x, train.y)
+        candidate.fit(train.x, train.y, ridge__sample_weight=train.sample_weights)
         pred = candidate.predict(val.x)
         ic = float(_metrics(pred, val.y)["ic"])
         if ic > best_ic:
@@ -214,7 +244,9 @@ def _train_ridge(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray
             best_val = pred
 
     model = make_pipeline(StandardScaler(), Ridge(alpha=best_alpha))
-    model, val_pred, test_pred = _fit_predict(model, train, val, test)
+    model, val_pred, test_pred = _fit_predict(
+        model, train, val, test, ridge__sample_weight=train.sample_weights
+    )
     val_metrics = _metrics(val_pred, val.y)
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("ridge", panel.horizon)
@@ -224,17 +256,17 @@ def _train_ridge(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray
         panel.horizon,
         panel,
         {"val": val_metrics, "test": test_metrics},
-        {"alpha": best_alpha},
+        {"alpha": best_alpha, "target": target},
     )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
 
-def _train_lightgbm(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
+def _train_lightgbm(panel: Panel, target: str = "absolute") -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
     import lightgbm as lgb
 
-    train = TabularSet(panel, "train")
-    val = TabularSet(panel, "val")
-    test = TabularSet(panel, "test")
+    train = TabularSet(panel, "train", target=target)
+    val = TabularSet(panel, "val", target=target)
+    test = TabularSet(panel, "test", target=target)
     if len(train) < 200:
         raise ValueError("Not enough rows for lightgbm")
     model = lgb.LGBMRegressor(
@@ -255,6 +287,7 @@ def _train_lightgbm(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndar
         train.y,
         eval_set=[(val.x, val.y)],
         callbacks=[lgb.early_stopping(50, verbose=False)],
+        sample_weight=train.sample_weights,
     )
     val_pred = model.predict(val.x)
     test_pred = model.predict(test.x)
@@ -267,18 +300,18 @@ def _train_lightgbm(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndar
         panel.horizon,
         panel,
         {"val": val_metrics, "test": test_metrics},
-        {"best_iteration": int(model.best_iteration_ or 0)},
+        {"best_iteration": int(model.best_iteration_ or 0), "target": target},
     )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
 
-def _train_histgb(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
+def _train_histgb(panel: Panel, target: str = "absolute") -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
     from joblib import dump
     from sklearn.ensemble import HistGradientBoostingRegressor
 
-    train = TabularSet(panel, "train")
-    val = TabularSet(panel, "val")
-    test = TabularSet(panel, "test")
+    train = TabularSet(panel, "train", target=target)
+    val = TabularSet(panel, "val", target=target)
+    test = TabularSet(panel, "test", target=target)
     if len(train) < 200:
         raise ValueError("Not enough rows for histgb")
     model = HistGradientBoostingRegressor(
@@ -291,22 +324,26 @@ def _train_histgb(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarra
         early_stopping=False,
         random_state=42,
     )
-    model, val_pred, test_pred = _fit_predict(model, train, val, test)
+    model, val_pred, test_pred = _fit_predict(
+        model, train, val, test, sample_weight=train.sample_weights
+    )
     val_metrics = _metrics(val_pred, val.y)
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("histgb", panel.horizon)
     dump(model, path / "model.joblib")
-    _save_meta("histgb", panel.horizon, panel, {"val": val_metrics, "test": test_metrics}, {})
+    _save_meta(
+        "histgb", panel.horizon, panel, {"val": val_metrics, "test": test_metrics}, {"target": target}
+    )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
 
-def _train_extratrees(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
+def _train_extratrees(panel: Panel, target: str = "absolute") -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
     from joblib import dump
     from sklearn.ensemble import ExtraTreesRegressor
 
-    train = TabularSet(panel, "train")
-    val = TabularSet(panel, "val")
-    test = TabularSet(panel, "test")
+    train = TabularSet(panel, "train", target=target)
+    val = TabularSet(panel, "val", target=target)
+    test = TabularSet(panel, "test", target=target)
     if len(train) < 200:
         raise ValueError("Not enough rows for extratrees")
     model = ExtraTreesRegressor(
@@ -317,12 +354,16 @@ def _train_extratrees(panel: Panel) -> tuple[dict, dict, Path, np.ndarray, np.nd
         n_jobs=1,
         random_state=42,
     )
-    model, val_pred, test_pred = _fit_predict(model, train, val, test)
+    model, val_pred, test_pred = _fit_predict(
+        model, train, val, test, sample_weight=train.sample_weights
+    )
     val_metrics = _metrics(val_pred, val.y)
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("extratrees", panel.horizon)
     dump(model, path / "model.joblib")
-    _save_meta("extratrees", panel.horizon, panel, {"val": val_metrics, "test": test_metrics}, {})
+    _save_meta(
+        "extratrees", panel.horizon, panel, {"val": val_metrics, "test": test_metrics}, {"target": target}
+    )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
 
@@ -388,6 +429,11 @@ def _select_ensemble(
         and len(val_preds[name]) == len(y_val)
         and len(test_preds[name]) == len(y_test)
     ]
+    eligible = [
+        name for name in names if float(np.nanstd(np.asarray(val_preds[name]))) > 1e-9
+    ]
+    if eligible:
+        names = eligible
     if not names:
         return {"selection": "baseline", "weights": {"baseline": 1.0}, "candidates": {}}
 
@@ -404,6 +450,13 @@ def _select_ensemble(
 
     candidates: dict[str, dict[str, Any]] = {}
 
+    def ic_lcb(ic: float, sample_size: int) -> float:
+        if sample_size <= 5:
+            return -1.0
+        clipped = float(np.clip(ic, -0.999, 0.999))
+        adjusted = np.arctanh(clipped) - 1.96 / np.sqrt(sample_size - 3)
+        return float(np.tanh(adjusted))
+
     def add(name: str, weights: dict[str, float]) -> None:
         normalized = _normalized(weights)
         if not normalized:
@@ -412,10 +465,12 @@ def _select_ensemble(
         test_blend = _blend(clean_test, normalized)
         if len(val_blend) != len(yv) or len(test_blend) != len(yt):
             return
+        val_metrics = _metrics(val_blend, yv)
         candidates[name] = {
             "weights": normalized,
-            "val": _metrics(val_blend, yv),
+            "val": val_metrics,
             "test": _metrics(test_blend, yt),
+            "val_ic_lcb": round(ic_lcb(float(val_metrics.get("ic") or 0.0), len(yv)), 4),
         }
 
     for name in names:
@@ -451,19 +506,43 @@ def _select_ensemble(
         running = running + clean_val[best_name]
     add("greedy", {name: float(count) for name, count in counts.items()})
 
-    def rank(entry: dict[str, Any]) -> tuple[float, float]:
-        return (float(entry["val"].get("ic") or 0.0), -float(entry["val"].get("rmse") or 0.0))
+    def rank(entry: dict[str, Any]) -> tuple[float, float, float]:
+        return (
+            float(entry.get("val_ic_lcb") or 0.0),
+            float(entry["val"].get("ic") or 0.0),
+            -float(entry["val"].get("rmse") or 0.0),
+        )
 
-    selection = max(candidates, key=lambda name: rank(candidates[name]))
+    guard = None
+    if len(yv) < MIN_ENSEMBLE_VAL_ROWS:
+        selection = "equal"
+        guard = f"low_val_rows:{len(yv)}<{MIN_ENSEMBLE_VAL_ROWS}"
+    else:
+        selection = max(candidates, key=lambda name: rank(candidates[name]))
+        chosen = candidates[selection]
+        if float(chosen["val"].get("ic") or 0.0) <= 0.0 and "equal" in candidates:
+            selection = "equal"
+            guard = "non_positive_val_ic"
     chosen = candidates[selection]
-    pruned = _normalized({name: value for name, value in chosen["weights"].items() if value >= 0.015})
+    pruned = _normalized({name: value for name, value in chosen["weights"].items() if value >= MIN_ENSEMBLE_WEIGHT})
     if pruned:
         chosen = {
             "weights": pruned,
             "val": _metrics(_blend(clean_val, pruned), yv),
             "test": _metrics(_blend(clean_test, pruned), yt),
+            "val_ic_lcb": round(ic_lcb(float(_metrics(_blend(clean_val, pruned), yv).get("ic") or 0.0), len(yv)), 4),
         }
-        candidates[selection] = chosen
+    if len(chosen["weights"]) > MAX_ENSEMBLE_MEMBERS:
+        top = sorted(chosen["weights"].items(), key=lambda item: item[1], reverse=True)[:MAX_ENSEMBLE_MEMBERS]
+        limited = _normalized(dict(top))
+        chosen = {
+            "weights": limited,
+            "val": _metrics(_blend(clean_val, limited), yv),
+            "test": _metrics(_blend(clean_test, limited), yt),
+            "val_ic_lcb": round(ic_lcb(float(_metrics(_blend(clean_val, limited), yv).get("ic") or 0.0), len(yv)), 4),
+        }
+        guard = (guard + "; " if guard else "") + f"max_members:{MAX_ENSEMBLE_MEMBERS}"
+    candidates[selection] = chosen
 
     torch_archs = [name for name in names if name in ("patchtst", "moderntcn")]
     preferred_torch = None
@@ -479,6 +558,7 @@ def _select_ensemble(
         "test": chosen["test"],
         "candidates": candidates,
         "preferred_torch": preferred_torch,
+        "guard": guard,
     }
 
 
@@ -489,10 +569,8 @@ def _evaluate_chronos(panel: Panel, max_samples: int = 24) -> dict[str, float]:
         log.info("Chronos unavailable: %s", exc)
         return {}
     pairs = []
-    val_end_map = {}
-    for index, (train_end, val_end, total) in enumerate(panel.splits):
-        val_end_map[index] = (train_end, val_end)
-        candidates = list(range(max(panel.window, train_end), val_end))
+    for index, bounds in enumerate(panel.splits):
+        candidates = list(range(max(panel.window, bounds.val_start), bounds.val_end))
         if candidates:
             pairs.append((index, candidates[-1]))
     pairs = pairs[:max_samples]
@@ -569,6 +647,26 @@ def _update_job_sync(job_id: str, progress: float, message: str) -> None:
         log.debug("Job progress update failed: %s", exc)
 
 
+async def _sector_map(symbols: list[str]) -> dict[str, str]:
+    from app.models import FundamentalSnapshot
+
+    output = {symbol: SECTOR_FALLBACK[symbol] for symbol in symbols if symbol in SECTOR_FALLBACK}
+    try:
+        async with SessionLocal() as session:
+            rows = await session.execute(
+                select(FundamentalSnapshot.symbol, FundamentalSnapshot.payload_json).where(
+                    FundamentalSnapshot.symbol.in_(symbols)
+                )
+            )
+            for symbol, payload in rows.all():
+                sector = str((payload or {}).get("sector") or "").strip()
+                if sector:
+                    output[symbol] = sector
+    except Exception as exc:  # pragma: no cover
+        log.debug("Sector map failed: %s", exc)
+    return output
+
+
 async def _sync_bars(session, symbols: list[str]) -> None:
     from app.services import bars
 
@@ -597,6 +695,10 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
     batch_size = int(config.get("batch_size") or 128)
     lr = float(config.get("lr") or 3e-4)
     include_chronos = bool(config.get("include_chronos", preset != "fast"))
+    include_torch = bool(config.get("include_torch", True))
+    target = str(config.get("target") or "absolute").lower()
+    if target not in {"absolute", "rank", "excess"}:
+        target = "absolute"
     device = pick_device(config.get("device", "auto"))
     configure_threads(4)
 
@@ -617,7 +719,13 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
         async with SessionLocal() as session:
             await ensure_signal_history(session, symbols)
 
-        summary: dict[str, Any] = {"horizons": {}, "device": device, "symbols": len(symbols)}
+        summary: dict[str, Any] = {
+            "horizons": {},
+            "device": device,
+            "symbols": len(symbols),
+            "target": target,
+            "include_torch": include_torch,
+        }
         total_steps = max(1, len(horizons) * 7)
         step = 0
 
@@ -626,7 +734,16 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                 panel = await build_panel(
                     session, symbols, horizon=horizon, window=window, include_signals=True
                 )
-            summary["horizons"][horizon] = {"rows": panel.meta["rows"], "symbols": len(panel.symbols)}
+            sectors = await _sector_map(panel.symbols)
+            summary["horizons"][horizon] = {
+                "rows": panel.meta["rows"],
+                "symbols": len(panel.symbols),
+                "feature_count": panel.meta.get("feature_count"),
+                "news_coverage": panel.meta.get("news_coverage"),
+                "news_features_excluded": panel.meta.get("news_features_excluded"),
+                "split": panel.meta.get("split"),
+                "sectors": sectors,
+            }
             results: dict[str, dict] = {}
             artifacts: dict[str, str] = {}
             val_preds: dict[str, np.ndarray] = {}
@@ -639,7 +756,7 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                 (_train_extratrees, "extratrees"),
             ):
                 try:
-                    val_metrics, test_metrics, path, val_pred, test_pred = runner(panel)
+                    val_metrics, test_metrics, path, val_pred, test_pred = runner(panel, target=target)
                     results[arch] = {"val": val_metrics, "test": test_metrics}
                     artifacts[arch] = str(path)
                     val_preds[arch] = val_pred
@@ -662,7 +779,7 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                     message=f"h{_h} · {message}",
                 )
 
-            for arch in ("patchtst", "moderntcn"):
+            for arch in (("patchtst", "moderntcn") if include_torch else ()):
                 try:
                     val_metrics, test_metrics, val_pred, test_pred, path = _train_torch(
                         arch,
@@ -673,6 +790,7 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                         lr,
                         progress=progress,
                         progress_span=(0.0, 0.85),
+                        target=target,
                     )
                     results[arch] = {"val": val_metrics, "test": test_metrics}
                     artifacts[arch] = str(path)
@@ -696,15 +814,17 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                     log.info("Chronos eval failed: %s", exc)
             step += 1
 
-            y_val = TabularSet(panel, "val").y
-            y_test = TabularSet(panel, "test").y
+            y_val = TabularSet(panel, "val", target=target).y
+            y_test = TabularSet(panel, "test", target=target).y
             selection = _select_ensemble(val_preds, test_preds, y_val, y_test)
             weights = selection.get("weights") or {"baseline": 1.0}
             ensemble = {
                 "horizon": horizon,
                 "version": datetime.utcnow().strftime("%Y%m%d%H%M%S"),
                 "selection": selection.get("selection", "baseline"),
+                "target": target,
                 "weights": weights,
+                "guard": selection.get("guard"),
                 "preferred_torch": selection.get("preferred_torch"),
                 "metrics": {arch: payload for arch, payload in results.items()},
                 "ensemble": {
@@ -715,25 +835,58 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                 "artifacts": artifacts,
                 "device": device,
                 "window": window,
+                "feature_count": panel.meta.get("feature_count"),
+                "news_coverage": panel.meta.get("news_coverage"),
+                "news_features_excluded": panel.meta.get("news_features_excluded"),
+                "feature_coverage": panel.meta.get("feature_coverage"),
+                "split": panel.meta.get("split"),
+                "sectors": sectors,
             }
             test_set = TabularSet(panel, "test")
+            absolute_test = TabularSet(panel, "test", target="absolute")
             blended = _blend(test_preds, weights)
             slices = _slice_metrics(
                 [panel.dates[si][t] for si, t in test_set.pairs],
                 blended,
-                y_test,
+                absolute_test.y,
             )
             ensemble["slices"] = slices
+            calibration: dict[str, Any] = {}
+            if target == "absolute" and len(val_preds) and len(weights):
+                val_absolute = TabularSet(panel, "val", target="absolute")
+                val_blend = _blend(val_preds, weights)
+                calibration = conformal_calibration(
+                    val_blend,
+                    val_absolute.y,
+                    blended,
+                    absolute_test.y,
+                    coverage=0.8,
+                )
+            ensemble["calibration"] = calibration
+            evaluation = evaluation_report(
+                blended,
+                absolute_test.y,
+                [panel.dates[si][t] for si, t in test_set.pairs],
+                test_set.groups,
+                horizon=horizon,
+                sectors=sectors,
+                interval_half_width=float(calibration.get("half_width") or 0.0) or None,
+            )
+            ensemble["evaluation"] = evaluation
             (settings.model_dir / f"ensemble_h{horizon}.json").write_text(
                 json.dumps(ensemble, indent=2)
             )
             summary["horizons"][horizon].update(
                 {
                     "results": results,
+                    "target": target,
                     "weights": weights,
                     "selection": selection.get("selection"),
+                    "guard": selection.get("guard"),
                     "ensemble": ensemble["ensemble"],
                     "slices": slices,
+                    "evaluation": evaluation,
+                    "sectors": sectors,
                 }
             )
 

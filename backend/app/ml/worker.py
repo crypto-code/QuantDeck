@@ -3,7 +3,7 @@ from __future__ import annotations
 import logging
 import threading
 from datetime import datetime
-from typing import Any
+from typing import Literal, Any
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
@@ -41,6 +41,8 @@ class TrainRequest(BaseModel):
     window: int | None = None
     batch_size: int | None = None
     include_chronos: bool | None = None
+    target: Literal["absolute", "rank", "excess"] = "absolute"
+    include_torch: bool | None = None
     device: str = "auto"
     universe: str = "custom"
 

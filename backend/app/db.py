@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import event
+from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 
@@ -21,6 +21,9 @@ def _set_sqlite_pragma(dbapi_connection, _connection_record):
     cursor.execute("PRAGMA synchronous=NORMAL")
     cursor.execute("PRAGMA busy_timeout=30000")
     cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.execute("PRAGMA cache_size=-32000")   # 32 MB page cache
+    cursor.execute("PRAGMA temp_store=MEMORY")   # temp B-trees in memory
+    cursor.execute("PRAGMA mmap_size=268435456") # 256 MB memory-mapped I/O
     cursor.close()
 
 
@@ -32,6 +35,28 @@ async def init_db() -> None:
 
     async with engine.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)
+        result = await conn.execute(text("PRAGMA table_info(news_items)"))
+        columns = {row[1] for row in result}
+        if "available_at" not in columns:
+            await conn.execute(text("ALTER TABLE news_items ADD COLUMN available_at DATETIME"))
+        await conn.execute(
+            text("CREATE INDEX IF NOT EXISTS ix_news_items_available_at ON news_items (available_at)")
+        )
+        # Partial index covering only non-GDELT news by recency — the hot query path
+        await conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_news_items_human_pub "
+                "ON news_items (published_at DESC) "
+                "WHERE id NOT LIKE 'gdelt-%'"
+            )
+        )
+        # Covering index for the symbol-map EXISTS subquery
+        await conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_news_symbol_map_news_symbol "
+                "ON news_symbol_map (news_id, symbol)"
+            )
+        )
 
 
 async def get_session() -> AsyncSession:

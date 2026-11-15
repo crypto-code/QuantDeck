@@ -167,6 +167,74 @@ export interface Insight {
   model_version?: string;
 }
 
+export interface FundamentalEarnings {
+  date: string;
+  eps_estimate?: number | null;
+  eps_actual?: number | null;
+  revenue_estimate?: number | null;
+  upcoming?: boolean;
+}
+
+export interface Fundamentals {
+  symbol: string;
+  name: string;
+  sector: string;
+  industry: string;
+  country: string;
+  website: string;
+  description: string;
+  logo: string;
+  exchange: string;
+  currency: string;
+  recommendation: string;
+  employees: number | null;
+  analyst_count: number | null;
+  market_cap: number | null;
+  enterprise_value: number | null;
+  pe_ttm: number | null;
+  forward_pe: number | null;
+  peg: number | null;
+  pb: number | null;
+  ps: number | null;
+  dividend_yield: number | null;
+  beta: number | null;
+  eps_ttm: number | null;
+  eps_forward: number | null;
+  revenue_ttm: number | null;
+  revenue_growth: number | null;
+  earnings_growth: number | null;
+  gross_margin: number | null;
+  operating_margin: number | null;
+  profit_margin: number | null;
+  roe: number | null;
+  roa: number | null;
+  debt_to_equity: number | null;
+  current_ratio: number | null;
+  free_cashflow: number | null;
+  target_mean: number | null;
+  target_high: number | null;
+  target_low: number | null;
+  fifty_two_week_high: number | null;
+  fifty_two_week_low: number | null;
+  shares_outstanding: number | null;
+  float_shares: number | null;
+  price: number | null;
+  book_value: number | null;
+  total_debt: number | null;
+  total_cash: number | null;
+  net_income: number | null;
+  total_equity: number | null;
+  fcf_yield: number | null;
+  earnings: FundamentalEarnings[];
+  source: string;
+  as_of: string | null;
+  stale_after: string | null;
+  updated_at: string | null;
+  stale: boolean;
+  error: string;
+  alias: string | null;
+}
+
 export interface TickerSummary {
   symbol: string;
   name: string;
@@ -313,4 +381,20 @@ export interface AuthResponse {
   token_type: string;
   expires_in: number;
   user: User;
+}
+
+export interface MacroItem {
+  symbol: string;
+  label: string;
+  description: string;
+  price: number;
+  change_pct: number;
+}
+
+export interface SignalDay {
+  date: string;
+  sentiment_mean: number;
+  news_count: number;
+  news_pulse: number;
+  novelty: number;
 }

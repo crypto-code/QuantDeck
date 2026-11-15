@@ -58,6 +58,19 @@ class Ticker(SQLModel, table=True):
     updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
 
 
+class FundamentalSnapshot(SQLModel, table=True):
+    __tablename__ = "fundamental_snapshots"
+
+    symbol: str = Field(sa_column=Column(String(24), primary_key=True))
+    as_of: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+    source: str = Field(default="", sa_column=Column(String(120)))
+    payload_json: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    earnings_json: list = Field(default_factory=list, sa_column=Column(JSON))
+    stale_after: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+    updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+    error: str = Field(default="", sa_column=Column(Text))
+
+
 class WatchlistItem(SQLModel, table=True):
     __tablename__ = "watchlist_items"
     __table_args__ = (UniqueConstraint("user_id", "symbol", name="uq_watchlist_user_symbol"),)
@@ -113,6 +126,7 @@ class NewsItem(SQLModel, table=True):
     image_url: str = Field(default="", sa_column=Column(String(1024)))
     source: str = Field(default="", sa_column=Column(String(160)))
     published_at: datetime = Field(sa_column=Column(DateTime, index=True))
+    available_at: datetime | None = Field(default=None, sa_column=Column(DateTime, index=True))
     sentiment: float | None = Field(default=None, index=True)
     sentiment_label: str = Field(default="neutral", sa_column=Column(String(16)))
     sentiment_pos: float = Field(default=0.0)

@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.db import SessionLocal, get_session
 from app.deps import get_current_user, get_optional_user
 from app.models import User, WatchlistItem
@@ -128,3 +130,62 @@ async def ingest_symbols(
 
 async def _noop() -> None:
     return None
+
+
+@router.post("/backfill-sec")
+async def backfill_sec(
+    symbols: str = Query(default=""),
+    years: int = Query(default=10, ge=1, le=15),
+    limit: int = Query(default=500, ge=50, le=2000),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> dict:
+    symbol_list = [canonical(s) for s in symbols.split(",") if s.strip()]
+    if not symbol_list:
+        symbol_list = await _default_symbols(session, user)
+    symbol_list = symbol_list[:20]
+    if not symbol_list:
+        raise HTTPException(status_code=400, detail="Add tickers to your watchlist first")
+    inserted = await news_service.backfill_sec(session, symbol_list, years=years, limit=limit)
+    for symbol in symbol_list:
+        try:
+            await signals.update_ticker_signals(
+                session, symbol, days=settings.news_signal_lookback_days
+            )
+        except Exception:
+            pass
+    return {"ingested": sum(inserted.values()), "by_symbol": inserted}
+
+
+@router.post("/backfill-gdelt")
+async def backfill_gdelt(
+    symbols: str = Query(default=""),
+    years: int = Query(default=settings.gdelt_backfill_years, ge=1, le=15),
+    start: date | None = None,
+    end: date | None = None,
+    concurrency: int = Query(default=settings.gdelt_backfill_concurrency, ge=1, le=8),
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> dict:
+    symbol_list = [canonical(s) for s in symbols.split(",") if s.strip()]
+    if not symbol_list:
+        symbol_list = await _default_symbols(session, user)
+    symbol_list = symbol_list[:20]
+    if not symbol_list:
+        raise HTTPException(status_code=400, detail="Add tickers to your watchlist first")
+    result = await news_service.backfill_gdelt(
+        session,
+        symbol_list,
+        start=start,
+        end=end,
+        years=years,
+        concurrency=concurrency,
+    )
+    for symbol in symbol_list:
+        try:
+            await signals.update_ticker_signals(
+                session, symbol, days=settings.news_signal_lookback_days
+            )
+        except Exception:
+            pass
+    return {**result, "symbols": symbol_list}

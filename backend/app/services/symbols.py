@@ -2,6 +2,11 @@ from __future__ import annotations
 
 from datetime import date
 
+PROFILE_ALIASES = {
+    "GOOG": "GOOGL",
+    "GOOGL": "GOOG",
+}
+
 
 def canonical(symbol: str) -> str:
     return symbol.strip().upper().replace(".", "-")
@@ -35,3 +40,9 @@ def parse_date(value: str | date) -> date:
     if isinstance(value, date):
         return value
     return date.fromisoformat(value[:10])
+
+
+def profile_candidates(symbol: str) -> list[str]:
+    primary = canonical(symbol)
+    alias = PROFILE_ALIASES.get(primary)
+    return [primary, alias] if alias and alias != primary else [primary]
