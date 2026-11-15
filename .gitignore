@@ -2,3 +2,4 @@ docs/
 logs/
 */.venv/
 */alphascope_backend.egg-info/
+.env
