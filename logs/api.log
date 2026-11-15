@@ -1,0 +1,1586 @@
+2026-11-14 20:48:57 starting API
+INFO:     Started server process [81159]
+INFO:     Waiting for application startup.
+2026-11-14 20:49:32,883 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,892 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,892 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,893 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,894 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,894 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,989 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:32,990 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:49:33,033 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,033 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,033 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,033 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,034 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,034 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,034 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,034 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:49:33,035 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 20:49:33,035 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 20:49:33,036 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+2026-11-14 20:49:37,981 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 20:49:37,983 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 20:49:38,089 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:49:38,135 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 20:49:38,136 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:62604 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62620 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62667 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62667 - "GET /assets/index-CbdYlCdX.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62669 - "GET /assets/vendor-BCHRCou-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62670 - "GET /assets/query-BA0ZkdLE.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62671 - "GET /assets/ui-BhH5TmM1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62673 - "GET /assets/index-CJL6o6RG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62672 - "GET /assets/router-2Z6OT5-U.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62672 - "GET /assets/motion-Cum2V-Id.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62670 - "GET /assets/charts-C5w6Mu-V.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62670 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62679 - "WebSocket /ws/quotes?symbols=SPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:62682 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+2026-11-14 20:50:10,425 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62672 - "GET /api/market/status HTTP/1.1" 200 OK
+2026-11-14 20:50:10,477 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=SPY&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62669 - "GET /api/market/movers?limit=6 HTTP/1.1" 200 OK
+2026-11-14 20:50:10,724 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=IWM&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62672 - "GET /api/alerts?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62667 - "GET /api/news?limit=6&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62670 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62671 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 20:50:11,029 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=QQQ&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62688 - "WebSocket /ws/quotes?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+INFO:     connection closed
+INFO:     127.0.0.1:62671 - "GET /api/market/movers?symbols=AAPL%2CMSFT%2CNVDA%2CSPY&limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62670 - "GET /api/tickers/sync-status?symbols=AAPL%2CMSFT%2CNVDA%2CSPY HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62673 - "GET /api/market/overview HTTP/1.1" 200 OK
+2026-11-14 20:50:11,324 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=DIA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62700 - "GET /guides HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     connection closed
+INFO:     127.0.0.1:62704 - "GET /assets/router-2Z6OT5-U.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62703 - "GET /assets/ui-BhH5TmM1.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62700 - "GET /assets/index-CbdYlCdX.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62702 - "GET /assets/query-BA0ZkdLE.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62701 - "GET /assets/vendor-BCHRCou-.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62705 - "GET /assets/motion-Cum2V-Id.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62704 - "GET /assets/index-CJL6o6RG.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62703 - "GET /assets/charts-C5w6Mu-V.js HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:62703 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62704 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62706 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:62703 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62703 - "GET /models HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:62703 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62704 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62712 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+2026-11-14 20:50:18,885 INFO httpx :: HTTP Request: GET http://127.0.0.1:8010/health "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62700 - "GET /api/ml/ensembles HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62705 - "GET /api/system/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62701 - "GET /api/ml/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62702 - "GET /api/ml/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62703 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62703 - "GET /ticker/AAPL HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:62703 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62702 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62725 - "WebSocket /ws/quotes?symbols=AAPL&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:62705 - "GET /api/tickers/AAPL/earnings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62724 - "GET /api/tickers/AAPL/insights HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62727 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTAwMiwiZXhwIjoxNzk0NzE0NjAyfQ.c0Hk8eH4ftkPHVZ3s_9HJ4Ry5mDw9RfOt7kNQydfUA4" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:62703 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62703 - "GET /api/tickers/sync-status?symbols=AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62705 - "GET /api/tickers/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62724 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62705 - "GET /api/tickers/AAPL/news?limit=24&days=30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62703 - "GET /api/tickers/AAPL/bars?timeframe=1d&limit=252 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62702 - "GET /api/tickers/AAPL/technicals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62701 - "GET /api/tickers/AAPL/fundamentals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62700 - "GET /api/tickers/AAPL/predictions?horizons=1%2C5%2C10 HTTP/1.1" 200 OK
+2026-11-14 20:50:40,224 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:50:40,474 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=AAPL&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:62700 - "GET /api/tickers/sync-status?symbols=AAPL HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     connection closed
+INFO:     127.0.0.1:62790 - "GET /api/tickers/AAPL/predictions HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 20:51:17,125 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [81159]
+2026-11-14 20:51:19 starting API
+INFO:     Started server process [84002]
+INFO:     Waiting for application startup.
+2026-11-14 20:51:38,034 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,035 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,035 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,035 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,035 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,035 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,127 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,128 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:51:38,130 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,130 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,130 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,131 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,131 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,131 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,131 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,131 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:51:38,131 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 20:51:38,131 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 20:51:38,132 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62934 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62939 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:51:41,876 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 20:51:41,878 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 20:51:41,975 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:51:41,983 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 20:51:41,983 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:62946 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62950 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62954 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62959 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62963 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62967 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62972 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62974 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 20:52:04,635 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [84002]
+2026-11-14 20:52:06 starting API
+INFO:     Started server process [84912]
+INFO:     Waiting for application startup.
+2026-11-14 20:52:27,632 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,632 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,632 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,632 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,633 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,633 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,677 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,677 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:52:27,678 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,678 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,678 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,678 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,678 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,678 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,679 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,679 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:52:27,679 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 20:52:27,679 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 20:52:27,679 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63081 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63086 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:52:31,478 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:52:31,481 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 20:52:31,484 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+INFO:     127.0.0.1:63093 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:52:31,683 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 20:52:31,683 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:63097 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63101 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63105 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63108 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:53:05,080 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63117 - "GET /api/tickers/AAPL/predictions?horizons=1&force=true HTTP/1.1" 200 OK
+2026-11-14 20:53:17,030 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63176 - "GET /api/tickers/AAPL/predictions?horizons=5&force=true HTTP/1.1" 200 OK
+2026-11-14 20:53:23,279 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63202 - "GET /api/tickers/AAPL/predictions?horizons=10&force=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63233 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63238 - "GET /assets/index-CJL6o6RG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63233 - "GET /assets/index-CbdYlCdX.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63234 - "GET /assets/vendor-BCHRCou-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63237 - "GET /assets/router-2Z6OT5-U.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63236 - "GET /assets/ui-BhH5TmM1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63235 - "GET /assets/query-BA0ZkdLE.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63238 - "GET /assets/motion-Cum2V-Id.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63233 - "GET /assets/charts-C5w6Mu-V.js HTTP/1.1" 200 OK
+2026-11-14 20:53:32,986 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63233 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63238 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63247 - "WebSocket /ws/quotes?symbols=SPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63248 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63234 - "GET /api/market/movers?limit=6 HTTP/1.1" 200 OK
+2026-11-14 20:53:34,134 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=DIA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63238 - "GET /api/alerts?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63233 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63237 - "GET /api/news?limit=6&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63236 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63252 - "WebSocket /ws/quotes?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+2026-11-14 20:53:34,481 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=IWM&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     connection open
+INFO:     connection closed
+INFO:     127.0.0.1:63236 - "GET /api/market/movers?symbols=AAPL%2CMSFT%2CNVDA%2CSPY&limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63237 - "GET /api/tickers/sync-status?symbols=AAPL%2CMSFT%2CNVDA%2CSPY HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63235 - "GET /api/market/overview HTTP/1.1" 200 OK
+2026-11-14 20:53:34,727 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=SPY&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 20:53:34,977 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=QQQ&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63264 - "GET /guides HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     connection closed
+INFO:     127.0.0.1:63264 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63266 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63267 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63264 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63264 - "GET /models HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:63264 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63266 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63276 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63275 - "GET /api/ml/ensembles HTTP/1.1" 200 OK
+2026-11-14 20:53:42,982 INFO httpx :: HTTP Request: GET http://127.0.0.1:8010/health "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63272 - "GET /api/system/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63273 - "GET /api/ml/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63274 - "GET /api/ml/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63264 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63264 - "GET /ticker/AAPL HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:63264 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63274 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63290 - "WebSocket /ws/quotes?symbols=AAPL&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63291 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:63289 - "GET /api/tickers/AAPL/insights HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63272 - "GET /api/tickers/AAPL/earnings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63275 - "GET /api/tickers/AAPL/predictions?horizons=1%2C5%2C10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63264 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63275 - "GET /api/tickers/sync-status?symbols=AAPL HTTP/1.1" 200 OK
+2026-11-14 20:53:50,629 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63264 - "GET /api/tickers/AAPL/bars?timeframe=1d&limit=252 HTTP/1.1" 200 OK
+2026-11-14 20:53:50,984 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:53:50,986 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:53:51,078 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:53:51,081 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63275 - "GET /api/tickers/AAPL/news?limit=24&days=30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63289 - "GET /api/tickers/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63272 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63274 - "GET /api/tickers/AAPL/technicals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63273 - "GET /api/tickers/AAPL/fundamentals HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     connection closed
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 20:54:23,333 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [84912]
+2026-11-14 20:54:24 starting API
+INFO:     Started server process [87739]
+INFO:     Waiting for application startup.
+2026-11-14 20:54:43,536 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,536 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,537 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,537 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,537 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,537 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,581 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,581 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,583 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,584 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 20:54:43,584 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 20:54:43,584 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 20:54:43,584 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63446 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63451 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:54:46,979 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 20:54:46,982 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 20:54:47,083 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:54:47,089 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 20:54:47,089 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:63459 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63463 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63467 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63472 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63476 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63480 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63484 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63488 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63490 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63544 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:55:36,284 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:55:36,287 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:55:36,289 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:55:36,435 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63593 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63604 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63605 - "GET /api/market/overview HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63607 - "GET /api/market/movers HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63608 - "GET /api/market/universe HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63610 - "GET /api/tickers/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63612 - "GET /api/tickers/AAPL/bars?timeframe=1D&limit=50 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63629 - "GET /api/tickers/AAPL/technicals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63631 - "GET /api/tickers/AAPL/fundamentals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63649 - "GET /api/tickers/AAPL/news HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63651 - "GET /api/tickers/AAPL/insights HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63652 - "GET /api/tickers/AAPL/predictions?horizons=1,5,10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63654 - "GET /api/news?limit=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63655 - "GET /api/alerts HTTP/1.1" 200 OK
+2026-11-14 20:55:51,280 INFO httpx :: HTTP Request: GET http://127.0.0.1:8010/health "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63656 - "GET /api/ml/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63659 - "GET /api/ml/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63661 - "GET /api/ml/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63662 - "GET /api/ml/ensembles HTTP/1.1" 200 OK
+2026-11-14 20:55:51,835 INFO httpx :: HTTP Request: GET http://127.0.0.1:8010/health "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63663 - "GET /api/system/health HTTP/1.1" 200 OK
+2026-11-14 20:56:53,142 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:63678 - "GET /api/tickers/MSFT/predictions HTTP/1.1" 200 OK
+2026-11-14 20:58:28,283 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:64176 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 20:59:34,986 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 20:59:45,037 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:04:43 EST)" was missed by 0:00:01.501240
+2026-11-14 20:59:45,090 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:04:43 EST)" was missed by 0:00:01.552647
+2026-11-14 21:00:41,237 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:01:43,140 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:01:52,297 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:64507 - "GET /api/tickers/MSFT/predictions?horizons=10&force=true HTTP/1.1" 200 OK
+2026-11-14 21:02:46,795 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:04:40,844 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:04:51,097 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:09:43 EST)" was missed by 0:00:07.560679
+2026-11-14 21:04:51,239 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:09:43 EST)" was missed by 0:00:07.701976
+2026-11-14 21:05:55,551 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:08:16,804 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:09:18,448 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 21:09:44,005 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [87739]
+2026-11-14 21:09:55 starting API
+INFO:     Started server process [6191]
+INFO:     Waiting for application startup.
+2026-11-14 21:10:24,603 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,603 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,604 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,604 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,604 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,604 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,654 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,655 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:10:24,657 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,657 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,658 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,658 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,658 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,658 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,659 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,660 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:10:24,660 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 21:10:24,660 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 21:10:24,698 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49538 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49544 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49549 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:10:30,554 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 21:10:30,556 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 21:10:30,659 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:10:30,706 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 21:10:30,706 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:49557 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49561 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49566 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49570 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49575 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49577 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:11:13,203 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:11:27,506 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:11:31,556 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:11:34,359 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:49616 - "GET /api/tickers/MSFT/predictions HTTP/1.1" 200 OK
+2026-11-14 21:11:47,257 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:11:51,754 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:11:54,962 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:49731 - "GET /api/tickers/MSFT/predictions HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 21:12:28,057 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [6191]
+2026-11-14 21:12:33 starting API
+INFO:     Started server process [9251]
+INFO:     Waiting for application startup.
+2026-11-14 21:13:17,910 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:17,913 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:17,914 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:18,309 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:18,310 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:18,312 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:18,755 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:18,757 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:13:18,761 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,762 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,762 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,762 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,763 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,763 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,764 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,802 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:13:18,803 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 21:13:18,814 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 21:13:18,852 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49985 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49991 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49996 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50002 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50007 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:13:29,006 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 21:13:29,011 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 21:13:29,661 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:13:29,803 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 21:13:29,804 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:50013 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50017 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50022 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50027 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50031 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50035 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50039 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50043 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50048 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50053 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50057 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50061 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50065 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50070 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50074 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50079 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50083 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50090 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50094 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50100 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50102 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:14:31,954 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:14:34,858 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:14:48,414 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     Shutting down
+INFO:     Waiting for background tasks to complete. (CTRL+C to force quit)
+INFO:     Waiting for application shutdown.
+2026-11-14 21:15:04,260 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9251]
+2026-11-14 21:15:08 starting API
+INFO:     Started server process [12299]
+INFO:     Waiting for application startup.
+2026-11-14 21:15:45,607 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,607 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,608 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,608 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,608 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,609 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,657 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,658 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:15:45,659 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,659 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,659 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,660 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,660 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,660 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,660 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,661 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:15:45,661 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 21:15:45,661 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 21:15:45,661 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+2026-11-14 21:18:49 starting API
+INFO:     Started server process [17021]
+INFO:     Waiting for application startup.
+2026-11-14 21:19:35,267 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,267 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,312 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,312 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:19:35,314 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,314 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,314 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,315 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,315 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,315 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,315 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,316 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:19:35,316 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 21:19:35,316 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 21:19:35,316 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+2026-11-14 21:19:38,612 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:19:38,614 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 21:19:38,616 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 21:19:38,714 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 21:19:38,715 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:50963 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:20:07,123 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:20:08,871 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:20:11,463 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:50965 - "GET /api/tickers/MSFT/predictions HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 21:20:27,714 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [17021]
+2026-11-14 21:20:30 starting API
+INFO:     Started server process [19042]
+INFO:     Waiting for application startup.
+2026-11-14 21:20:45,217 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,217 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,217 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,217 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,218 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,218 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,224 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,225 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:20:45,263 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,264 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,264 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,264 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,264 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,264 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,264 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,265 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:20:45,265 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 21:20:45,265 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 21:20:45,266 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51073 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51077 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:20:48,313 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 21:20:48,314 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 21:20:48,416 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 21:20:48,416 INFO alphascope :: Asset directory ready (114 new rows)
+2026-11-14 21:20:48,463 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51084 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51088 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51092 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51097 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51099 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51102 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:21:18,022 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:21:21,771 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:21:26,016 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51145 - "GET /api/tickers/AAPL/predictions?force=true HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51210 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51210 - "GET /assets/index-CbdYlCdX.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51212 - "GET /assets/vendor-BCHRCou-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51216 - "GET /assets/index-CJL6o6RG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51213 - "GET /assets/query-BA0ZkdLE.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51215 - "GET /assets/router-2Z6OT5-U.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /assets/ui-BhH5TmM1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51213 - "GET /assets/charts-C5w6Mu-V.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51216 - "GET /assets/motion-Cum2V-Id.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51213 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51224 - "WebSocket /ws/quotes?symbols=SPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51227 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+2026-11-14 21:21:43,665 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51216 - "GET /api/market/status HTTP/1.1" 200 OK
+2026-11-14 21:21:43,720 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=DIA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:21:44,168 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=QQQ&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51212 - "GET /api/market/movers?limit=6 HTTP/1.1" 200 OK
+2026-11-14 21:21:44,466 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=IWM&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51216 - "GET /api/alerts?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51213 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51210 - "GET /api/news?limit=6&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51215 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:21:45,015 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=SPY&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51233 - "WebSocket /ws/quotes?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     connection closed
+INFO:     127.0.0.1:51215 - "GET /api/market/movers?symbols=AAPL%2CMSFT%2CNVDA%2CSPY&limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51210 - "GET /api/tickers/sync-status?symbols=AAPL%2CMSFT%2CNVDA%2CSPY HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /api/market/overview HTTP/1.1" 200 OK
+2026-11-14 21:21:48,667 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=AAPL&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:21:48,915 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=DIA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:21:49,214 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=IWM&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:21:49,464 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=MSFT&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:21:49,714 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=NVDA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:21:49,922 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=QQQ&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51214 - "GET /guides HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     connection closed
+2026-11-14 21:21:50,164 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=SPY&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51214 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51245 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51246 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51214 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /models HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:51214 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51245 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51255 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51254 - "GET /api/ml/ensembles HTTP/1.1" 200 OK
+2026-11-14 21:21:52,768 INFO httpx :: HTTP Request: GET http://127.0.0.1:8010/health "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51251 - "GET /api/system/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51252 - "GET /api/ml/jobs HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51253 - "GET /api/ml/models HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /ticker/AAPL HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:51214 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51253 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51267 - "WebSocket /ws/quotes?symbols=AAPL&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51251 - "GET /api/tickers/AAPL/earnings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51268 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMTIwOCwiZXhwIjoxNzk0NzE0ODA4fQ.vo5hcyrigXmxYbDCMcNkji83kE0k-lmN2E9K5G3WMUw" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:51245 - "GET /api/tickers/AAPL/insights HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51254 - "GET /api/tickers/AAPL/predictions?horizons=1%2C5%2C10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51254 - "GET /api/tickers/sync-status?symbols=AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51251 - "GET /api/tickers/AAPL HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51214 - "GET /api/tickers/AAPL/news?limit=24&days=30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51245 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51254 - "GET /api/tickers/AAPL/bars?timeframe=1d&limit=252 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51253 - "GET /api/tickers/AAPL/technicals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51252 - "GET /api/tickers/AAPL/fundamentals HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     connection closed
+2026-11-14 21:22:16,170 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:22:18,217 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:22:20,167 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:51309 - "GET /api/tickers/NVDA/predictions HTTP/1.1" 200 OK
+2026-11-14 21:22:50,569 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:23:51,168 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:24:51,720 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:25:45,327 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:30:45 EST)" (scheduled at 2026-11-14 22:25:45.216880-05:00)
+2026-11-14 21:25:45,430 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:30:45 EST)" (scheduled at 2026-11-14 22:25:45.218209-05:00)
+2026-11-14 21:25:45,680 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:30:45 EST)" executed successfully
+2026-11-14 21:25:45,924 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:46,271 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:46,520 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:46,770 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:47,070 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:47,320 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:47,577 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:25:56,022 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:27:00,030 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:27:05,375 INFO app.services.sentiment :: FinBERT loaded on cpu (labels=['positive', 'negative', 'neutral'])
+2026-11-14 21:27:48,033 INFO sentence_transformers.SentenceTransformer :: Load pretrained SentenceTransformer: sentence-transformers/all-MiniLM-L6-v2
+2026-11-14 21:27:50,882 INFO app.services.sentiment :: Embedding model loaded on cpu
+Batches:   0%|          | 0/2 [00:00<?, ?it/s]Batches:  50%|█████     | 1/2 [00:04<00:04,  4.30s/it]Batches: 100%|██████████| 2/2 [00:05<00:00,  2.53s/it]Batches: 100%|██████████| 2/2 [00:05<00:00,  2.80s/it]
+2026-11-14 21:27:59,832 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:30:45 EST)" executed successfully
+2026-11-14 21:28:01,075 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:29:01,928 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:30:02,712 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:30:45,271 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:35:45 EST)" (scheduled at 2026-11-14 22:30:45.216880-05:00)
+2026-11-14 21:30:45,723 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:35:45 EST)" (scheduled at 2026-11-14 22:30:45.218209-05:00)
+2026-11-14 21:30:46,021 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:35:45 EST)" executed successfully
+2026-11-14 21:30:46,317 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:46,712 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:47,162 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:47,462 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:47,762 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:48,062 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:48,312 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:30:50,313 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:35:45 EST)" executed successfully
+2026-11-14 21:31:03,163 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:32:05,065 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:33:06,216 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:34:06,919 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:35:07,261 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53182 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+2026-11-14 21:35:44,525 INFO apscheduler.scheduler :: Scheduler has been shut down
+INFO:     Application shutdown complete.
+INFO:     Finished server process [19042]
+/Users/atinsaki/.local/share/uv/python/cpython-3.12.11-macos-x86_64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+2026-11-14 21:35:46 starting API
+INFO:     Started server process [37006]
+INFO:     Waiting for application startup.
+2026-11-14 21:35:55,267 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,267 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,267 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,268 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,273 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,273 INFO apscheduler.scheduler :: Adding job tentatively -- it will be properly scheduled when the scheduler starts
+2026-11-14 21:35:55,275 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,275 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,276 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,276 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,276 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,276 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,276 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,276 INFO apscheduler.scheduler :: Added job "_guard.<locals>.decorator.<locals>.wrapper" to job store "default"
+2026-11-14 21:35:55,277 INFO apscheduler.scheduler :: Scheduler started
+2026-11-14 21:35:55,277 INFO app.jobs.scheduler :: Scheduler started with 8 jobs
+2026-11-14 21:35:55,277 INFO alphascope :: AlphaScope API ready on development
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53264 - "GET /api/health HTTP/1.1" 200 OK
+2026-11-14 21:35:56,860 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:35:56,863 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity "HTTP/1.1 401 Unauthorized"
+2026-11-14 21:35:56,865 WARNING app.services.alpaca :: Alpaca assets failed: Client error '401 Unauthorized' for url 'https://api.alpaca.markets/v2/assets?status=active&asset_class=us_equity'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401
+2026-11-14 21:35:56,922 INFO app.services.assets :: Seeded 114 tickers
+2026-11-14 21:35:56,923 INFO alphascope :: Asset directory ready (114 new rows)
+INFO:     127.0.0.1:53271 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53275 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53279 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53287 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53289 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53316 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53320 - "GET /assets/ui-BhH5TmM1.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53316 - "GET /assets/index-CbdYlCdX.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53321 - "GET /assets/router-2Z6OT5-U.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53319 - "GET /assets/query-BA0ZkdLE.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53317 - "GET /assets/vendor-BCHRCou-.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53322 - "GET /assets/motion-Cum2V-Id.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53319 - "GET /assets/charts-C5w6Mu-V.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53321 - "GET /assets/index-CJL6o6RG.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53319 - "GET /scope.svg HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53345 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53350 - "WebSocket /ws/quotes?symbols=SPY%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5IiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMzc4MiwiZXhwIjoxNzk0NzE3MzgyfQ.QeHoOZT_S_dH-0RyPWJ0wCAIWS571a7j1E25WQ1Jf8s" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:53354 - "WebSocket /ws/alerts?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5IiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMzc4MiwiZXhwIjoxNzk0NzE3MzgyfQ.QeHoOZT_S_dH-0RyPWJ0wCAIWS571a7j1E25WQ1Jf8s" [accepted]
+INFO:     connection open
+2026-11-14 21:36:23,775 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53346 - "GET /api/market/status HTTP/1.1" 200 OK
+2026-11-14 21:36:24,622 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=DIA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:36:25,067 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:36:25,216 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=SPY&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:36:25,265 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:36:25,268 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:36:25,274 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53345 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53347 - "GET /api/market/movers?limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53351 - "GET /api/news?limit=6&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53346 - "GET /api/alerts?limit=8 HTTP/1.1" 200 OK
+2026-11-14 21:36:25,481 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=QQQ&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53348 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53364 - "WebSocket /ws/quotes?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CGOOG%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5IiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMzc4MiwiZXhwIjoxNzk0NzE3MzgyfQ.QeHoOZT_S_dH-0RyPWJ0wCAIWS571a7j1E25WQ1Jf8s" [accepted]
+INFO:     connection open
+INFO:     connection closed
+INFO:     127.0.0.1:53348 - "GET /api/market/movers?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CGOOG&limit=6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53346 - "GET /api/tickers/sync-status?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CGOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53349 - "GET /api/market/overview HTTP/1.1" 200 OK
+2026-11-14 21:36:25,761 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=IWM&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     connection closed
+INFO:     127.0.0.1:53346 - "GET /api/alerts/rules HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53349 - "GET /api/alerts?limit=80 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53445 - "WebSocket /ws/quotes?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CGOOG%2CQQQ%2CDIA%2CIWM&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5IiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMzc4MiwiZXhwIjoxNzk0NzE3MzgyfQ.QeHoOZT_S_dH-0RyPWJ0wCAIWS571a7j1E25WQ1Jf8s" [accepted]
+INFO:     connection open
+2026-11-14 21:37:05,874 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,323 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,325 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,325 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,375 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,377 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,378 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,379 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,380 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,381 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,382 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53442 - "GET /api/market/movers?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CGOOG&limit=6 HTTP/1.1" 200 OK
+2026-11-14 21:37:06,531 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53433 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53439 - "GET /api/alerts?limit=80 HTTP/1.1" 200 OK
+2026-11-14 21:37:06,632 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,672 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,722 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,870 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:37:06,973 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=AAPL&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53444 - "GET /api/tickers/sync-status?symbols=AAPL%2CMSFT%2CNVDA%2CSPY%2CGOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53433 - "GET /api/alerts?limit=8 HTTP/1.1" 200 OK
+2026-11-14 21:37:07,326 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=DIA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53438 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53442 - "GET /api/news?limit=6&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53443 - "GET /api/market/overview HTTP/1.1" 200 OK
+2026-11-14 21:37:07,571 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-07&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:07,921 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:08,170 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-07&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:08,470 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=IWM&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:08,721 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-07&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:09,021 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=MSFT&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:09,271 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-07&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:09,621 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=NVDA&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:09,875 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-07&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:10,171 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=QQQ&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:37:10,421 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=SPY&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53439 - "POST /api/news/refresh HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53442 - "GET /api/alerts?limit=8 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53439 - "GET /api/news?limit=6&offset=0 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53443 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     connection closed
+INFO:     127.0.0.1:53511 - "WebSocket /ws/quotes?symbols=GOOG&token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI5IiwidHlwZSI6ImFjY2VzcyIsImlhdCI6MTc5NDcxMzc4MiwiZXhwIjoxNzk0NzE3MzgyfQ.QeHoOZT_S_dH-0RyPWJ0wCAIWS571a7j1E25WQ1Jf8s" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:53507 - "GET /api/tickers/GOOG/earnings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53509 - "GET /api/tickers/GOOG/insights HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53509 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53510 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53507 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53510 - "GET /api/tickers/GOOG/news?limit=24&days=30 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53509 - "GET /api/tickers/GOOG/bars?timeframe=1d&limit=252 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53505 - "GET /api/tickers/GOOG/technicals HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53506 - "GET /api/tickers/GOOG/fundamentals HTTP/1.1" 200 OK
+2026-11-14 21:37:25,123 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53505 - "GET /api/market/status HTTP/1.1" 200 OK
+2026-11-14 21:37:28,727 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53505 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:37:33,125 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+2026-11-14 21:37:36,332 INFO httpx :: HTTP Request: POST http://127.0.0.1:8010/predict "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53508 - "GET /api/tickers/GOOG/predictions?horizons=1%2C5%2C10 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53508 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53508 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:37:45,422 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53589 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53589 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53613 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53613 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:38:11,022 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:38:11,073 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:38:11,322 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53638 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53658 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53658 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53658 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53658 - "GET /api/market/status HTTP/1.1" 200 OK
+2026-11-14 21:38:39,525 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53684 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53684 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53729 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53729 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53753 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:39:05,023 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53774 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:39:11,530 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53774 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53797 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:39:23,025 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:23,130 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:23,175 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:23,177 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:23,178 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:23,180 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53799 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53797 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53797 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53852 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53852 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53849 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:39:54,927 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:54,928 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:54,931 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:54,932 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:54,974 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:39:54,980 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53896 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53895 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53938 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:40:12,125 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:40:12,375 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:53970 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53970 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53970 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53993 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53970 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53992 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54028 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:40:45,730 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54028 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54028 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:40:55,278 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:45:55 EST)" (scheduled at 2026-11-14 22:40:55.267333-05:00)
+2026-11-14 21:40:55,280 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:45:55 EST)" (scheduled at 2026-11-14 22:40:55.268402-05:00)
+2026-11-14 21:40:55,387 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:45:55 EST)" executed successfully
+INFO:     127.0.0.1:54028 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54062 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:40:55,726 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:55,986 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:56,276 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:56,576 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:56,826 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:57,076 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:57,326 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:40:59,126 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:45:55 EST)" executed successfully
+INFO:     127.0.0.1:54079 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:41:11,127 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:41:12,677 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54113 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54113 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54113 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54113 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54113 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54133 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:41:36,527 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54167 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54178 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54191 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:41:57,028 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54191 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+2026-11-14 21:41:57,127 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:41:57,129 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:41:57,177 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:41:57,179 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:41:57,180 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54201 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54201 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:42:14,278 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:42:14,537 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:42:51,878 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:43:15,029 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:43:15,279 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:43:42,229 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:44:07,580 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:44:15,531 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:44:32,981 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:44:58,381 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:45:15,932 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:45:16,181 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54714 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:45:42,890 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54713 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:45:43,589 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:45:43,590 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:45:44,240 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:45:44,241 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:45:44,242 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:54716 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54717 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54715 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:45:55,282 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:50:55 EST)" (scheduled at 2026-11-14 22:45:55.267333-05:00)
+2026-11-14 21:45:55,283 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:50:55 EST)" (scheduled at 2026-11-14 22:45:55.268402-05:00)
+2026-11-14 21:45:55,294 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:50:55 EST)" executed successfully
+2026-11-14 21:45:55,632 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:56,082 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:56,384 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:56,732 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:57,032 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:57,332 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:57,632 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:45:59,132 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:50:55 EST)" executed successfully
+2026-11-14 21:46:15,142 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:46:16,484 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:46:40,634 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:47:05,984 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:47:16,884 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:47:31,385 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:47:56,785 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:48:17,286 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:48:17,497 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:48:47,186 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55143 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55142 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55190 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:49:12,587 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55190 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55190 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55199 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:49:20,093 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55190 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55238 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:49:37,991 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55277 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55277 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55281 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55293 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55293 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55293 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:50:03,704 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55357 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55357 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55357 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55357 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:50:20,897 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:50:21,247 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55377 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55406 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55433 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:50:47,096 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:50:47,149 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:50:47,151 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:50:47,152 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:50:47,156 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:50:47,196 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55433 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55437 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55437 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55437 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55437 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:50:55,296 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:55:55 EST)" (scheduled at 2026-11-14 22:50:55.267333-05:00)
+2026-11-14 21:50:55,297 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:55:55 EST)" (scheduled at 2026-11-14 22:50:55.268402-05:00)
+2026-11-14 21:50:55,348 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:55:55 EST)" executed successfully
+2026-11-14 21:50:55,603 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:56,096 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:56,346 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:56,596 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:56,846 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:57,096 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:57,346 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:50:58,952 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 22:55:55 EST)" executed successfully
+INFO:     127.0.0.1:55502 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55502 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:51:18,999 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55502 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+2026-11-14 21:51:19,097 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:51:19,100 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:51:19,147 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:51:19,149 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:51:19,152 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:51:19,247 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55514 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:51:21,604 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55538 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55538 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:51:44,548 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55581 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55581 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55581 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55581 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55581 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55610 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:52:09,950 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55644 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55644 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55644 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55644 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:52:21,950 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55690 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55680 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:52:35,399 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55717 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55717 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55717 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:52:52,400 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55717 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55717 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55759 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55779 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55779 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:53:20,750 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55779 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+2026-11-14 21:53:20,851 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:53:20,853 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:53:20,856 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:53:20,857 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:53:20,859 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55794 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:53:22,250 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55829 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55829 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55857 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:53:50,802 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55870 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55870 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55870 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55870 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55907 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55920 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55920 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:54:16,202 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55939 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55939 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:54:22,502 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55966 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55966 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 21:54:41,603 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:55966 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56041 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56041 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56041 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56041 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:55:07,003 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56108 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56108 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56108 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56130 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56130 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:55:22,904 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:55:23,154 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56159 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56176 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56176 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:55:52,805 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56211 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:55:53,112 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56209 - "GET /api/market/status HTTP/1.1" 200 OK
+2026-11-14 21:55:53,161 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56202 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+2026-11-14 21:55:53,204 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:55:53,206 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:55:53,207 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:55:53,211 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56203 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:55:55,306 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:00:55 EST)" (scheduled at 2026-11-14 22:55:55.267333-05:00)
+2026-11-14 21:55:55,312 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-14 23:15:55 EST)" (scheduled at 2026-11-14 22:55:55.268037-05:00)
+2026-11-14 21:55:55,314 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:00:55 EST)" (scheduled at 2026-11-14 22:55:55.268402-05:00)
+2026-11-14 21:55:55,416 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:00:55 EST)" executed successfully
+2026-11-14 21:55:55,655 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:55:56,855 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:55:57,213 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:55:57,554 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:55:58,506 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:55:59,815 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:56:00,111 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:56:04,059 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:00:55 EST)" executed successfully
+2026-11-14 21:56:06,854 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-14 23:15:55 EST)" executed successfully
+INFO:     127.0.0.1:56263 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56263 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56263 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 21:56:22,509 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56286 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56287 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:56:23,407 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56309 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:56:49,412 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56338 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56333 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56333 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56338 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56338 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56338 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56399 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:57:14,807 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56413 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56415 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56415 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56413 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:57:23,707 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56444 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 21:57:40,208 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:56481 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56481 - "GET /api/market/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56491 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56482 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56491 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56481 - "GET /api/watchlist HTTP/1.1" 200 OK
+2026-11-14 21:58:05,859 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:58:24,309 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:58:24,518 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:58:56,359 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:59:21,710 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 21:59:24,910 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 21:59:47,111 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:00:12,512 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:00:25,212 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:37,912 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:00:55,314 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:05:55 EST)" (scheduled at 2026-11-14 23:00:55.267333-05:00)
+2026-11-14 22:00:55,317 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:05:55 EST)" (scheduled at 2026-11-14 23:00:55.268402-05:00)
+2026-11-14 22:00:55,418 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:05:55 EST)" executed successfully
+2026-11-14 22:00:55,663 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:55,913 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:56,163 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:56,569 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:56,863 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:57,112 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:57,413 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:00:59,268 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:05:55 EST)" executed successfully
+2026-11-14 22:01:03,263 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:25,613 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:25,864 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57026 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 22:01:54,115 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57027 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+2026-11-14 22:01:54,974 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:54,975 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:55,114 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:55,124 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:55,125 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:01:55,126 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57029 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57030 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57028 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 22:02:24,525 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:02:26,375 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:02:50,216 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57383 - "GET /api/tickers/GOOG/fundamentals HTTP/1.1" 200 OK
+2026-11-14 22:03:20,767 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:03:21,018 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57385 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57488 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57436 - "GET /api/tickers/AAPL/fundamentals HTTP/1.1" 200 OK
+2026-11-14 22:03:27,617 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:04:48,525 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:04:48,878 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:04:51,070 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57775 - "GET /api/tickers/GOOGL/profile HTTP/1.1" 200 OK
+2026-11-14 22:05:13,122 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=AAPL&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:05:13,670 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:57907 - "GET /api/system/probe HTTP/1.1" 200 OK
+2026-11-14 22:05:18,421 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:05:52,078 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:05:52,874 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:05:59,421 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:10:55 EST)" was missed by 0:00:04.054717
+2026-11-14 22:05:59,479 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:30:00], next run at: 2026-11-14 23:35:55 EST)" was missed by 0:00:04.211930
+2026-11-14 22:05:59,479 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:30:00], next run at: 2026-11-14 23:35:55 EST)" was missed by 0:00:04.212031
+2026-11-14 22:05:59,520 WARNING apscheduler.executors.default :: Run time of job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:10:55 EST)" was missed by 0:00:04.252279
+2026-11-14 22:06:18,029 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:06:54,827 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:07:00,872 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:07:20,274 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:07:45,677 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:08:02,776 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:08:02,985 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:08:36,275 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:09:01,777 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:09:03,386 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:09:27,627 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:09:53,124 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:10:05,127 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:18,722 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:59019 - "GET /api/tickers/sync-status?symbols=GOOG HTTP/1.1" 200 OK
+2026-11-14 22:10:43,225 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:10:43,579 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:10:43,625 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:10:45,084 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:10:45,175 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:10:45,176 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+INFO:     127.0.0.1:59020 - "GET /api/alerts?limit=60 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59021 - "GET /api/tickers/GOOG HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59022 - "GET /api/watchlist HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59023 - "GET /api/tickers/GOOG/bars?timeframe=5m&limit=390 HTTP/1.1" 200 OK
+2026-11-14 22:10:55,278 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:15:55 EST)" (scheduled at 2026-11-14 23:10:55.267333-05:00)
+2026-11-14 22:10:55,279 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:15:55 EST)" (scheduled at 2026-11-14 23:10:55.268402-05:00)
+2026-11-14 22:10:55,334 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:15:55 EST)" executed successfully
+2026-11-14 22:10:55,823 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:56,473 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:56,823 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:57,177 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:57,526 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:57,827 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:58,123 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:10:59,934 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:15:55 EST)" executed successfully
+2026-11-14 22:11:05,873 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:11:06,124 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:11:36,127 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:12:01,625 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:12:06,580 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:12:27,230 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:12:52,677 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:13:07,576 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:13:18,227 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:13:43,879 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:14:08,229 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:14:08,478 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:14:34,431 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:14:59,880 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:15:09,231 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:25,281 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:15:50,681 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:15:55,331 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:20:55 EST)" (scheduled at 2026-11-14 23:15:55.267333-05:00)
+2026-11-14 22:15:55,381 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-14 23:35:55 EST)" (scheduled at 2026-11-14 23:15:55.268037-05:00)
+2026-11-14 22:15:55,383 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:20:55 EST)" (scheduled at 2026-11-14 23:15:55.268402-05:00)
+2026-11-14 22:15:55,585 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:20:55 EST)" executed successfully
+2026-11-14 22:15:55,830 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:56,142 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:57,629 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:58,542 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:58,879 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:59,179 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:15:59,985 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:16:02,680 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:20:55 EST)" executed successfully
+2026-11-14 22:16:04,881 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-14 23:35:55 EST)" executed successfully
+2026-11-14 22:16:09,628 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:16:09,877 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:16:40,977 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:17:06,270 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:17:10,038 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:17:31,621 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:17:56,870 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:18:10,223 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:18:22,122 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:18:47,425 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:19:10,679 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:19:10,827 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:19:37,732 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:20:03,086 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:20:11,097 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:28,438 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:20:53,841 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:20:55,293 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:25:55 EST)" (scheduled at 2026-11-14 23:20:55.267333-05:00)
+2026-11-14 22:20:55,298 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:25:55 EST)" (scheduled at 2026-11-14 23:20:55.268402-05:00)
+2026-11-14 22:20:55,493 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:25:55 EST)" executed successfully
+2026-11-14 22:20:55,990 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:56,291 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:56,591 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:56,895 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:57,141 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:57,390 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:57,640 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:20:59,341 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:25:55 EST)" executed successfully
+2026-11-14 22:21:11,541 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:21:11,791 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:21:44,292 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:22:09,743 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:22:12,000 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:22:36,003 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:23:01,947 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:23:12,346 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:23:27,296 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:23:52,996 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:24:13,449 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:24:13,847 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:24:43,502 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:25:09,752 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:25:14,353 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:35,299 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:25:55,305 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:30:55 EST)" (scheduled at 2026-11-14 23:25:55.267333-05:00)
+2026-11-14 22:25:55,354 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:30:55 EST)" (scheduled at 2026-11-14 23:25:55.268402-05:00)
+2026-11-14 22:25:55,803 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:30:55 EST)" executed successfully
+2026-11-14 22:25:56,001 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:56,599 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:56,949 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:57,249 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:57,549 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:57,849 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:25:58,149 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:26:00,451 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:30:55 EST)" executed successfully
+2026-11-14 22:26:00,850 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:26:14,900 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:26:26,250 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:26:51,751 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:27:15,301 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:27:15,552 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:27:42,152 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:28:07,553 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:28:15,804 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:28:32,904 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:28:58,355 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:29:16,206 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:29:16,455 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:29:48,704 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:30:14,197 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:30:16,747 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:39,546 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:30:55,296 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:35:55 EST)" (scheduled at 2026-11-14 23:30:55.267333-05:00)
+2026-11-14 22:30:55,297 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:35:55 EST)" (scheduled at 2026-11-14 23:30:55.268402-05:00)
+2026-11-14 22:30:55,353 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:35:55 EST)" executed successfully
+2026-11-14 22:30:55,646 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:55,896 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:56,146 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:56,396 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:56,651 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:56,896 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:57,196 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:30:58,708 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:35:55 EST)" executed successfully
+2026-11-14 22:31:04,947 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:31:17,047 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:31:30,347 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:31:55,748 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:32:17,807 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:32:18,099 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:32:46,250 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:33:11,750 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:33:18,451 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:33:37,101 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:34:02,452 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:34:18,902 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:34:19,113 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:34:52,803 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:35:18,154 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:35:19,404 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:35:43,505 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:35:55,355 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:40:55 EST)" (scheduled at 2026-11-14 23:35:55.267333-05:00)
+2026-11-14 22:35:55,459 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:30:00], next run at: 2026-11-15 00:05:55 EST)" (scheduled at 2026-11-14 23:35:55.267629-05:00)
+2026-11-14 22:35:55,516 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:30:00], next run at: 2026-11-15 00:05:55 EST)" (scheduled at 2026-11-14 23:35:55.267845-05:00)
+2026-11-14 22:35:55,566 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-14 23:55:55 EST)" (scheduled at 2026-11-14 23:35:55.268037-05:00)
+2026-11-14 22:35:55,606 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:40:55 EST)" (scheduled at 2026-11-14 23:35:55.268402-05:00)
+2026-11-14 22:35:55,716 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:30:00], next run at: 2026-11-15 00:05:55 EST)" executed successfully
+2026-11-14 22:35:55,965 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:40:55 EST)" executed successfully
+2026-11-14 22:35:56,566 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:35:57,356 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:35:59,056 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:35:59,655 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:35:59,906 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:35:59,956 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:30:00], next run at: 2026-11-15 00:05:55 EST)" executed successfully
+2026-11-14 22:36:00,155 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:36:00,463 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:36:08,959 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:36:10,815 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:40:55 EST)" executed successfully
+2026-11-14 22:36:15,158 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-14 23:55:55 EST)" executed successfully
+2026-11-14 22:36:19,706 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:36:34,556 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:36:59,907 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:37:20,762 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:37:21,060 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:37:50,259 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:38:15,610 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:38:21,559 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:38:41,061 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:39:14,063 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:39:21,912 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:39:39,868 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:40:05,413 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:40:23,265 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:40:23,513 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:55,316 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:45:55 EST)" (scheduled at 2026-11-14 23:40:55.267333-05:00)
+2026-11-14 22:40:55,324 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:45:55 EST)" (scheduled at 2026-11-14 23:40:55.268402-05:00)
+2026-11-14 22:40:55,721 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:45:55 EST)" executed successfully
+2026-11-14 22:40:55,815 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:40:55,876 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:56,214 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:56,464 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:56,714 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:56,964 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:57,215 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:57,475 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:40:59,371 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:45:55 EST)" executed successfully
+2026-11-14 22:41:21,165 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:41:24,065 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:41:46,516 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:42:11,917 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:42:24,317 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:42:37,270 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:43:02,768 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:43:24,719 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:43:25,071 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:43:53,170 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:44:18,570 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:44:25,371 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:44:44,171 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:45:09,581 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:45:25,782 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:45:25,992 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:55,287 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:50:55 EST)" (scheduled at 2026-11-14 23:45:55.267333-05:00)
+2026-11-14 22:45:55,288 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:50:55 EST)" (scheduled at 2026-11-14 23:45:55.268402-05:00)
+2026-11-14 22:45:55,331 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:50:55 EST)" executed successfully
+2026-11-14 22:45:55,531 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:55,781 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:56,031 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:56,381 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:56,931 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:57,581 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:57,831 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:45:59,087 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:50:55 EST)" executed successfully
+2026-11-14 22:45:59,931 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:46:25,229 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:46:26,229 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:46:50,530 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:47:15,830 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:47:26,431 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:47:41,232 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:48:06,938 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:48:26,888 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:48:27,137 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:48:57,340 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:49:22,791 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:49:27,541 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:49:48,142 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:50:13,493 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:50:27,843 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:38,843 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:50:55,300 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:55:55 EST)" (scheduled at 2026-11-14 23:50:55.267333-05:00)
+2026-11-14 22:50:55,403 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:55:55 EST)" (scheduled at 2026-11-14 23:50:55.268402-05:00)
+2026-11-14 22:50:55,801 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:55:55 EST)" executed successfully
+2026-11-14 22:50:55,996 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:56,494 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:57,245 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:57,694 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:58,102 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:58,398 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:50:58,644 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:51:00,445 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-14 23:55:55 EST)" executed successfully
+2026-11-14 22:51:04,295 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:51:28,245 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:51:28,454 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:51:54,696 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:52:20,046 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:52:28,747 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:52:45,347 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:53:10,698 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:53:29,098 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:53:29,349 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:54:01,505 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:54:26,950 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:54:29,651 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:54:53,453 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:55:18,852 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:55:30,110 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:44,302 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:55:55,304 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:00:55 EST)" (scheduled at 2026-11-14 23:55:55.267333-05:00)
+2026-11-14 22:55:55,307 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-15 00:15:55 EST)" (scheduled at 2026-11-14 23:55:55.268037-05:00)
+2026-11-14 22:55:55,309 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:00:55 EST)" (scheduled at 2026-11-14 23:55:55.268402-05:00)
+2026-11-14 22:55:55,459 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:00:55 EST)" executed successfully
+2026-11-14 22:55:55,808 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:57,104 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:57,362 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:58,103 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:58,353 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:59,057 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:55:59,303 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:56:03,059 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:00:55 EST)" executed successfully
+2026-11-14 22:56:04,756 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:20:00], next run at: 2026-11-15 00:15:55 EST)" executed successfully
+2026-11-14 22:56:09,653 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:56:30,504 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:56:30,754 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:57:00,005 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:57:25,356 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:57:31,056 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:57:50,706 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:58:16,057 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:58:31,664 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:58:31,959 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:59:07,261 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:59:32,509 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:59:32,615 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 22:59:32,759 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 22:59:58,061 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:00:24,161 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:00:33,072 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:49,767 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:00:55,313 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:05:55 EST)" (scheduled at 2026-11-15 00:00:55.267333-05:00)
+2026-11-14 23:00:55,319 INFO apscheduler.executors.default :: Running job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:05:55 EST)" (scheduled at 2026-11-15 00:00:55.268402-05:00)
+2026-11-14 23:00:55,718 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:05:55 EST)" executed successfully
+2026-11-14 23:00:55,962 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AAPL&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:56,362 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=AMD&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:56,766 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=GOOG&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:57,062 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=MSFT&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:57,616 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=NVDA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:57,862 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=SPY&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:00:58,112 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/company-news?symbol=TSLA&from=2026-11-11&to=2026-11-14&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:01:00,064 INFO apscheduler.executors.default :: Job "_guard.<locals>.decorator.<locals>.wrapper (trigger: interval[0:05:00], next run at: 2026-11-15 00:05:55 EST)" executed successfully
+2026-11-14 23:01:16,164 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:01:33,719 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:01:34,013 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"
+2026-11-14 23:02:06,664 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:02:32,615 INFO httpx :: HTTP Request: GET https://api.alpaca.markets/v2/clock "HTTP/1.1 200 OK"
+2026-11-14 23:02:34,914 INFO httpx :: HTTP Request: GET https://finnhub.io/api/v1/quote?symbol=GOOG&token=dbsf3bpr01qib80du13gdbsf3bpr01qib80du140 "HTTP/1.1 200 OK"

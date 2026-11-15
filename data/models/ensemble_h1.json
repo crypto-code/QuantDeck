@@ -1,0 +1,404 @@
+{
+  "horizon": 1,
+  "version": "20261115022347",
+  "selection": "nnls",
+  "weights": {
+    "ridge": 0.303451,
+    "histgb": 0.224488,
+    "extratrees": 0.472061
+  },
+  "preferred_torch": "patchtst",
+  "metrics": {
+    "ridge": {
+      "val": {
+        "ic": 0.0376,
+        "hit": 0.5094,
+        "mae": 0.01808,
+        "rmse": 0.026147,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0149,
+        "hit": 0.5111,
+        "mae": 0.016375,
+        "rmse": 0.024429,
+        "n": 11454
+      }
+    },
+    "lightgbm": {
+      "val": {
+        "ic": 0.0214,
+        "hit": 0.508,
+        "mae": 0.018072,
+        "rmse": 0.02611,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0085,
+        "hit": 0.5249,
+        "mae": 0.016347,
+        "rmse": 0.024442,
+        "n": 11454
+      }
+    },
+    "histgb": {
+      "val": {
+        "ic": 0.0363,
+        "hit": 0.5145,
+        "mae": 0.018393,
+        "rmse": 0.026515,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0143,
+        "hit": 0.5155,
+        "mae": 0.016604,
+        "rmse": 0.02486,
+        "n": 11454
+      }
+    },
+    "extratrees": {
+      "val": {
+        "ic": 0.0572,
+        "hit": 0.5238,
+        "mae": 0.018081,
+        "rmse": 0.026126,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0195,
+        "hit": 0.5178,
+        "mae": 0.016391,
+        "rmse": 0.024475,
+        "n": 11454
+      }
+    },
+    "patchtst": {
+      "val": {
+        "ic": 0.0215,
+        "hit": 0.5101,
+        "mae": 0.018093,
+        "rmse": 0.026186,
+        "n": 5726
+      },
+      "test": {
+        "ic": -0.0049,
+        "hit": 0.5112,
+        "mae": 0.016438,
+        "rmse": 0.02451,
+        "n": 11454
+      }
+    },
+    "moderntcn": {
+      "val": {
+        "ic": -0.0099,
+        "hit": 0.4948,
+        "mae": 0.018076,
+        "rmse": 0.026137,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0094,
+        "hit": 0.5153,
+        "mae": 0.016368,
+        "rmse": 0.024489,
+        "n": 11454
+      }
+    }
+  },
+  "ensemble": {
+    "val": {
+      "ic": 0.0603,
+      "hit": 0.5234,
+      "mae": 0.018076,
+      "rmse": 0.026106,
+      "n": 5726
+    },
+    "test": {
+      "ic": 0.021,
+      "hit": 0.5211,
+      "mae": 0.01637,
+      "rmse": 0.024464,
+      "n": 11454
+    }
+  },
+  "candidates": {
+    "single:ridge": {
+      "weights": {
+        "ridge": 1.0
+      },
+      "val": {
+        "ic": 0.0376,
+        "hit": 0.5094,
+        "mae": 0.01808,
+        "rmse": 0.026147,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0149,
+        "hit": 0.5111,
+        "mae": 0.016375,
+        "rmse": 0.024429,
+        "n": 11454
+      }
+    },
+    "single:lightgbm": {
+      "weights": {
+        "lightgbm": 1.0
+      },
+      "val": {
+        "ic": 0.0214,
+        "hit": 0.508,
+        "mae": 0.018072,
+        "rmse": 0.02611,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0085,
+        "hit": 0.5249,
+        "mae": 0.016347,
+        "rmse": 0.024442,
+        "n": 11454
+      }
+    },
+    "single:histgb": {
+      "weights": {
+        "histgb": 1.0
+      },
+      "val": {
+        "ic": 0.0363,
+        "hit": 0.5145,
+        "mae": 0.018393,
+        "rmse": 0.026515,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0143,
+        "hit": 0.5155,
+        "mae": 0.016604,
+        "rmse": 0.02486,
+        "n": 11454
+      }
+    },
+    "single:extratrees": {
+      "weights": {
+        "extratrees": 1.0
+      },
+      "val": {
+        "ic": 0.0572,
+        "hit": 0.5238,
+        "mae": 0.018081,
+        "rmse": 0.026126,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0195,
+        "hit": 0.5178,
+        "mae": 0.016391,
+        "rmse": 0.024475,
+        "n": 11454
+      }
+    },
+    "single:patchtst": {
+      "weights": {
+        "patchtst": 1.0
+      },
+      "val": {
+        "ic": 0.0215,
+        "hit": 0.5101,
+        "mae": 0.018093,
+        "rmse": 0.026186,
+        "n": 5726
+      },
+      "test": {
+        "ic": -0.0049,
+        "hit": 0.5112,
+        "mae": 0.016438,
+        "rmse": 0.02451,
+        "n": 11454
+      }
+    },
+    "single:moderntcn": {
+      "weights": {
+        "moderntcn": 1.0
+      },
+      "val": {
+        "ic": -0.0099,
+        "hit": 0.4948,
+        "mae": 0.018076,
+        "rmse": 0.026137,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0094,
+        "hit": 0.5153,
+        "mae": 0.016368,
+        "rmse": 0.024489,
+        "n": 11454
+      }
+    },
+    "equal": {
+      "weights": {
+        "ridge": 0.166667,
+        "lightgbm": 0.166667,
+        "histgb": 0.166667,
+        "extratrees": 0.166667,
+        "patchtst": 0.166667,
+        "moderntcn": 0.166667
+      },
+      "val": {
+        "ic": 0.0485,
+        "hit": 0.5204,
+        "mae": 0.018054,
+        "rmse": 0.026088,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0176,
+        "hit": 0.5242,
+        "mae": 0.016353,
+        "rmse": 0.024449,
+        "n": 11454
+      }
+    },
+    "ic_weighted": {
+      "weights": {
+        "ridge": 0.216092,
+        "lightgbm": 0.122989,
+        "histgb": 0.208621,
+        "extratrees": 0.328736,
+        "patchtst": 0.123563
+      },
+      "val": {
+        "ic": 0.0547,
+        "hit": 0.5232,
+        "mae": 0.018065,
+        "rmse": 0.026098,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0194,
+        "hit": 0.5217,
+        "mae": 0.016363,
+        "rmse": 0.024458,
+        "n": 11454
+      }
+    },
+    "inverse_rmse": {
+      "weights": {
+        "ridge": 0.167022,
+        "lightgbm": 0.167259,
+        "histgb": 0.164704,
+        "extratrees": 0.167156,
+        "patchtst": 0.166773,
+        "moderntcn": 0.167086
+      },
+      "val": {
+        "ic": 0.0486,
+        "hit": 0.5204,
+        "mae": 0.018053,
+        "rmse": 0.026088,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0176,
+        "hit": 0.5237,
+        "mae": 0.016353,
+        "rmse": 0.024449,
+        "n": 11454
+      }
+    },
+    "nnls": {
+      "weights": {
+        "ridge": 0.303451,
+        "histgb": 0.224488,
+        "extratrees": 0.472061
+      },
+      "val": {
+        "ic": 0.0603,
+        "hit": 0.5234,
+        "mae": 0.018076,
+        "rmse": 0.026106,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.021,
+        "hit": 0.5211,
+        "mae": 0.01637,
+        "rmse": 0.024464,
+        "n": 11454
+      }
+    },
+    "greedy": {
+      "weights": {
+        "ridge": 0.25,
+        "lightgbm": 0.166667,
+        "histgb": 0.083333,
+        "extratrees": 0.25,
+        "moderntcn": 0.25
+      },
+      "val": {
+        "ic": 0.058,
+        "hit": 0.5199,
+        "mae": 0.018046,
+        "rmse": 0.026083,
+        "n": 5726
+      },
+      "test": {
+        "ic": 0.0221,
+        "hit": 0.5224,
+        "mae": 0.016342,
+        "rmse": 0.024434,
+        "n": 11454
+      }
+    }
+  },
+  "artifacts": {
+    "ridge": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/ridge/h1",
+    "lightgbm": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/lightgbm/h1",
+    "histgb": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/histgb/h1",
+    "extratrees": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/extratrees/h1",
+    "patchtst": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/patchtst/h1",
+    "moderntcn": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/moderntcn/h1"
+  },
+  "device": "mps",
+  "window": 64,
+  "slices": [
+    {
+      "from": "2022-11-10",
+      "to": "2024-01-05",
+      "ic": 0.0087,
+      "hit": 0.5234,
+      "mae": 0.014941,
+      "rmse": 0.021455,
+      "n": 2864
+    },
+    {
+      "from": "2024-01-05",
+      "to": "2024-12-16",
+      "ic": 0.0236,
+      "hit": 0.5409,
+      "mae": 0.015823,
+      "rmse": 0.024259,
+      "n": 2864
+    },
+    {
+      "from": "2024-12-16",
+      "to": "2025-12-01",
+      "ic": 0.0527,
+      "hit": 0.5257,
+      "mae": 0.017292,
+      "rmse": 0.026471,
+      "n": 2863
+    },
+    {
+      "from": "2025-12-01",
+      "to": "2026-11-11",
+      "ic": 0.0004,
+      "hit": 0.4946,
+      "mae": 0.017426,
+      "rmse": 0.025387,
+      "n": 2863
+    }
+  ]
+}

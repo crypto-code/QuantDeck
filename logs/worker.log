@@ -1,0 +1,242 @@
+2026-11-14 20:48:57 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [81151]
+INFO:     Waiting for application startup.
+2026-11-14 20:49:46,237 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62605 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62623 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62713 - "GET /health HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:62805 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [81151]
+2026-11-14 20:51:19 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [83995]
+INFO:     Waiting for application startup.
+2026-11-14 20:51:48,382 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:62973 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:62975 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [83995]
+2026-11-14 20:52:06 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [84910]
+INFO:     Waiting for application startup.
+2026-11-14 20:52:34,584 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63106 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63109 - "GET /health HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:63118 - "POST /predict HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:63179 - "POST /predict HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:63204 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63278 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [84910]
+2026-11-14 20:54:24 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [87736]
+INFO:     Waiting for application startup.
+2026-11-14 20:54:54,534 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:63489 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63491 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63545 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63658 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63664 - "GET /health HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:64164 - "GET /health HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:64361 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64400 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64428 - "GET /health HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/.venv/lib/python3.12/site-packages/torch/nn/modules/transformer.py:286: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+  warnings.warn(f"enable_nested_tensor is True, but self.use_nested_tensor is False because {why_not_sparsity_fast_path}")
+INFO:     127.0.0.1:64512 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64933 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [87736]
+2026-11-14 21:09:55 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [6164]
+INFO:     Waiting for application startup.
+2026-11-14 21:10:35,251 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49576 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49578 - "GET /health HTTP/1.1" 200 OK
+2026-11-14 21:11:09,258 INFO alphascope.ml Preloaded h1 models: ['extratrees', 'histgb', 'ridge']
+INFO:     127.0.0.1:49617 - "POST /predict HTTP/1.1" 200 OK
+2026-11-14 21:11:19,903 INFO alphascope.ml Preloaded h5 models: ['extratrees', 'histgb', 'lightgbm', 'ridge']
+INFO:     127.0.0.1:49666 - "POST /predict HTTP/1.1" 200 OK
+2026-11-14 21:11:29,603 INFO alphascope.ml Preloaded h10 models: ['extratrees', 'histgb', 'moderntcn']
+INFO:     127.0.0.1:49697 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49732 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49740 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49750 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [6164]
+2026-11-14 21:12:33 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [9247]
+INFO:     Waiting for application startup.
+2026-11-14 21:13:50,157 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50095 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50101 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50103 - "GET /health HTTP/1.1" 200 OK
+2026-11-14 21:14:28,159 INFO alphascope.ml Preloaded h1 models: ['extratrees', 'histgb', 'ridge']
+INFO:     127.0.0.1:50122 - "POST /predict HTTP/1.1" 200 OK
+2026-11-14 21:14:43,562 INFO alphascope.ml Preloaded h5 models: ['extratrees', 'histgb', 'lightgbm', 'ridge']
+INFO:     127.0.0.1:50202 - "POST /predict HTTP/1.1" 200 OK
+2026-11-14 21:14:53,215 INFO alphascope.ml Preloaded h10 models: ['extratrees', 'histgb', 'moderntcn']
+-[_MTLCommandBuffer addScheduledHandler:]:807: failed assertion `Scheduled handler provided after commit call'
+2026-11-14 21:15:08 starting ML worker
+2026-11-14 21:18:49 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [17019]
+INFO:     Waiting for application startup.
+2026-11-14 21:19:44,471 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+2026-11-14 21:19:56,871 INFO alphascope.ml Preloaded h1 models: ['extratrees', 'histgb', 'ridge']
+2026-11-14 21:19:59,066 INFO alphascope.ml Preloaded h5 models: ['extratrees', 'histgb', 'lightgbm', 'ridge']
+2026-11-14 21:20:01,064 INFO alphascope.ml Preloaded h10 models: ['extratrees', 'histgb', 'moderntcn']
+INFO:     127.0.0.1:50964 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50966 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50973 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50976 - "POST /predict HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [17019]
+2026-11-14 21:20:30 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [19040]
+INFO:     Waiting for application startup.
+2026-11-14 21:20:51,920 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51098 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51101 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51103 - "GET /health HTTP/1.1" 200 OK
+2026-11-14 21:21:04,416 INFO alphascope.ml Preloaded h1 models: ['extratrees', 'histgb', 'ridge']
+2026-11-14 21:21:07,170 INFO alphascope.ml Preloaded h5 models: ['extratrees', 'histgb', 'lightgbm', 'ridge']
+2026-11-14 21:21:09,224 INFO alphascope.ml Preloaded h10 models: ['extratrees', 'histgb', 'moderntcn']
+INFO:     127.0.0.1:51147 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51161 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51170 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51257 - "GET /health HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/features.py:215: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  aligned = sig.reindex(out.index).ffill(limit=5)
+INFO:     127.0.0.1:51310 - "POST /predict HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/features.py:215: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  aligned = sig.reindex(out.index).ffill(limit=5)
+INFO:     127.0.0.1:51319 - "POST /predict HTTP/1.1" 200 OK
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/features.py:215: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  aligned = sig.reindex(out.index).ffill(limit=5)
+INFO:     127.0.0.1:51324 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53060 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53060 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:53183 - "GET /health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [19040]
+2026-11-14 21:35:46 starting ML worker
+/Users/atinsaki/Desktop/Research Work/Stock Research/backend/app/ml/worker.py:48: DeprecationWarning: 
+        on_event is deprecated, use lifespan event handlers instead.
+
+        Read more about it in the
+        [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+        
+  @app.on_event("startup")
+INFO:     Started server process [37004]
+INFO:     Waiting for application startup.
+2026-11-14 21:36:00,680 INFO alphascope.ml ML worker ready on port 8010
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53288 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53290 - "GET /health HTTP/1.1" 200 OK
+2026-11-14 21:36:07,661 INFO alphascope.ml Preloaded h1 models: ['extratrees', 'histgb', 'ridge']
+2026-11-14 21:36:08,872 INFO alphascope.ml Preloaded h5 models: ['extratrees', 'histgb', 'lightgbm', 'ridge']
+2026-11-14 21:36:09,630 INFO alphascope.ml Preloaded h10 models: ['extratrees', 'histgb', 'moderntcn']
+INFO:     127.0.0.1:53514 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53545 - "POST /predict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53550 - "POST /predict HTTP/1.1" 200 OK

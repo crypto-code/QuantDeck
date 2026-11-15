@@ -1,0 +1,362 @@
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime, timedelta
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import settings
+from app.ml import registry
+from app.ml.features import FEATURE_COLUMNS, compute_features
+from app.models import PredictionCache
+from app.services import bars, signals
+from app.services.symbols import canonical
+from app.utils import iso, utcnow
+
+log = logging.getLogger(__name__)
+
+
+def _baseline(featured: pd.DataFrame, horizon: int) -> dict[str, Any]:
+    if featured is None or featured.empty or "close" not in featured.columns:
+        return {
+            "direction": "neutral",
+            "expected_return": 0.0,
+            "expected_price": 0.0,
+            "confidence": 0.3,
+            "model_version": "baseline",
+            "models": {},
+            "drivers": [],
+            "quantiles": {},
+            "notes": "No price history available",
+        }
+    close = pd.to_numeric(featured["close"], errors="coerce").dropna()
+    if len(close) < 30:
+        return {
+            "direction": "neutral",
+            "expected_return": 0.0,
+            "expected_price": float(close.iloc[-1]) if len(close) else 0.0,
+            "confidence": 0.3,
+            "model_version": "baseline",
+            "models": {},
+            "drivers": [],
+            "quantiles": {},
+            "notes": "Insufficient history for model prediction",
+        }
+    returns = close.pct_change()
+    vol = float(returns.tail(60).std() * np.sqrt(252))
+    momentum = float(close.iloc[-1] / close.iloc[-21] - 1) if len(close) > 21 else 0.0
+    drift = float(np.clip(0.12 * momentum, -0.06, 0.06) * (horizon / 20.0))
+    sigma_h = max(1e-4, vol * np.sqrt(horizon / 252.0))
+    last = float(close.iloc[-1])
+    confidence = float(np.clip(0.35 + abs(drift) / (3 * sigma_h), 0.3, 0.6))
+    return {
+        "direction": "up" if drift > 0.001 else ("down" if drift < -0.001 else "neutral"),
+        "expected_return": round(drift, 6),
+        "expected_price": round(last * (1 + drift), 4),
+        "confidence": round(confidence, 3),
+        "model_version": "baseline",
+        "models": {"baseline": round(drift, 6)},
+        "drivers": [],
+        "quantiles": {
+            "q10": round(drift - 1.28 * sigma_h, 6),
+            "q50": round(drift, 6),
+            "q90": round(drift + 1.28 * sigma_h, 6),
+        },
+        "volatility": round(vol, 4),
+        "notes": "Statistical baseline (momentum + volatility). Train models for a full forecast.",
+    }
+
+
+def _arch_vector(featured: pd.DataFrame, meta: dict) -> np.ndarray | None:
+    cols = meta.get("feature_cols") or []
+    mean = np.asarray(meta.get("mean") or [], dtype=np.float32)
+    std = np.asarray(meta.get("std") or [], dtype=np.float32)
+    if not cols or len(mean) != len(cols) or len(std) != len(cols):
+        return None
+    frame = pd.DataFrame(index=featured.index)
+    for index, column in enumerate(cols):
+        frame[column] = (
+            pd.to_numeric(featured[column], errors="coerce").fillna(0.0)
+            if column in featured.columns
+            else 0.0
+        )
+    values = frame.to_numpy(dtype=np.float32)
+    std = np.where(std < 1e-6, 1.0, std)
+    return np.clip((values - mean) / std, -8, 8)
+
+
+def _run_torch_model(entry: dict, matrix: np.ndarray, window: int) -> float | None:
+    try:
+        import torch
+
+        model = entry["model"]
+        device = entry.get("device", "cpu")
+        if len(matrix) < window:
+            pad = np.zeros((window - len(matrix), matrix.shape[1]), dtype=np.float32)
+            matrix = np.vstack([pad, matrix])
+        window_values = matrix[-window:]
+        with registry.TORCH_LOCK:
+            tensor = torch.from_numpy(window_values).unsqueeze(0).to(device)
+            with torch.no_grad():
+                out = model(tensor).detach().cpu().numpy().reshape(-1)
+        return float(out[0]) / 100.0
+    except Exception as exc:  # pragma: no cover
+        log.info("Torch prediction failed: %s", exc)
+        return None
+
+
+def _drivers(artifacts: dict, featured: pd.DataFrame, horizon: int, limit: int = 6) -> list[dict]:
+    contributions: dict[str, float] = {}
+    models = artifacts.get("models", {})
+
+    ridge = models.get("ridge")
+    if ridge is not None:
+        try:
+            meta = registry.arch_meta("ridge", horizon)
+            if meta and hasattr(ridge, "named_steps"):
+                vector = _arch_vector(featured, meta)
+                scaler = ridge.named_steps.get("standardscaler")
+                reg = ridge.named_steps.get("ridge")
+                if vector is not None and scaler is not None and reg is not None:
+                    scaled = scaler.transform(vector[-1:])[0]
+                    for column, coef, value in zip(meta["feature_cols"], reg.coef_, scaled):
+                        contributions[column] = contributions.get(column, 0.0) + float(coef * value)
+        except Exception as exc:  # pragma: no cover
+            log.debug("Ridge drivers failed: %s", exc)
+
+    lgbm = models.get("lightgbm")
+    if lgbm is not None:
+        try:
+            meta = registry.arch_meta("lightgbm", horizon)
+            vector = _arch_vector(featured, meta) if meta else None
+            if vector is not None:
+                contrib = np.asarray(lgbm.predict(vector[-1:], pred_contrib=True))[0][:-1]
+                for column, value in zip(meta["feature_cols"], contrib):
+                    contributions[column] = contributions.get(column, 0.0) + float(value) / 100.0
+        except Exception as exc:  # pragma: no cover
+            log.debug("LightGBM drivers failed: %s", exc)
+
+    if not contributions:
+        return []
+    ranked = sorted(contributions.items(), key=lambda kv: abs(kv[1]), reverse=True)[:limit]
+    return [
+        {"feature": name, "impact": round(value, 5), "value": _safe_value(featured, name)}
+        for name, value in ranked
+    ]
+
+
+def _safe_value(featured: pd.DataFrame, column: str) -> float | None:
+    try:
+        value = float(pd.to_numeric(featured[column], errors="coerce").iloc[-1])
+        return None if np.isnan(value) else round(value, 5)
+    except Exception:
+        return None
+
+
+def predict_arrays(
+    featured: pd.DataFrame,
+    symbol: str,
+    horizon: int,
+    allow_chronos: bool = True,
+) -> dict[str, Any]:
+    if featured is None or featured.empty:
+        return _baseline(pd.DataFrame({"close": []}), horizon)
+    baseline = _baseline(featured, horizon)
+    artifacts = registry.load_artifacts(horizon)
+    models = artifacts.get("models", {})
+    if not models:
+        return baseline
+
+    known_weights = artifacts.get("weights") or {}
+
+    def wanted(arch: str) -> bool:
+        if not known_weights:
+            return True
+        try:
+            return float(known_weights.get(arch, 0.0) or 0.0) > 0
+        except (TypeError, ValueError):
+            return True
+
+    predictions: dict[str, float] = {}
+    for arch in ("patchtst", "moderntcn"):
+        if not wanted(arch):
+            continue
+        entry = models.get(arch)
+        if not entry:
+            continue
+        meta = entry["meta"]
+        matrix = _arch_vector(featured, meta)
+        if matrix is None:
+            continue
+        value = _run_torch_model(entry, matrix, int(meta.get("window") or 96))
+        if value is not None and np.isfinite(value):
+            predictions[arch] = value
+
+    for arch in ("ridge", "lightgbm", "histgb", "extratrees"):
+        if not wanted(arch):
+            continue
+        model = models.get(arch)
+        if model is None:
+            continue
+        meta = registry.arch_meta(arch, horizon)
+        if not meta:
+            continue
+        vector = _arch_vector(featured, meta)
+        if vector is None:
+            continue
+        try:
+            predictions[arch] = float(model.predict(vector[-1:])[0])
+        except Exception as exc:  # pragma: no cover
+            log.debug("%s predict failed: %s", arch, exc)
+
+    chronos_payload: dict[str, float] = {}
+    if allow_chronos and wanted("chronos"):
+        try:
+            from app.ml import chronos_adapter
+
+            if chronos_adapter.available():
+                closes = pd.to_numeric(featured["close"], errors="coerce").dropna().to_numpy(dtype=np.float32)
+                chronos_payload = chronos_adapter.forecast_closes(closes[-512:], horizon)
+                if chronos_payload.get("median_return") is not None:
+                    predictions["chronos"] = float(chronos_payload["median_return"])
+        except Exception as exc:  # pragma: no cover
+            log.debug("Chronos predict failed: %s", exc)
+
+    if not predictions:
+        return baseline
+
+    weights = artifacts.get("weights") or {}
+    if weights:
+        used = {
+            arch: value
+            for arch, value in predictions.items()
+            if float(weights.get(arch, 0.0)) > 0
+        }
+    else:
+        used = dict(predictions)
+    if not used:
+        return baseline
+    total_weight = sum(float(weights.get(arch, 0.0)) for arch in used)
+    if total_weight <= 0:
+        weights = {arch: 1.0 / len(used) for arch in used}
+    else:
+        weights = {arch: float(weights.get(arch, 0.0)) / total_weight for arch in used}
+
+    expected = float(sum(used[arch] * weights.get(arch, 0.0) for arch in used))
+    close = pd.to_numeric(featured["close"], errors="coerce").dropna()
+    last = float(close.iloc[-1]) if len(close) else baseline["expected_price"]
+    vol = baseline.get("volatility") or 0.3
+    sigma_h = max(1e-4, vol * np.sqrt(horizon / 252.0))
+
+    ensemble_meta = artifacts.get("ensemble") or {}
+    selected = ensemble_meta.get("ensemble") or {}
+    selected_metrics = selected.get("test") or selected.get("val") or {}
+    rmse = float(selected_metrics.get("rmse") or 0.0) or sigma_h
+
+    if chronos_payload.get("q10_return") is not None and "chronos" in used:
+        spread_low = chronos_payload["q10_return"] - chronos_payload["median_return"]
+        spread_high = chronos_payload["q90_return"] - chronos_payload["median_return"]
+        q10 = expected + spread_low
+        q90 = expected + spread_high
+    else:
+        band = max(rmse, sigma_h) * 1.28
+        q10, q90 = expected - band, expected + band
+
+    confidence = float(np.clip(0.45 + abs(expected) / (3 * max(sigma_h, 1e-4)), 0.3, 0.88))
+    version = ensemble_meta.get("version") or datetime.utcnow().strftime("%Y%m%d%H%M%S")
+
+    return {
+        "direction": "up" if expected > 0.0015 else ("down" if expected < -0.0015 else "neutral"),
+        "expected_return": round(expected, 6),
+        "expected_price": round(last * (1 + expected), 4),
+        "confidence": round(confidence, 3),
+        "model_version": f"ensemble-{version}",
+        "models": {arch: round(value, 6) for arch, value in used.items()},
+        "weights": {arch: round(value, 4) for arch, value in weights.items()},
+        "ensemble": {
+            "selection": ensemble_meta.get("selection", "weighted"),
+            "validation": selected.get("val") or {},
+            "test": selected.get("test") or {},
+            "preferred_torch": ensemble_meta.get("preferred_torch"),
+            "slices": ensemble_meta.get("slices", []),
+        },
+        "drivers": _drivers(artifacts, featured, horizon),
+        "quantiles": {"q10": round(q10, 6), "q50": round(expected, 6), "q90": round(q90, 6)},
+        "volatility": round(vol, 4),
+        "horizon_days": horizon,
+        "disclaimer": "Research output, not investment advice.",
+    }
+
+
+async def _load_featured(session: AsyncSession, symbol: str) -> pd.DataFrame:
+    symbol = canonical(symbol)
+    frame = await bars.load_daily_frame(session, symbol, years=6)
+    if frame.empty:
+        return pd.DataFrame()
+    spy = await bars.load_daily_frame(session, "SPY", years=6)
+    sig = await signals.load_signal_frame(session, symbol)
+    return compute_features(frame, spy_df=spy, signal_df=sig)
+
+
+async def predict_symbol(
+    session: AsyncSession,
+    symbol: str,
+    horizon: int = 5,
+    force: bool = False,
+    allow_chronos: bool = True,
+) -> dict[str, Any]:
+    symbol = canonical(symbol)
+    horizon = int(horizon)
+    from sqlalchemy import select
+
+    if not force:
+        cached = (
+            await session.execute(
+                select(PredictionCache).where(
+                    PredictionCache.symbol == symbol, PredictionCache.horizon == horizon
+                )
+            )
+        ).scalar_one_or_none()
+        if cached and cached.expires_at > utcnow():
+            payload = dict(cached.payload_json)
+            payload["cached"] = True
+            return payload
+
+    featured = await _load_featured(session, symbol)
+    payload = predict_arrays(featured, symbol, horizon, allow_chronos=allow_chronos)
+    payload.update(
+        {
+            "symbol": symbol,
+            "horizon": horizon,
+            "as_of": iso(utcnow()),
+            "cached": False,
+        }
+    )
+    expires = utcnow() + timedelta(hours=settings.prediction_ttl_hours)
+    stmt = sqlite_insert(PredictionCache).values(
+        symbol=symbol,
+        horizon=horizon,
+        model_version=payload.get("model_version", ""),
+        fingerprint=payload.get("model_version", ""),
+        payload_json=payload,
+        created_at=utcnow(),
+        expires_at=expires,
+    )
+    stmt = stmt.on_conflict_do_update(
+        index_elements=["symbol", "horizon"],
+        set_={
+            "model_version": payload.get("model_version", ""),
+            "fingerprint": payload.get("model_version", ""),
+            "payload_json": payload,
+            "created_at": utcnow(),
+            "expires_at": expires,
+        },
+    )
+    await session.execute(stmt)
+    await session.commit()
+    return payload

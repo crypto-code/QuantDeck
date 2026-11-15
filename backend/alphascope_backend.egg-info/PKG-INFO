@@ -1,0 +1,37 @@
+Metadata-Version: 2.4
+Name: alphascope-backend
+Version: 0.1.0
+Summary: Local-first US equity research dashboard
+Requires-Python: <3.13,>=3.12
+Requires-Dist: fastapi<0.120,>=0.115
+Requires-Dist: uvicorn[standard]<0.40,>=0.32
+Requires-Dist: sqlmodel<0.1,>=0.0.22
+Requires-Dist: aiosqlite<0.22,>=0.20
+Requires-Dist: httpx<0.29,>=0.27
+Requires-Dist: websockets<16,>=12
+Requires-Dist: pydantic-settings<3,>=2.6
+Requires-Dist: pyjwt<3,>=2.9
+Requires-Dist: argon2-cffi<26,>=23.1
+Requires-Dist: pandas<2.3,>=2.2
+Requires-Dist: numpy<2.0,>=1.26
+Requires-Dist: scipy<1.15,>=1.11
+Requires-Dist: scikit-learn<1.7,>=1.5
+Requires-Dist: lightgbm<5,>=4.5
+Requires-Dist: joblib<2,>=1.4
+Requires-Dist: pandas-market-calendars<6,>=4.4
+Requires-Dist: apscheduler<4,>=3.10
+Requires-Dist: yfinance<0.3,>=0.2.50
+Requires-Dist: torch==2.2.2
+Requires-Dist: transformers<5,>=4.45
+Requires-Dist: safetensors<1,>=0.4
+Requires-Dist: python-multipart<1,>=0.0.9
+Requires-Dist: email-validator<3,>=2.2
+Requires-Dist: orjson<4,>=3.10
+Provides-Extra: embeddings
+Requires-Dist: sentence-transformers<4,>=3.2; extra == "embeddings"
+Provides-Extra: chronos
+Requires-Dist: chronos-forecasting>=2.0; extra == "chronos"
+Provides-Extra: dev
+Requires-Dist: pytest<9,>=8.3; extra == "dev"
+Requires-Dist: pytest-asyncio<1,>=0.24; extra == "dev"
+Requires-Dist: httpx<0.29,>=0.27; extra == "dev"

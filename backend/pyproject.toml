@@ -1,0 +1,43 @@
+[project]
+name = "alphascope-backend"
+version = "0.1.0"
+description = "Local-first US equity research dashboard"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115,<0.120",
+  "uvicorn[standard]>=0.32,<0.40",
+  "sqlmodel>=0.0.22,<0.1",
+  "aiosqlite>=0.20,<0.22",
+  "httpx>=0.27,<0.29",
+  "websockets>=12,<16",
+  "pydantic-settings>=2.6,<3",
+  "pyjwt>=2.9,<3",
+  "argon2-cffi>=23.1,<26",
+  "pandas>=2.2,<2.3",
+  "numpy>=1.26,<2.0",
+  "scipy>=1.11,<1.15",
+  "scikit-learn>=1.5,<1.7",
+  "lightgbm>=4.5,<5",
+  "joblib>=1.4,<2",
+  "pandas-market-calendars>=4.4,<6",
+  "apscheduler>=3.10,<4",
+  "yfinance>=0.2.50,<0.3",
+  "torch==2.2.2",
+  "transformers>=4.45,<5",
+  "safetensors>=0.4,<1",
+  "python-multipart>=0.0.9,<1",
+  "email-validator>=2.2,<3",
+  "orjson>=3.10,<4",
+]
+
+[project.optional-dependencies]
+embeddings = ["sentence-transformers>=3.2,<4"]
+chronos = ["chronos-forecasting>=2.0"]
+dev = ["pytest>=8.3,<9", "pytest-asyncio>=0.24,<1", "httpx>=0.27,<0.29"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

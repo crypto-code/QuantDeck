@@ -1,0 +1,37 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import path from "node:path";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { "@": path.resolve(__dirname, "./src") },
+  },
+  server: {
+    port: 5173,
+    proxy: {
+      "/api": { target: "http://127.0.0.1:8011", changeOrigin: true },
+      "/ws": { target: "ws://127.0.0.1:8011", ws: true },
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (["lightweight-charts", "recharts", "d3-", "victory-vendor"].some((pkg) => id.includes(pkg))) {
+            return "charts";
+          }
+          if (id.includes("framer-motion")) return "motion";
+          if (id.includes("@tanstack")) return "query";
+          if (id.includes("react-router") || id.includes("@remix-run")) return "router";
+          if (["lucide-react", "sonner", "zustand", "clsx", "tailwind-merge"].some((pkg) => id.includes(pkg))) {
+            return "ui";
+          }
+          return "vendor";
+        },
+      },
+    },
+  },
+});

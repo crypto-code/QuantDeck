@@ -1,0 +1,1 @@
+/Users/atinsaki/Desktop/Research Work/Stock Research/scripts/run-service.sh: line 66:  9247 Abort trap: 6           ( cd "$BACKEND"; exec "$PYTHON" -u -m app.ml.worker ) >> "$LOG_DIR/worker.log" 2>&1
