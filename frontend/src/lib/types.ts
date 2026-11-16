@@ -304,9 +304,15 @@ export interface TrainingJob {
   progress: number;
   message: string;
   device: string;
+  horizons?: number[];
   created_at: string;
   started_at: string | null;
   finished_at: string | null;
+  elapsed_seconds?: number | null;
+  eta_seconds?: number | null;
+  expected_total_seconds?: number | null;
+  eta_basis?: "history" | "progress" | "blended" | null;
+  params?: Record<string, unknown>;
 }
 
 export interface EnsembleSummary {
@@ -346,8 +352,12 @@ export interface ModelRun {
 
 export interface WorkerHealth {
   online: boolean;
+  /** "online" | "busy" (training but health unreachable) | "offline" */
+  state?: "online" | "busy" | "offline" | "training";
   status?: string;
   error?: string;
+  /** True when stale fields (device, model_version) come from the last good health check. */
+  stale?: boolean;
   device?: {
     torch?: string;
     device?: string;
@@ -357,6 +367,8 @@ export interface WorkerHealth {
   };
   training?: boolean;
   model_dir?: string;
+  model_version?: string;
+  checked_at?: string;
 }
 
 export interface SystemHealth {
@@ -397,4 +409,470 @@ export interface SignalDay {
   news_count: number;
   news_pulse: number;
   novelty: number;
+}
+
+export interface OptionContract {
+  strike: number | null;
+  lastPrice: number | null;
+  bid: number | null;
+  ask: number | null;
+  volume: number | null;
+  openInterest: number | null;
+  impliedVolatility: number | null;
+  inTheMoney: boolean;
+  // Black-Scholes greeks (vega per vol point, theta per day, rho per 1% rate)
+  delta?: number | null;
+  gamma?: number | null;
+  vega?: number | null;
+  theta?: number | null;
+  rho?: number | null;
+  iv_source?: "yfinance" | "solved" | null;
+  unusual?: boolean;
+}
+
+export interface OptionsChain {
+  symbol: string;
+  expiry?: string;
+  expiries: string[];
+  calls: OptionContract[];
+  puts: OptionContract[];
+  spot?: number | null;
+  as_of?: string;
+  source?: string;
+  delayed?: boolean;
+  error?: string;
+  rate?: number;
+  rate_source?: string;
+  dividend_yield?: number;
+}
+
+export interface PeerItem {
+  symbol: string;
+  name: string;
+  is_subject?: boolean;
+  market_cap: number | null;
+  pe_ttm: number | null;
+  pb: number | null;
+  ps: number | null;
+  ev_to_ebitda: number | null;
+  revenue_growth: number | null;
+  profit_margin: number | null;
+  roe: number | null;
+  beta: number | null;
+}
+
+export interface PeersResponse {
+  symbol: string;
+  sector: string;
+  peers: PeerItem[];
+  /** Percentile rank (0–100) of the subject vs peers; null when not computable. */
+  ranks: Record<string, number | null>;
+}
+
+export interface InstitutionalHolder {
+  holder: string;
+  shares: number | null;
+  /** Fraction of shares outstanding (0.08 = 8%). */
+  pct_out: number | null;
+  pct_change: number | null;
+  value: number | null;
+  date: string | null;
+}
+
+export interface InsiderTransaction {
+  insider: string;
+  relation: string;
+  date: string | null;
+  transaction: string;
+  ownership: string;
+  shares: number | null;
+  value: number | null;
+}
+
+export interface MajorHolder {
+  label: string;
+  /** Fraction for kind="pct", raw number for kind="count". */
+  value: number | null;
+  kind: "pct" | "count";
+}
+
+export interface OwnershipData {
+  symbol: string;
+  major_holders: MajorHolder[];
+  institutional: InstitutionalHolder[];
+  insider_transactions: InsiderTransaction[];
+  as_of: string;
+  error?: string;
+}
+
+export interface FilingItem {
+  form: string;
+  filingDate: string;
+  reportDate: string;
+  primaryDocument: string;
+  description: string;
+  url: string;
+  accessionNumber: string;
+}
+
+export interface FilingsResponse {
+  symbol: string;
+  filings: FilingItem[];
+  count: number;
+}
+
+export interface CalendarEvent {
+  symbol: string;
+  name: string;
+  date: string;
+  eps_estimate: number | null;
+  revenue_estimate: number | null;
+  /** True when the date comes from the company's published calendar; false = estimated. */
+  confirmed: boolean;
+}
+
+export interface CalendarResponse {
+  events: CalendarEvent[];
+  as_of: string;
+}
+
+export interface PortfolioPosition {
+  id: number;
+  symbol: string;
+  shares: number;
+  cost_basis: number;
+  cost_total: number;
+  notes: string;
+  opened_at: string | null;
+  updated_at: string | null;
+  current_price: number | null;
+  market_value: number | null;
+  pnl_dollar: number | null;
+  /** Percent (5.2 = +5.2%). */
+  pnl_pct: number | null;
+  beta: number | null;
+  daily_vol: number | null;
+  beta_adj_exposure: number | null;
+  /** Percent of portfolio market value (25 = 25%). */
+  weight_pct: number | null;
+}
+
+export interface PortfolioSummary {
+  total_market_value: number;
+  total_cost: number;
+  total_pnl_dollar: number;
+  /** Percent. */
+  total_pnl_pct: number | null;
+  portfolio_beta: number | null;
+  var_1d_95: number | null;
+  positions: number;
+  top_gainer: string | null;
+  top_loser: string | null;
+}
+
+export interface PositionMutationResult {
+  id: number;
+  symbol: string;
+  shares: number;
+  cost_basis: number;
+}
+
+export interface MonitoringHorizon {
+  horizon: number;
+  rolling_ic: number | null;
+  rolling_hit: number | null;
+  baseline_ic: number | null;
+  degraded: boolean;
+  status?: string;
+  error?: string;
+  source?: "live" | "backtest";
+  n?: number | null;
+  ic_lower?: number | null;
+  coverage?: number | null;
+  psi?: number | null;
+}
+
+export interface ModelVersion {
+  version: string;
+  created_at: string | null;
+  git_sha: string | null;
+  horizons: number[];
+  metrics: Record<string, Record<string, number | null>> | null;
+  promotion: {
+    promoted?: boolean;
+    reasons?: string[];
+    partial?: boolean;
+    promoted_horizons?: number[];
+    rejected_horizons?: number[];
+    carried_forward?: number[];
+  } | null;
+  has_manifest: boolean;
+  current: boolean;
+  previous: boolean;
+}
+
+export interface ModelVersionsResponse {
+  current: string | null;
+  previous: string | null;
+  promoted_at: string | null;
+  legacy_available: boolean;
+  active: string | null;
+  problems: string[];
+  worker_online: boolean;
+  items: ModelVersion[];
+}
+
+export interface RollbackResult {
+  version: string;
+  promoted_at: string;
+  previous: string | null;
+  reason: string;
+  active: string | null;
+  worker_online: boolean;
+}
+
+export interface MonitoringResponse {
+  status: "ok" | "degraded";
+  horizons: MonitoringHorizon[];
+}
+
+
+// ── M2: portfolios, risk, imports ────────────────────────────────────────────
+
+export interface PortfolioInfo {
+  id: number;
+  name: string;
+  positions: number;
+  created_at: string | null;
+}
+
+export interface ImportRow {
+  line: number;
+  symbol: string;
+  shares: number;
+  cost_basis: number;
+  notes: string;
+}
+
+export interface ImportResult {
+  portfolio_id: number;
+  dry_run: boolean;
+  replace: boolean;
+  count: number;
+  rows: ImportRow[];
+  errors: { line: number; error: string }[];
+  source: "csv" | "alpaca-paper";
+}
+
+export interface RiskScenario {
+  name: string;
+  kind: string;
+  pnl: number | null;
+  pnl_pct: number | null;
+  detail: string;
+}
+
+export interface PortfolioRisk {
+  portfolio_id: number;
+  name: string;
+  as_of: string;
+  total_value?: number | null;
+  gross_exposure?: number | null;
+  n_obs?: number;
+  conf?: number;
+  horizon_days?: number;
+  realized_beta?: number;
+  parametric: { var?: number | null; es?: number | null; sigma?: number | null };
+  historical: { var?: number | null; es?: number | null; n_obs?: number };
+  correlation: { symbols: string[]; matrix: (number | null)[][] };
+  drawdown: { series: { date: string; value: number | null; drawdown: number | null }[]; max_drawdown: number | null };
+  risk_attribution: { symbol: string; weight: number | null; marginal: number | null; component: number | null; pct_of_risk: number | null }[];
+  return_attribution: { symbol: string; weight: number | null; return: number | null; contribution: number | null }[];
+  scenarios: RiskScenario[];
+  error?: string;
+}
+
+// ── M2: screener ─────────────────────────────────────────────────────────────
+
+export type ScreenFieldKind = "pct" | "ratio" | "money" | "num" | "str";
+
+export interface ScreenField {
+  label: string;
+  kind: ScreenFieldKind;
+  group: "info" | "fundamentals" | "momentum" | "technicals" | "signals" | string;
+}
+
+export interface ScreenFilters {
+  bands?: Record<string, { min?: number | null; max?: number | null }>;
+  sectors?: string[];
+  search?: string;
+  sort?: string;
+  desc?: boolean;
+  limit?: number;
+}
+
+/** Percent-kind values are fractions (0.05 = 5%). */
+export interface ScreenRow {
+  symbol: string;
+  name: string;
+  sector: string;
+  exchange: string;
+  [field: string]: string | number | null;
+}
+
+export interface ScreenResult {
+  rows: ScreenRow[];
+  count: number;
+  total: number;
+  as_of: string | null;
+}
+
+export interface SavedScreen {
+  id: number;
+  name: string;
+  filters: ScreenFilters;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+// ── M2: macro / breadth / sectors ────────────────────────────────────────────
+
+export interface MacroSeries {
+  id: string;
+  label: string;
+  unit: "pct" | "index" | "usd" | string;
+  group: string;
+  value: number | null;
+  date: string | null;
+  change: number | null;
+  points: { date: string; value: number }[];
+}
+
+export interface MacroHistory {
+  series: MacroSeries[];
+  curve: {
+    current: { tenor: number; series: string; value: number }[];
+    month_ago: { tenor: number; series: string; value: number }[];
+  };
+  source: string;
+  as_of: string;
+}
+
+export interface MacroRelease {
+  date: string;
+  name: string;
+  kind: string;
+  source: string;
+  confirmed: boolean;
+}
+
+export interface MacroReleases {
+  events: MacroRelease[];
+  source: string;
+  as_of: string;
+  error?: string;
+}
+
+export interface Breadth {
+  n: number;
+  universe: number;
+  advancers: number;
+  decliners: number;
+  unchanged: number;
+  pct_above_sma50: number | null;
+  pct_above_sma200: number | null;
+  new_highs_52w: number;
+  new_lows_52w: number;
+  ad_line: { date: string; value: number }[];
+  as_of: string | null;
+}
+
+/** Window returns are percents. */
+export interface SectorPerf {
+  symbol: string;
+  name: string;
+  price: number | null;
+  "1d": number | null;
+  "1w": number | null;
+  "1m": number | null;
+  "3m": number | null;
+  "6m": number | null;
+  "1y": number | null;
+  ytd: number | null;
+}
+
+export interface SectorsResponse {
+  sectors: SectorPerf[];
+  windows: string[];
+  as_of: string;
+  source?: string;
+  error?: string;
+}
+
+// ── M2: earnings detail, filings search/summary, workspaces ──────────────────
+
+export interface EarningsEstimate {
+  eps_avg: number | null;
+  eps_low: number | null;
+  eps_high: number | null;
+  eps_year_ago: number | null;
+  n_analysts: number | null;
+  growth: number | null;
+  revenue_avg: number | null;
+  revenue_low: number | null;
+  revenue_high: number | null;
+  revenue_growth: number | null;
+}
+
+export type EstimatePeriod = "current_q" | "next_q" | "current_y" | "next_y";
+
+export interface EarningsDetail {
+  symbol: string;
+  history: { date: string; quarter: string | null; eps_estimate: number | null; eps_actual: number | null; surprise_pct: number | null }[];
+  estimates: Partial<Record<EstimatePeriod, EarningsEstimate>>;
+  eps_trend: { period: EstimatePeriod; current: number | null; d7: number | null; d30: number | null; d60: number | null; d90: number | null }[];
+  revisions: { period: EstimatePeriod; up_7d: number | null; up_30d: number | null; down_7d: number | null; down_30d: number | null }[];
+  revision_history: { date: string; current_q_eps: number | null; current_y_eps: number | null }[];
+  next_date: string | null;
+  last_report_date: string | null;
+  as_of: string;
+  source: string;
+  error?: string;
+}
+
+export interface FilingSearchHit {
+  form: string;
+  root_form: string | null;
+  filed: string | null;
+  period_ending: string | null;
+  company: string | null;
+  ticker: string | null;
+  cik: string | null;
+  accession: string | null;
+  file_type: string | null;
+  description: string | null;
+  url: string;
+  snippet: string | null;
+}
+
+export interface FilingSearchResponse {
+  query: string;
+  hits: FilingSearchHit[];
+  total: number;
+  error?: string;
+}
+
+export interface FilingSummary {
+  url: string;
+  sentences: string[];
+  word_count: number;
+  cached: boolean;
+}
+
+export interface WorkspaceItem {
+  id: number;
+  name: string;
+  layout: Record<string, unknown>;
+  created_at: string | null;
+  updated_at: string | null;
 }

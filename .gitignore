@@ -28,3 +28,9 @@ data/cache/
 node_modules/
 **/node_modules/
 frontend/dist/
+
+# Desktop build output
+/build/
+desktop/dist/
+desktop/release/
+.playwright-mcp/

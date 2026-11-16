@@ -7,7 +7,9 @@ DOMAIN="gui/$(id -u)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG_DIR="$ROOT/logs"
 RUNNER="$ROOT/scripts/run-service.sh"
-UI_URL="http://127.0.0.1:8011"
+API_PORT="${ALPHASCOPE_API_PORT:-8011}"
+WORKER_PORT="${ALPHASCOPE_WORKER_PORT:-8010}"
+UI_URL="http://127.0.0.1:$API_PORT"
 
 usage() {
   cat <<EOF
@@ -66,7 +68,7 @@ is_loaded() {
 wait_ready() {
   for _ in $(seq 1 90); do
     if curl -fsS --max-time 1 "$UI_URL/api/health" >/dev/null 2>&1 \
-      && curl -fsS --max-time 1 "http://127.0.0.1:8010/health" >/dev/null 2>&1; then
+      && curl -fsS --max-time 1 "http://127.0.0.1:$WORKER_PORT/health" >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
@@ -100,8 +102,8 @@ bootstrap_job() {
 reload_job() {
   launchctl bootout "$DOMAIN/$LABEL" >/dev/null 2>&1 || true
   for _ in $(seq 1 40); do
-    if ! lsof -ti tcp:8010 -sTCP:LISTEN >/dev/null 2>&1 \
-      && ! lsof -ti tcp:8011 -sTCP:LISTEN >/dev/null 2>&1; then
+    if ! lsof -ti tcp:$WORKER_PORT -sTCP:LISTEN >/dev/null 2>&1 \
+      && ! lsof -ti tcp:$API_PORT -sTCP:LISTEN >/dev/null 2>&1; then
       break
     fi
     sleep 0.5
@@ -125,14 +127,14 @@ stop_service() {
   if is_loaded; then
     launchctl bootout "$DOMAIN/$LABEL"
     for _ in $(seq 1 40); do
-      if ! lsof -ti tcp:8010 -sTCP:LISTEN >/dev/null 2>&1 \
-        && ! lsof -ti tcp:8011 -sTCP:LISTEN >/dev/null 2>&1; then
+      if ! lsof -ti tcp:$WORKER_PORT -sTCP:LISTEN >/dev/null 2>&1 \
+        && ! lsof -ti tcp:$API_PORT -sTCP:LISTEN >/dev/null 2>&1; then
         break
       fi
       sleep 0.5
     done
-    if lsof -ti tcp:8010 -sTCP:LISTEN >/dev/null 2>&1 \
-      || lsof -ti tcp:8011 -sTCP:LISTEN >/dev/null 2>&1; then
+    if lsof -ti tcp:$WORKER_PORT -sTCP:LISTEN >/dev/null 2>&1 \
+      || lsof -ti tcp:$API_PORT -sTCP:LISTEN >/dev/null 2>&1; then
       echo "Stop requested, but a port is still closing." >&2
     else
       echo "AlphaScope stopped."
@@ -164,12 +166,12 @@ status_service() {
   else
     echo "API: not responding at $UI_URL"
   fi
-  if curl -fsS --max-time 3 "http://127.0.0.1:8010/health" >/dev/null 2>&1; then
-    echo "ML worker: healthy at http://127.0.0.1:8010"
+  if curl -fsS --max-time 3 "http://127.0.0.1:$WORKER_PORT/health" >/dev/null 2>&1; then
+    echo "ML worker: healthy at http://127.0.0.1:$WORKER_PORT"
   else
-    echo "ML worker: not responding at http://127.0.0.1:8010"
+    echo "ML worker: not responding at http://127.0.0.1:$WORKER_PORT"
   fi
-  for port in 8010 8011; do
+  for port in "$WORKER_PORT" "$API_PORT"; do
     if lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1; then
       echo "Port $port: listening"
     else

@@ -1,0 +1,1956 @@
+{
+  "horizon": 1,
+  "version": "20261116044738-3875910",
+  "selection": "equal",
+  "target": "absolute",
+  "weights": {
+    "ridge": 0.25,
+    "lightgbm": 0.25,
+    "histgb": 0.25,
+    "extratrees": 0.25
+  },
+  "guard": "equal_default:oof_stacked gain +0.0040<0.01",
+  "preferred_torch": null,
+  "metrics": {
+    "ridge": {
+      "val": {
+        "ic": 0.008,
+        "hit": 0.507,
+        "mae": 0.017222,
+        "rmse": 0.02338,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.014,
+        "hit": 0.5142,
+        "mae": 0.013873,
+        "rmse": 0.019263,
+        "n": 52422
+      }
+    },
+    "lightgbm": {
+      "val": {
+        "ic": 0.0099,
+        "hit": 0.5188,
+        "mae": 0.016956,
+        "rmse": 0.023084,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0132,
+        "hit": 0.5225,
+        "mae": 0.013474,
+        "rmse": 0.018894,
+        "n": 52422
+      }
+    },
+    "histgb": {
+      "val": {
+        "ic": 0.0275,
+        "hit": 0.5093,
+        "mae": 0.017368,
+        "rmse": 0.023658,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.027,
+        "hit": 0.5146,
+        "mae": 0.013767,
+        "rmse": 0.019312,
+        "n": 52422
+      }
+    },
+    "extratrees": {
+      "val": {
+        "ic": 0.0356,
+        "hit": 0.5134,
+        "mae": 0.017101,
+        "rmse": 0.023286,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0267,
+        "hit": 0.5182,
+        "mae": 0.013613,
+        "rmse": 0.01906,
+        "n": 52422
+      }
+    }
+  },
+  "ensemble": {
+    "val": {
+      "ic": 0.0275,
+      "hit": 0.512,
+      "mae": 0.017039,
+      "rmse": 0.023184,
+      "n": 7014
+    },
+    "test": {
+      "ic": 0.0275,
+      "hit": 0.5207,
+      "mae": 0.013557,
+      "rmse": 0.018978,
+      "n": 52422
+    }
+  },
+  "candidates": {
+    "single:ridge": {
+      "weights": {
+        "ridge": 1.0
+      },
+      "val": {
+        "ic": 0.008,
+        "hit": 0.507,
+        "mae": 0.017222,
+        "rmse": 0.02338,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.014,
+        "hit": 0.5142,
+        "mae": 0.013873,
+        "rmse": 0.019263,
+        "n": 52422
+      },
+      "val_ic_lcb": -0.0154,
+      "score": {
+        "ic": 0.0167,
+        "n": 37833,
+        "ic_lcb": 0.0066
+      }
+    },
+    "single:lightgbm": {
+      "weights": {
+        "lightgbm": 1.0
+      },
+      "val": {
+        "ic": 0.0099,
+        "hit": 0.5188,
+        "mae": 0.016956,
+        "rmse": 0.023084,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0132,
+        "hit": 0.5225,
+        "mae": 0.013474,
+        "rmse": 0.018894,
+        "n": 52422
+      },
+      "val_ic_lcb": -0.0135,
+      "score": {
+        "ic": 0.0316,
+        "n": 37833,
+        "ic_lcb": 0.0215
+      }
+    },
+    "single:histgb": {
+      "weights": {
+        "histgb": 1.0
+      },
+      "val": {
+        "ic": 0.0275,
+        "hit": 0.5093,
+        "mae": 0.017368,
+        "rmse": 0.023658,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.027,
+        "hit": 0.5146,
+        "mae": 0.013767,
+        "rmse": 0.019312,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0041,
+      "score": {
+        "ic": 0.0292,
+        "n": 37833,
+        "ic_lcb": 0.0191
+      }
+    },
+    "single:extratrees": {
+      "weights": {
+        "extratrees": 1.0
+      },
+      "val": {
+        "ic": 0.0356,
+        "hit": 0.5134,
+        "mae": 0.017101,
+        "rmse": 0.023286,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0267,
+        "hit": 0.5182,
+        "mae": 0.013613,
+        "rmse": 0.01906,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0122,
+      "score": {
+        "ic": 0.0393,
+        "n": 37833,
+        "ic_lcb": 0.0292
+      }
+    },
+    "equal": {
+      "weights": {
+        "ridge": 0.25,
+        "lightgbm": 0.25,
+        "histgb": 0.25,
+        "extratrees": 0.25
+      },
+      "val": {
+        "ic": 0.0275,
+        "hit": 0.512,
+        "mae": 0.017039,
+        "rmse": 0.023184,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0275,
+        "hit": 0.5207,
+        "mae": 0.013557,
+        "rmse": 0.018978,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0041,
+      "score": {
+        "ic": 0.0378,
+        "n": 37833,
+        "ic_lcb": 0.0277
+      }
+    },
+    "ic_weighted": {
+      "weights": {
+        "ridge": 0.158017,
+        "lightgbm": 0.273431,
+        "histgb": 0.246321,
+        "extratrees": 0.322231
+      },
+      "val": {
+        "ic": 0.0309,
+        "hit": 0.5117,
+        "mae": 0.01703,
+        "rmse": 0.023178,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0289,
+        "hit": 0.5213,
+        "mae": 0.013542,
+        "rmse": 0.018969,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0075,
+      "score": {
+        "ic": 0.0399,
+        "n": 37833,
+        "ic_lcb": 0.0298
+      }
+    },
+    "inverse_rmse": {
+      "weights": {
+        "ridge": 0.246657,
+        "lightgbm": 0.248582,
+        "histgb": 0.251944,
+        "extratrees": 0.252817
+      },
+      "val": {
+        "ic": 0.0276,
+        "hit": 0.5125,
+        "mae": 0.01704,
+        "rmse": 0.023184,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0276,
+        "hit": 0.5207,
+        "mae": 0.013557,
+        "rmse": 0.018978,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0042,
+      "score": {
+        "ic": 0.0379,
+        "n": 37833,
+        "ic_lcb": 0.0278
+      }
+    },
+    "nnls": {
+      "weights": {
+        "lightgbm": 0.577645,
+        "histgb": 0.299431,
+        "extratrees": 0.122923
+      },
+      "val": {
+        "ic": 0.0309,
+        "hit": 0.5198,
+        "mae": 0.016994,
+        "rmse": 0.023136,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0295,
+        "hit": 0.5201,
+        "mae": 0.013504,
+        "rmse": 0.018934,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0075,
+      "score": {
+        "ic": 0.0359,
+        "n": 37833,
+        "ic_lcb": 0.0258
+      }
+    },
+    "greedy": {
+      "weights": {
+        "lightgbm": 0.916667,
+        "histgb": 0.083333
+      },
+      "val": {
+        "ic": 0.0167,
+        "hit": 0.5197,
+        "mae": 0.016956,
+        "rmse": 0.023082,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0234,
+        "hit": 0.523,
+        "mae": 0.013474,
+        "rmse": 0.018895,
+        "n": 52422
+      },
+      "val_ic_lcb": -0.0067,
+      "score": {
+        "ic": 0.0324,
+        "n": 37833,
+        "ic_lcb": 0.0223
+      }
+    },
+    "oof_stacked": {
+      "weights": {
+        "extratrees": 0.5,
+        "histgb": 0.134768,
+        "lightgbm": 0.251452,
+        "ridge": 0.11378
+      },
+      "val": {
+        "ic": 0.0336,
+        "hit": 0.5143,
+        "mae": 0.017026,
+        "rmse": 0.023176,
+        "n": 7014
+      },
+      "test": {
+        "ic": 0.0292,
+        "hit": 0.5211,
+        "mae": 0.013539,
+        "rmse": 0.018967,
+        "n": 52422
+      },
+      "val_ic_lcb": 0.0102,
+      "score": {
+        "ic": 0.0418,
+        "n": 37833,
+        "ic_lcb": 0.0317
+      }
+    }
+  },
+  "stacking": {
+    "weights": {
+      "extratrees": 0.5,
+      "histgb": 0.134768,
+      "lightgbm": 0.251452,
+      "ridge": 0.11378
+    },
+    "lambda": 0.288203,
+    "mean_weights": {
+      "extratrees": 0.689591,
+      "histgb": 0.064293,
+      "lightgbm": 0.2076,
+      "ridge": 0.038516
+    },
+    "shrunk_weights": {
+      "extratrees": 0.5629,
+      "histgb": 0.117814,
+      "lightgbm": 0.21982,
+      "ridge": 0.099466
+    },
+    "folds": 2,
+    "max_w": 0.5,
+    "min_w": 0.05,
+    "fold_weights": [
+      {
+        "ridge": 0.077032,
+        "lightgbm": 0.313185,
+        "histgb": 0.0,
+        "extratrees": 0.609783
+      },
+      {
+        "ridge": 0.0,
+        "lightgbm": 0.102014,
+        "histgb": 0.128586,
+        "extratrees": 0.7694
+      }
+    ],
+    "models": [
+      "ridge",
+      "lightgbm",
+      "histgb",
+      "extratrees"
+    ],
+    "selected": false,
+    "final_weights": {
+      "ridge": 0.25,
+      "lightgbm": 0.25,
+      "histgb": 0.25,
+      "extratrees": 0.25
+    }
+  },
+  "baselines": {
+    "random_walk": {
+      "ic": 0.0,
+      "hit": 0.0,
+      "mae": 0.013466,
+      "rmse": 0.018905,
+      "n": 52422
+    },
+    "equal_weight": {
+      "ic": 0.0275,
+      "hit": 0.5207,
+      "mae": 0.013557,
+      "rmse": 0.018978,
+      "n": 52422
+    }
+  },
+  "artifacts": {
+    "ridge": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/versions/20261116044738-3875910/ridge/h1",
+    "lightgbm": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/versions/20261116044738-3875910/lightgbm/h1",
+    "histgb": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/versions/20261116044738-3875910/histgb/h1",
+    "extratrees": "/Users/atinsaki/Desktop/Research Work/Stock Research/data/models/versions/20261116044738-3875910/extratrees/h1"
+  },
+  "device": "mps",
+  "window": 96,
+  "feature_count": 93,
+  "news_coverage": {
+    "signal_days": 7747,
+    "news_days": 7747,
+    "news_items": 106070,
+    "symbols_with_news": 5,
+    "symbols": 109
+  },
+  "news_features_excluded": {
+    "news_sent_ema3": "active_std 0.0125 < 0.03",
+    "news_sent_ema7": "active_std 0.0101 < 0.03",
+    "news_sent_disp": "active_std 0.0130 < 0.03",
+    "news_novelty": "active_std 0.0000 < 0.03",
+    "ev_earnings": "coverage 0.003 < 0.01",
+    "ev_rating": "coverage 0.000 < 0.01",
+    "ev_ma": "coverage 0.001 < 0.01",
+    "ev_legal": "coverage 0.000 < 0.01",
+    "ev_guidance": "coverage 0.000 < 0.01",
+    "ev_product": "coverage 0.000 < 0.01",
+    "ev_macro": "coverage 0.000 < 0.01"
+  },
+  "feature_coverage": {
+    "news_sent_ema3": {
+      "nonzero_rows": 4414,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.054876608441598806,
+      "active_std": 0.012479
+    },
+    "news_sent_ema7": {
+      "nonzero_rows": 4414,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.054876608441598806,
+      "active_std": 0.010091
+    },
+    "news_sent_disp": {
+      "nonzero_rows": 3003,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.037334493690557594,
+      "active_std": 0.012959
+    },
+    "news_vol_z": {
+      "nonzero_rows": 4336,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.053906881332753155,
+      "active_std": 0.955557
+    },
+    "news_novelty": {
+      "nonzero_rows": 4462,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.055473363585503824,
+      "active_std": 0.0
+    },
+    "news_pulse": {
+      "nonzero_rows": 4462,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.055473363585503824,
+      "active_std": 0.581466
+    },
+    "ev_earnings": {
+      "nonzero_rows": 220,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.002735127742897992
+    },
+    "ev_rating": {
+      "nonzero_rows": 0,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.0
+    },
+    "ev_ma": {
+      "nonzero_rows": 88,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.0010940510971591969
+    },
+    "ev_legal": {
+      "nonzero_rows": 0,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.0
+    },
+    "ev_guidance": {
+      "nonzero_rows": 0,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.0
+    },
+    "ev_product": {
+      "nonzero_rows": 0,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.0
+    },
+    "ev_macro": {
+      "nonzero_rows": 0,
+      "total_rows": 80435,
+      "nonzero_fraction": 0.0
+    },
+    "macro_vix": {
+      "missing_rows": 46305,
+      "total_rows": 80435,
+      "missing_fraction": 0.5756822278858705,
+      "coverage": 0.424318,
+      "flagged": true,
+      "included": true
+    },
+    "macro_vix_z60": {
+      "missing_rows": 46413,
+      "total_rows": 80435,
+      "missing_fraction": 0.5770249269596569,
+      "coverage": 0.422975,
+      "flagged": true,
+      "included": true
+    },
+    "macro_dgs2": {
+      "missing_rows": 46305,
+      "total_rows": 80435,
+      "missing_fraction": 0.5756822278858705,
+      "coverage": 0.424318,
+      "flagged": true,
+      "included": true
+    },
+    "macro_dgs10": {
+      "missing_rows": 46305,
+      "total_rows": 80435,
+      "missing_fraction": 0.5756822278858705,
+      "coverage": 0.424318,
+      "flagged": true,
+      "included": true
+    },
+    "macro_curve": {
+      "missing_rows": 46305,
+      "total_rows": 80435,
+      "missing_fraction": 0.5756822278858705,
+      "coverage": 0.424318,
+      "flagged": true,
+      "included": true
+    },
+    "macro_curve_chg20": {
+      "missing_rows": 46362,
+      "total_rows": 80435,
+      "missing_fraction": 0.5763908746192578,
+      "coverage": 0.423609,
+      "flagged": true,
+      "included": true
+    },
+    "macro_hy_oas": {
+      "missing_rows": 47185,
+      "total_rows": 80435,
+      "missing_fraction": 0.5866227388574625,
+      "coverage": 0.413377,
+      "flagged": true,
+      "included": true
+    },
+    "macro_hy_oas_chg20": {
+      "missing_rows": 47185,
+      "total_rows": 80435,
+      "missing_fraction": 0.5866227388574625,
+      "coverage": 0.413377,
+      "flagged": true,
+      "included": true
+    },
+    "macro_usd_ret20": {
+      "missing_rows": 46362,
+      "total_rows": 80435,
+      "missing_fraction": 0.5763908746192578,
+      "coverage": 0.423609,
+      "flagged": true,
+      "included": true
+    },
+    "macro_oil_ret20": {
+      "missing_rows": 46362,
+      "total_rows": 80435,
+      "missing_fraction": 0.5763908746192578,
+      "coverage": 0.423609,
+      "flagged": true,
+      "included": true
+    },
+    "fund_rev_growth_yoy": {
+      "missing_rows": 25958,
+      "total_rows": 80435,
+      "missing_fraction": 0.32272020886430036,
+      "coverage": 0.67728,
+      "flagged": true,
+      "included": true
+    },
+    "fund_net_margin": {
+      "missing_rows": 25884,
+      "total_rows": 80435,
+      "missing_fraction": 0.32180021135078013,
+      "coverage": 0.6782,
+      "flagged": true,
+      "included": true
+    },
+    "fund_roe": {
+      "missing_rows": 26680,
+      "total_rows": 80435,
+      "missing_fraction": 0.3316964008205383,
+      "coverage": 0.668304,
+      "flagged": true,
+      "included": true
+    },
+    "fund_earnings_yield": {
+      "missing_rows": 27422,
+      "total_rows": 80435,
+      "missing_fraction": 0.34092124075340335,
+      "coverage": 0.659079,
+      "flagged": true,
+      "included": true
+    },
+    "fund_book_to_price": {
+      "missing_rows": 21419,
+      "total_rows": 80435,
+      "missing_fraction": 0.26628955056878223,
+      "coverage": 0.73371,
+      "flagged": true,
+      "included": true
+    },
+    "fund_sales_to_price": {
+      "missing_rows": 28195,
+      "total_rows": 80435,
+      "missing_fraction": 0.3505314850500404,
+      "coverage": 0.649469,
+      "flagged": true,
+      "included": true
+    },
+    "fund_accruals": {
+      "missing_rows": 25197,
+      "total_rows": 80435,
+      "missing_fraction": 0.3132591533536396,
+      "coverage": 0.686741,
+      "flagged": true,
+      "included": true
+    },
+    "earn_days_since": {
+      "missing_rows": 28861,
+      "total_rows": 80435,
+      "missing_fraction": 0.35881146267172254,
+      "coverage": 0.641189,
+      "flagged": true,
+      "included": true
+    },
+    "earn_last_surprise": {
+      "missing_rows": 28861,
+      "total_rows": 80435,
+      "missing_fraction": 0.35881146267172254,
+      "coverage": 0.641189,
+      "flagged": true,
+      "included": true
+    },
+    "earn_surprise_streak": {
+      "missing_rows": 28861,
+      "total_rows": 80435,
+      "missing_fraction": 0.35881146267172254,
+      "coverage": 0.641189,
+      "flagged": true,
+      "included": true
+    },
+    "earn_days_to_next": {
+      "missing_rows": 62650,
+      "total_rows": 80435,
+      "missing_fraction": 0.77888978678436,
+      "coverage": 0.22111,
+      "flagged": true,
+      "included": true
+    },
+    "sect_rel_mom_20": {
+      "missing_rows": 2180,
+      "total_rows": 80435,
+      "missing_fraction": 0.027102629452352832,
+      "coverage": 0.972897,
+      "flagged": true,
+      "included": true
+    },
+    "sect_rel_mom_60": {
+      "missing_rows": 6540,
+      "total_rows": 80435,
+      "missing_fraction": 0.08130788835705849,
+      "coverage": 0.918692,
+      "flagged": true,
+      "included": true
+    },
+    "sect_rel_mom_120": {
+      "missing_rows": 13080,
+      "total_rows": 80435,
+      "missing_fraction": 0.16261577671411698,
+      "coverage": 0.837384,
+      "flagged": true,
+      "included": true
+    },
+    "sect_rel_ey": {
+      "missing_rows": 27422,
+      "total_rows": 80435,
+      "missing_fraction": 0.34092124075340335,
+      "coverage": 0.659079,
+      "flagged": true,
+      "included": true
+    }
+  },
+  "split": {
+    "method": "global_calendar",
+    "horizon": 1,
+    "purge_days": 1,
+    "embargo_days": 1,
+    "unique_dates": 5028,
+    "folds": [
+      {
+        "train_end": "2020-11-10",
+        "purge_start": "2020-11-11",
+        "val_start": "2020-11-12",
+        "val_end": "2022-11-09",
+        "test_start": "2022-11-11",
+        "test_end": "2026-11-11",
+        "purge_days": 1,
+        "embargo_days": 1
+      }
+    ],
+    "universe": [
+      "AAPL",
+      "MSFT",
+      "NVDA",
+      "AMZN",
+      "GOOGL",
+      "META",
+      "TSLA",
+      "AVGO",
+      "BRK-B",
+      "JPM",
+      "LLY",
+      "V",
+      "UNH",
+      "XOM",
+      "MA",
+      "COST",
+      "HD",
+      "PG",
+      "JNJ",
+      "ABBV",
+      "WMT",
+      "NFLX",
+      "KO",
+      "PEP",
+      "AMD",
+      "CRM",
+      "ADBE",
+      "CVX",
+      "MRK",
+      "BAC",
+      "ORCL",
+      "CSCO",
+      "ACN",
+      "MCD",
+      "LIN",
+      "ABT",
+      "TMO",
+      "DIS",
+      "INTU",
+      "QCOM",
+      "DHR",
+      "TXN",
+      "VZ",
+      "AMGN",
+      "IBM",
+      "CAT",
+      "NKE",
+      "AMAT",
+      "GE",
+      "BA",
+      "SBUX",
+      "GS",
+      "BLK",
+      "ISRG",
+      "MDT",
+      "RTX",
+      "HON",
+      "PLD",
+      "SPGI",
+      "ELV",
+      "PFE",
+      "DE",
+      "ADP",
+      "ADI",
+      "LRCX",
+      "REGN",
+      "VRTX",
+      "CI",
+      "CB",
+      "ZTS",
+      "SO",
+      "DUK",
+      "BDX",
+      "APD",
+      "ETN",
+      "EMR",
+      "FDX",
+      "NSC",
+      "WM",
+      "ECL",
+      "SHW",
+      "PSA",
+      "AON",
+      "MSI",
+      "ROP",
+      "CSX",
+      "AJG",
+      "CME",
+      "CL",
+      "ITW",
+      "PH",
+      "TT",
+      "FTNT",
+      "ADSK",
+      "MPC",
+      "PSX",
+      "OXY",
+      "SLB",
+      "XLE",
+      "XLK",
+      "XLF",
+      "XLV",
+      "XLY",
+      "XLP",
+      "XLI",
+      "XLB",
+      "XLU",
+      "XLRE",
+      "XLC"
+    ]
+  },
+  "sectors": {
+    "AAPL": "Technology",
+    "MSFT": "Technology",
+    "NVDA": "Technology",
+    "AMZN": "Consumer Cyclical",
+    "GOOGL": "Communication Services",
+    "META": "Communication Services",
+    "TSLA": "Consumer Cyclical",
+    "AVGO": "Technology",
+    "JPM": "Financial Services",
+    "COST": "Consumer Defensive",
+    "NFLX": "Communication Services",
+    "AMD": "Technology",
+    "ABBV": "Healthcare",
+    "ABT": "Healthcare",
+    "ACN": "Technology",
+    "ADBE": "Technology",
+    "ADI": "Technology",
+    "ADP": "Technology",
+    "ADSK": "Technology",
+    "AJG": "Financial Services",
+    "AMAT": "Technology",
+    "AMGN": "Healthcare",
+    "AON": "Financial Services",
+    "APD": "Basic Materials",
+    "BA": "Industrials",
+    "BAC": "Financial Services",
+    "BDX": "Healthcare",
+    "BLK": "Financial Services",
+    "BRK-B": "Financial Services",
+    "CAT": "Industrials",
+    "CB": "Financial Services",
+    "CI": "Healthcare",
+    "CL": "Consumer Defensive",
+    "CME": "Financial Services",
+    "CRM": "Technology",
+    "CSCO": "Technology",
+    "CSX": "Industrials",
+    "CVX": "Energy",
+    "DE": "Industrials",
+    "DHR": "Healthcare",
+    "DIS": "Communication Services",
+    "DUK": "Utilities",
+    "ECL": "Basic Materials",
+    "ELV": "Healthcare",
+    "EMR": "Industrials",
+    "ETN": "Industrials",
+    "FDX": "Industrials",
+    "FTNT": "Technology",
+    "GE": "Industrials",
+    "GS": "Financial Services",
+    "HD": "Consumer Cyclical",
+    "HON": "Industrials",
+    "IBM": "Technology",
+    "INTU": "Technology",
+    "ISRG": "Healthcare",
+    "ITW": "Industrials",
+    "JNJ": "Healthcare",
+    "KO": "Consumer Defensive",
+    "LIN": "Basic Materials",
+    "LLY": "Healthcare",
+    "LRCX": "Technology",
+    "MA": "Financial Services",
+    "MCD": "Consumer Cyclical",
+    "MDT": "Healthcare",
+    "MPC": "Energy",
+    "MRK": "Healthcare",
+    "MSI": "Technology",
+    "NKE": "Consumer Cyclical",
+    "NSC": "Industrials",
+    "ORCL": "Technology",
+    "OXY": "Energy",
+    "PEP": "Consumer Defensive",
+    "PFE": "Healthcare",
+    "PG": "Consumer Defensive",
+    "PH": "Industrials",
+    "PLD": "Real Estate",
+    "PSA": "Real Estate",
+    "PSX": "Energy",
+    "QCOM": "Technology",
+    "REGN": "Healthcare",
+    "ROP": "Technology",
+    "RTX": "Industrials",
+    "SBUX": "Consumer Cyclical",
+    "SHW": "Basic Materials",
+    "SLB": "Energy",
+    "SO": "Utilities",
+    "SPGI": "Financial Services",
+    "TMO": "Healthcare",
+    "TT": "Industrials",
+    "TXN": "Technology",
+    "UNH": "Healthcare",
+    "V": "Financial Services",
+    "VRTX": "Healthcare",
+    "VZ": "Communication Services",
+    "WM": "Industrials",
+    "WMT": "Consumer Defensive",
+    "XOM": "Energy",
+    "ZTS": "Healthcare"
+  },
+  "slices": [
+    {
+      "from": "2022-11-11",
+      "to": "2025-06-06",
+      "ic": 0.0424,
+      "hit": 0.5402,
+      "mae": 0.01469,
+      "rmse": 0.020808,
+      "n": 13106
+    },
+    {
+      "from": "2025-06-06",
+      "to": "2025-11-26",
+      "ic": 0.0363,
+      "hit": 0.5201,
+      "mae": 0.0112,
+      "rmse": 0.015698,
+      "n": 13106
+    },
+    {
+      "from": "2025-11-26",
+      "to": "2026-05-21",
+      "ic": 0.0233,
+      "hit": 0.5104,
+      "mae": 0.01332,
+      "rmse": 0.018403,
+      "n": 13105
+    },
+    {
+      "from": "2026-05-21",
+      "to": "2026-11-11",
+      "ic": 0.0156,
+      "hit": 0.5119,
+      "mae": 0.015019,
+      "rmse": 0.020557,
+      "n": 13105
+    }
+  ],
+  "calibration": {
+    "coverage_target": 0.8,
+    "half_width": 0.02745,
+    "val_n": 7014,
+    "val_mean_residual": 0.017039,
+    "val_median_residual": 0.0123,
+    "test": {
+      "coverage": 0.8801,
+      "half_width": 0.02745,
+      "n": 52422
+    }
+  },
+  "evaluation": {
+    "horizon": 1,
+    "cost_bps": 7.5,
+    "pooled": {
+      "ic": 0.0275,
+      "hit": 0.5207,
+      "mae": 0.013557,
+      "rmse": 0.018978,
+      "n": 52422
+    },
+    "cross_sectional": {
+      "mean_ic": 0.0213,
+      "std_ic": 0.2814,
+      "icir": 0.0756,
+      "days": 1003,
+      "hit_rate": 0.5207
+    },
+    "long_short": {
+      "mean_daily": 0.000117,
+      "annualized_return": 0.0294,
+      "sharpe": 0.1228,
+      "max_drawdown": -0.3735,
+      "turnover": 0.6034,
+      "days": 1003
+    },
+    "bootstrap": {
+      "mean_ic": {
+        "mean": 0.021269,
+        "low": 0.004083,
+        "high": 0.038865,
+        "samples": 1000
+      },
+      "long_short": {
+        "mean": 0.000117,
+        "low": -0.00073,
+        "high": 0.001048,
+        "samples": 1000
+      }
+    },
+    "per_symbol": {
+      "AAPL": {
+        "ic": 0.0354,
+        "hit": 0.5314,
+        "mae": 0.011349,
+        "rmse": 0.01581,
+        "n": 1003
+      },
+      "ABBV": {
+        "ic": 0.0431,
+        "hit": 0.5297,
+        "mae": 0.011946,
+        "rmse": 0.016385,
+        "n": 404
+      },
+      "ABT": {
+        "ic": 0.004,
+        "hit": 0.5,
+        "mae": 0.011299,
+        "rmse": 0.015368,
+        "n": 404
+      },
+      "ACN": {
+        "ic": 0.0724,
+        "hit": 0.505,
+        "mae": 0.018439,
+        "rmse": 0.024726,
+        "n": 404
+      },
+      "ADBE": {
+        "ic": 0.0168,
+        "hit": 0.5297,
+        "mae": 0.017221,
+        "rmse": 0.023577,
+        "n": 404
+      },
+      "ADI": {
+        "ic": 0.085,
+        "hit": 0.5272,
+        "mae": 0.016136,
+        "rmse": 0.022083,
+        "n": 404
+      },
+      "ADP": {
+        "ic": 0.0049,
+        "hit": 0.5124,
+        "mae": 0.011746,
+        "rmse": 0.01605,
+        "n": 404
+      },
+      "ADSK": {
+        "ic": 0.0158,
+        "hit": 0.5149,
+        "mae": 0.016248,
+        "rmse": 0.022504,
+        "n": 404
+      },
+      "AJG": {
+        "ic": -0.0995,
+        "hit": 0.4975,
+        "mae": 0.014258,
+        "rmse": 0.018935,
+        "n": 404
+      },
+      "AMAT": {
+        "ic": 0.0835,
+        "hit": 0.5371,
+        "mae": 0.024443,
+        "rmse": 0.031873,
+        "n": 404
+      },
+      "AMD": {
+        "ic": 0.041,
+        "hit": 0.5035,
+        "mae": 0.024282,
+        "rmse": 0.031434,
+        "n": 1003
+      },
+      "AMGN": {
+        "ic": 0.0895,
+        "hit": 0.5347,
+        "mae": 0.013028,
+        "rmse": 0.017691,
+        "n": 404
+      },
+      "AMZN": {
+        "ic": 0.0263,
+        "hit": 0.5174,
+        "mae": 0.014876,
+        "rmse": 0.019567,
+        "n": 1003
+      },
+      "AON": {
+        "ic": -0.0284,
+        "hit": 0.4901,
+        "mae": 0.012377,
+        "rmse": 0.01667,
+        "n": 404
+      },
+      "APD": {
+        "ic": 0.0985,
+        "hit": 0.5198,
+        "mae": 0.011132,
+        "rmse": 0.015381,
+        "n": 404
+      },
+      "AVGO": {
+        "ic": 0.0618,
+        "hit": 0.5404,
+        "mae": 0.019153,
+        "rmse": 0.025817,
+        "n": 1003
+      },
+      "BA": {
+        "ic": 0.0435,
+        "hit": 0.5099,
+        "mae": 0.015026,
+        "rmse": 0.020236,
+        "n": 404
+      },
+      "BAC": {
+        "ic": 0.1374,
+        "hit": 0.5594,
+        "mae": 0.010281,
+        "rmse": 0.014047,
+        "n": 404
+      },
+      "BDX": {
+        "ic": 0.0874,
+        "hit": 0.5025,
+        "mae": 0.012526,
+        "rmse": 0.01661,
+        "n": 404
+      },
+      "BLK": {
+        "ic": 0.1271,
+        "hit": 0.5446,
+        "mae": 0.012339,
+        "rmse": 0.016684,
+        "n": 404
+      },
+      "BRK-B": {
+        "ic": 0.0315,
+        "hit": 0.5384,
+        "mae": 0.007226,
+        "rmse": 0.009883,
+        "n": 1003
+      },
+      "CAT": {
+        "ic": 0.0745,
+        "hit": 0.5495,
+        "mae": 0.016946,
+        "rmse": 0.022945,
+        "n": 404
+      },
+      "CB": {
+        "ic": 0.0074,
+        "hit": 0.5223,
+        "mae": 0.009245,
+        "rmse": 0.012322,
+        "n": 404
+      },
+      "CI": {
+        "ic": -0.0747,
+        "hit": 0.4728,
+        "mae": 0.013669,
+        "rmse": 0.017806,
+        "n": 404
+      },
+      "CL": {
+        "ic": -0.041,
+        "hit": 0.4777,
+        "mae": 0.011417,
+        "rmse": 0.014287,
+        "n": 404
+      },
+      "CME": {
+        "ic": -0.0577,
+        "hit": 0.5322,
+        "mae": 0.010649,
+        "rmse": 0.014355,
+        "n": 404
+      },
+      "COST": {
+        "ic": -0.0459,
+        "hit": 0.5254,
+        "mae": 0.009454,
+        "rmse": 0.012842,
+        "n": 1003
+      },
+      "CRM": {
+        "ic": 0.0112,
+        "hit": 0.4901,
+        "mae": 0.018454,
+        "rmse": 0.024175,
+        "n": 404
+      },
+      "CSCO": {
+        "ic": -0.0187,
+        "hit": 0.5347,
+        "mae": 0.013502,
+        "rmse": 0.018503,
+        "n": 404
+      },
+      "CSX": {
+        "ic": 0.0561,
+        "hit": 0.5545,
+        "mae": 0.01062,
+        "rmse": 0.014656,
+        "n": 404
+      },
+      "CVX": {
+        "ic": 0.015,
+        "hit": 0.5668,
+        "mae": 0.011436,
+        "rmse": 0.015129,
+        "n": 404
+      },
+      "DE": {
+        "ic": 0.0995,
+        "hit": 0.5223,
+        "mae": 0.013786,
+        "rmse": 0.018698,
+        "n": 404
+      },
+      "DHR": {
+        "ic": 0.068,
+        "hit": 0.5495,
+        "mae": 0.014483,
+        "rmse": 0.019503,
+        "n": 404
+      },
+      "DIS": {
+        "ic": 0.0537,
+        "hit": 0.4876,
+        "mae": 0.012182,
+        "rmse": 0.016433,
+        "n": 404
+      },
+      "DUK": {
+        "ic": -0.0381,
+        "hit": 0.5223,
+        "mae": 0.008185,
+        "rmse": 0.010541,
+        "n": 404
+      },
+      "ECL": {
+        "ic": 0.0641,
+        "hit": 0.5594,
+        "mae": 0.010139,
+        "rmse": 0.013404,
+        "n": 404
+      },
+      "ELV": {
+        "ic": 0.0377,
+        "hit": 0.5124,
+        "mae": 0.015403,
+        "rmse": 0.020774,
+        "n": 404
+      },
+      "EMR": {
+        "ic": 0.0763,
+        "hit": 0.5668,
+        "mae": 0.014187,
+        "rmse": 0.018993,
+        "n": 404
+      },
+      "ETN": {
+        "ic": 0.163,
+        "hit": 0.547,
+        "mae": 0.017435,
+        "rmse": 0.023636,
+        "n": 404
+      },
+      "FDX": {
+        "ic": 0.0265,
+        "hit": 0.5272,
+        "mae": 0.013534,
+        "rmse": 0.018093,
+        "n": 404
+      },
+      "FTNT": {
+        "ic": 0.0471,
+        "hit": 0.547,
+        "mae": 0.018185,
+        "rmse": 0.024034,
+        "n": 404
+      },
+      "GE": {
+        "ic": 0.0749,
+        "hit": 0.5718,
+        "mae": 0.014922,
+        "rmse": 0.01971,
+        "n": 404
+      },
+      "GOOGL": {
+        "ic": 0.0188,
+        "hit": 0.5464,
+        "mae": 0.013915,
+        "rmse": 0.018745,
+        "n": 1003
+      },
+      "GS": {
+        "ic": 0.1475,
+        "hit": 0.5891,
+        "mae": 0.014075,
+        "rmse": 0.018846,
+        "n": 404
+      },
+      "HD": {
+        "ic": 0.092,
+        "hit": 0.4629,
+        "mae": 0.012483,
+        "rmse": 0.016134,
+        "n": 404
+      },
+      "HON": {
+        "ic": 0.035,
+        "hit": 0.5,
+        "mae": 0.011844,
+        "rmse": 0.016523,
+        "n": 404
+      },
+      "IBM": {
+        "ic": 0.0517,
+        "hit": 0.5297,
+        "mae": 0.01593,
+        "rmse": 0.021706,
+        "n": 404
+      },
+      "INTU": {
+        "ic": -0.0622,
+        "hit": 0.4926,
+        "mae": 0.019416,
+        "rmse": 0.025921,
+        "n": 404
+      },
+      "ISRG": {
+        "ic": -0.0127,
+        "hit": 0.505,
+        "mae": 0.014543,
+        "rmse": 0.020114,
+        "n": 404
+      },
+      "ITW": {
+        "ic": 0.0898,
+        "hit": 0.5099,
+        "mae": 0.010277,
+        "rmse": 0.013819,
+        "n": 404
+      },
+      "JNJ": {
+        "ic": 0.0585,
+        "hit": 0.5495,
+        "mae": 0.009245,
+        "rmse": 0.012409,
+        "n": 404
+      },
+      "JPM": {
+        "ic": 0.0283,
+        "hit": 0.5404,
+        "mae": 0.009965,
+        "rmse": 0.013983,
+        "n": 1003
+      },
+      "KO": {
+        "ic": 0.0111,
+        "hit": 0.5,
+        "mae": 0.008655,
+        "rmse": 0.011297,
+        "n": 404
+      },
+      "LIN": {
+        "ic": -0.0342,
+        "hit": 0.505,
+        "mae": 0.009185,
+        "rmse": 0.01207,
+        "n": 404
+      },
+      "LLY": {
+        "ic": 0.0312,
+        "hit": 0.5446,
+        "mae": 0.0165,
+        "rmse": 0.02213,
+        "n": 404
+      },
+      "LRCX": {
+        "ic": 0.0746,
+        "hit": 0.5421,
+        "mae": 0.026503,
+        "rmse": 0.033966,
+        "n": 404
+      },
+      "MA": {
+        "ic": 0.0439,
+        "hit": 0.5322,
+        "mae": 0.010645,
+        "rmse": 0.014508,
+        "n": 404
+      },
+      "MCD": {
+        "ic": 0.0313,
+        "hit": 0.5025,
+        "mae": 0.009097,
+        "rmse": 0.012128,
+        "n": 404
+      },
+      "MDT": {
+        "ic": 0.0808,
+        "hit": 0.5297,
+        "mae": 0.010962,
+        "rmse": 0.014737,
+        "n": 404
+      },
+      "META": {
+        "ic": 0.0372,
+        "hit": 0.5264,
+        "mae": 0.016051,
+        "rmse": 0.021658,
+        "n": 1003
+      },
+      "MPC": {
+        "ic": 0.034,
+        "hit": 0.5619,
+        "mae": 0.01598,
+        "rmse": 0.021689,
+        "n": 404
+      },
+      "MRK": {
+        "ic": 0.0128,
+        "hit": 0.5198,
+        "mae": 0.013681,
+        "rmse": 0.018329,
+        "n": 404
+      },
+      "MSFT": {
+        "ic": -0.0059,
+        "hit": 0.5344,
+        "mae": 0.011601,
+        "rmse": 0.015962,
+        "n": 1003
+      },
+      "MSI": {
+        "ic": 0.1496,
+        "hit": 0.5421,
+        "mae": 0.010106,
+        "rmse": 0.014297,
+        "n": 404
+      },
+      "NFLX": {
+        "ic": 0.002,
+        "hit": 0.5025,
+        "mae": 0.015057,
+        "rmse": 0.020313,
+        "n": 1003
+      },
+      "NKE": {
+        "ic": 0.1034,
+        "hit": 0.448,
+        "mae": 0.016545,
+        "rmse": 0.021316,
+        "n": 404
+      },
+      "NSC": {
+        "ic": 0.0853,
+        "hit": 0.5644,
+        "mae": 0.009416,
+        "rmse": 0.013577,
+        "n": 404
+      },
+      "NVDA": {
+        "ic": 0.1048,
+        "hit": 0.5354,
+        "mae": 0.021053,
+        "rmse": 0.026973,
+        "n": 1003
+      },
+      "ORCL": {
+        "ic": -0.0249,
+        "hit": 0.4876,
+        "mae": 0.025826,
+        "rmse": 0.032543,
+        "n": 404
+      },
+      "OXY": {
+        "ic": 0.0133,
+        "hit": 0.5149,
+        "mae": 0.016844,
+        "rmse": 0.022361,
+        "n": 404
+      },
+      "PEP": {
+        "ic": -0.034,
+        "hit": 0.448,
+        "mae": 0.010833,
+        "rmse": 0.01425,
+        "n": 404
+      },
+      "PFE": {
+        "ic": 0.104,
+        "hit": 0.5322,
+        "mae": 0.011293,
+        "rmse": 0.015089,
+        "n": 404
+      },
+      "PG": {
+        "ic": 0.024,
+        "hit": 0.5198,
+        "mae": 0.009831,
+        "rmse": 0.01254,
+        "n": 404
+      },
+      "PH": {
+        "ic": 0.0395,
+        "hit": 0.5198,
+        "mae": 0.012346,
+        "rmse": 0.016783,
+        "n": 404
+      },
+      "PLD": {
+        "ic": 0.0106,
+        "hit": 0.5099,
+        "mae": 0.010888,
+        "rmse": 0.014772,
+        "n": 404
+      },
+      "PSA": {
+        "ic": 0.0081,
+        "hit": 0.4876,
+        "mae": 0.011342,
+        "rmse": 0.014652,
+        "n": 404
+      },
+      "PSX": {
+        "ic": 0.0288,
+        "hit": 0.5594,
+        "mae": 0.015322,
+        "rmse": 0.020655,
+        "n": 404
+      },
+      "QCOM": {
+        "ic": 0.1346,
+        "hit": 0.5668,
+        "mae": 0.019092,
+        "rmse": 0.026738,
+        "n": 404
+      },
+      "REGN": {
+        "ic": 0.1279,
+        "hit": 0.5322,
+        "mae": 0.015795,
+        "rmse": 0.021051,
+        "n": 404
+      },
+      "ROP": {
+        "ic": -0.01,
+        "hit": 0.5149,
+        "mae": 0.012287,
+        "rmse": 0.017289,
+        "n": 404
+      },
+      "RTX": {
+        "ic": -0.0037,
+        "hit": 0.5396,
+        "mae": 0.011732,
+        "rmse": 0.016316,
+        "n": 404
+      },
+      "SBUX": {
+        "ic": 0.1414,
+        "hit": 0.5248,
+        "mae": 0.013765,
+        "rmse": 0.018047,
+        "n": 404
+      },
+      "SHW": {
+        "ic": 0.0674,
+        "hit": 0.5,
+        "mae": 0.013156,
+        "rmse": 0.017608,
+        "n": 404
+      },
+      "SLB": {
+        "ic": 0.0736,
+        "hit": 0.505,
+        "mae": 0.01642,
+        "rmse": 0.021923,
+        "n": 404
+      },
+      "SO": {
+        "ic": 0.0326,
+        "hit": 0.5272,
+        "mae": 0.008323,
+        "rmse": 0.010854,
+        "n": 404
+      },
+      "SPGI": {
+        "ic": 0.0367,
+        "hit": 0.5099,
+        "mae": 0.012378,
+        "rmse": 0.017373,
+        "n": 404
+      },
+      "TMO": {
+        "ic": 0.0164,
+        "hit": 0.5198,
+        "mae": 0.014496,
+        "rmse": 0.019592,
+        "n": 404
+      },
+      "TSLA": {
+        "ic": -0.0212,
+        "hit": 0.4935,
+        "mae": 0.025588,
+        "rmse": 0.032445,
+        "n": 1003
+      },
+      "TT": {
+        "ic": 0.0034,
+        "hit": 0.5124,
+        "mae": 0.013176,
+        "rmse": 0.018099,
+        "n": 404
+      },
+      "TXN": {
+        "ic": 0.0695,
+        "hit": 0.5173,
+        "mae": 0.016995,
+        "rmse": 0.023206,
+        "n": 404
+      },
+      "UNH": {
+        "ic": -0.031,
+        "hit": 0.4802,
+        "mae": 0.015943,
+        "rmse": 0.021821,
+        "n": 404
+      },
+      "V": {
+        "ic": -0.0059,
+        "hit": 0.4926,
+        "mae": 0.010155,
+        "rmse": 0.014123,
+        "n": 404
+      },
+      "VRTX": {
+        "ic": 0.093,
+        "hit": 0.5124,
+        "mae": 0.013391,
+        "rmse": 0.017809,
+        "n": 404
+      },
+      "VZ": {
+        "ic": 0.0104,
+        "hit": 0.4876,
+        "mae": 0.010591,
+        "rmse": 0.014599,
+        "n": 404
+      },
+      "WM": {
+        "ic": -0.0079,
+        "hit": 0.4876,
+        "mae": 0.009728,
+        "rmse": 0.012957,
+        "n": 404
+      },
+      "WMT": {
+        "ic": -0.0553,
+        "hit": 0.5149,
+        "mae": 0.011249,
+        "rmse": 0.015503,
+        "n": 404
+      },
+      "XLB": {
+        "ic": 0.022,
+        "hit": 0.5223,
+        "mae": 0.008882,
+        "rmse": 0.011737,
+        "n": 404
+      },
+      "XLC": {
+        "ic": -0.0236,
+        "hit": 0.4975,
+        "mae": 0.008048,
+        "rmse": 0.010772,
+        "n": 404
+      },
+      "XLE": {
+        "ic": -0.0138,
+        "hit": 0.547,
+        "mae": 0.011068,
+        "rmse": 0.014445,
+        "n": 404
+      },
+      "XLF": {
+        "ic": 0.0036,
+        "hit": 0.5074,
+        "mae": 0.007454,
+        "rmse": 0.010101,
+        "n": 404
+      },
+      "XLI": {
+        "ic": -0.0038,
+        "hit": 0.495,
+        "mae": 0.008298,
+        "rmse": 0.01117,
+        "n": 404
+      },
+      "XLK": {
+        "ic": 0.0778,
+        "hit": 0.5495,
+        "mae": 0.012171,
+        "rmse": 0.016507,
+        "n": 404
+      },
+      "XLP": {
+        "ic": -0.0637,
+        "hit": 0.4604,
+        "mae": 0.007273,
+        "rmse": 0.009343,
+        "n": 404
+      },
+      "XLRE": {
+        "ic": -0.0334,
+        "hit": 0.4876,
+        "mae": 0.007251,
+        "rmse": 0.009736,
+        "n": 404
+      },
+      "XLU": {
+        "ic": -0.0139,
+        "hit": 0.5198,
+        "mae": 0.007464,
+        "rmse": 0.009664,
+        "n": 404
+      },
+      "XLV": {
+        "ic": 0.0588,
+        "hit": 0.5173,
+        "mae": 0.008201,
+        "rmse": 0.010833,
+        "n": 404
+      },
+      "XLY": {
+        "ic": -0.0109,
+        "hit": 0.5173,
+        "mae": 0.0098,
+        "rmse": 0.013048,
+        "n": 404
+      },
+      "XOM": {
+        "ic": -0.0095,
+        "hit": 0.5125,
+        "mae": 0.01156,
+        "rmse": 0.015188,
+        "n": 1003
+      },
+      "ZTS": {
+        "ic": 0.0222,
+        "hit": 0.5124,
+        "mae": 0.013992,
+        "rmse": 0.019402,
+        "n": 404
+      }
+    },
+    "per_sector": {
+      "Basic Materials": {
+        "ic": 0.0454,
+        "hit": 0.521,
+        "mae": 0.010903,
+        "rmse": 0.014765,
+        "n": 1616
+      },
+      "Communication Services": {
+        "ic": 0.0158,
+        "hit": 0.5172,
+        "mae": 0.014241,
+        "rmse": 0.019369,
+        "n": 3817
+      },
+      "Consumer Cyclical": {
+        "ic": 0.0237,
+        "hit": 0.4961,
+        "mae": 0.016993,
+        "rmse": 0.023021,
+        "n": 3622
+      },
+      "Consumer Defensive": {
+        "ic": -0.0364,
+        "hit": 0.5031,
+        "mae": 0.010084,
+        "rmse": 0.013391,
+        "n": 3023
+      },
+      "Energy": {
+        "ic": 0.0325,
+        "hit": 0.5319,
+        "mae": 0.013993,
+        "rmse": 0.018922,
+        "n": 3023
+      },
+      "Financial Services": {
+        "ic": 0.011,
+        "hit": 0.5311,
+        "mae": 0.01063,
+        "rmse": 0.01477,
+        "n": 6046
+      },
+      "Healthcare": {
+        "ic": 0.0429,
+        "hit": 0.5188,
+        "mae": 0.013455,
+        "rmse": 0.018331,
+        "n": 7272
+      },
+      "Industrials": {
+        "ic": 0.0559,
+        "hit": 0.5322,
+        "mae": 0.012998,
+        "rmse": 0.017939,
+        "n": 6060
+      },
+      "Real Estate": {
+        "ic": 0.0073,
+        "hit": 0.4988,
+        "mae": 0.011115,
+        "rmse": 0.014712,
+        "n": 808
+      },
+      "Technology": {
+        "ic": 0.0367,
+        "hit": 0.5255,
+        "mae": 0.017598,
+        "rmse": 0.024195,
+        "n": 11883
+      },
+      "Unknown": {
+        "ic": 0.0017,
+        "hit": 0.511,
+        "mae": 0.008719,
+        "rmse": 0.011774,
+        "n": 4444
+      },
+      "Utilities": {
+        "ic": -0.0038,
+        "hit": 0.5248,
+        "mae": 0.008254,
+        "rmse": 0.010699,
+        "n": 808
+      }
+    },
+    "baselines": {
+      "equal_weight": {
+        "mean_daily": 0.001158,
+        "annualized_return": 0.2919,
+        "sharpe": 1.6683,
+        "positive_rate": 0.5683,
+        "days": 1003
+      },
+      "random_walk": {
+        "mean_daily": 0.0,
+        "annualized_return": 0.0,
+        "sharpe": 0.0,
+        "positive_rate": 0.0,
+        "days": 1003
+      }
+    },
+    "calibration": [
+      {
+        "bucket": "(-0.0195, 0.000328]",
+        "pred_mean": -0.001178,
+        "actual_mean": 3.5e-05,
+        "count": 10485
+      },
+      {
+        "bucket": "(0.000328, 0.00136]",
+        "pred_mean": 0.000878,
+        "actual_mean": 0.00114,
+        "count": 10484
+      },
+      {
+        "bucket": "(0.00136, 0.00224]",
+        "pred_mean": 0.001806,
+        "actual_mean": 0.000856,
+        "count": 10484
+      },
+      {
+        "bucket": "(0.00224, 0.00327]",
+        "pred_mean": 0.002726,
+        "actual_mean": 0.001029,
+        "count": 10484
+      },
+      {
+        "bucket": "(0.00327, 0.0344]",
+        "pred_mean": 0.005166,
+        "actual_mean": 0.002232,
+        "count": 10485
+      }
+    ],
+    "interval": {
+      "coverage": 0.8801,
+      "half_width": 0.02745,
+      "n": 52422
+    }
+  }
+}

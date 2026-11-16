@@ -5,6 +5,8 @@ import type {
   AlertRule,
   AuthResponse,
   Bar,
+  CalendarResponse,
+  FilingsResponse,
   Insight,
   MacroItem,
   MarketOverview,
@@ -12,9 +14,18 @@ import type {
   EnsembleSummary,
   Fundamentals,
   ModelRun,
+  MonitoringResponse,
+  ModelVersionsResponse,
+  RollbackResult,
   Movers,
   NewsItem,
   NewsPage,
+  OptionsChain,
+  OwnershipData,
+  PeersResponse,
+  PortfolioPosition,
+  PortfolioSummary,
+  PositionMutationResult,
   Prediction,
   SearchResult,
   SignalDay,
@@ -25,6 +36,21 @@ import type {
   UniverseItem,
   WatchlistItem,
   WorkerHealth,
+  PortfolioInfo,
+  PortfolioRisk,
+  ImportResult,
+  ScreenField,
+  ScreenFilters,
+  ScreenResult,
+  SavedScreen,
+  MacroHistory,
+  MacroReleases,
+  Breadth,
+  SectorsResponse,
+  EarningsDetail,
+  FilingSearchResponse,
+  FilingSummary,
+  WorkspaceItem,
 } from "@/lib/types";
 
 export const keys = {
@@ -55,6 +81,28 @@ export const keys = {
   models: ["ml", "models"] as const,
   ensembles: ["ml", "ensembles"] as const,
   userSettings: ["user", "settings"] as const,
+  options: (symbol: string, expiry?: string) => ["ticker", symbol, "options", expiry ?? ""] as const,
+  peers: (symbol: string) => ["ticker", symbol, "peers"] as const,
+  ownership: (symbol: string) => ["ticker", symbol, "ownership"] as const,
+  filings: (symbol: string, form?: string) => ["ticker", symbol, "filings", form ?? ""] as const,
+  calendar: ["market", "calendar"] as const,
+  portfolio: ["portfolio"] as const,
+  portfolioPositions: (pid?: number | null) => ["portfolio", "positions", pid ?? "default"] as const,
+  portfolioSummary: (pid?: number | null) => ["portfolio", "summary", pid ?? "default"] as const,
+  portfolioRisk: (pid?: number | null) => ["portfolio", "risk", pid ?? "default"] as const,
+  portfolios: ["portfolio", "list"] as const,
+  screenFields: ["market", "screen", "fields"] as const,
+  screen: (filters: string) => ["market", "screen", filters] as const,
+  savedScreens: ["screens"] as const,
+  macroHistory: (series: string, days: number) => ["market", "macro", "history", series, days] as const,
+  macroReleases: ["market", "macro", "releases"] as const,
+  breadth: ["market", "breadth"] as const,
+  sectors: ["market", "sectors"] as const,
+  earningsDetail: (symbol: string) => ["ticker", symbol, "earnings", "detail"] as const,
+  filingSearch: (params: string) => ["filings", "search", params] as const,
+  filingSummary: (url: string) => ["filings", "summary", url] as const,
+  workspaces: ["workspaces"] as const,
+  monitoring: ["ml", "monitoring"] as const,
 };
 
 export function useWatchlist() {
@@ -187,13 +235,14 @@ export function useBars(symbol: string, timeframe: string, limit: number) {
   });
 }
 
-export function useTechnicals(symbol: string) {
+export function useTechnicals(symbol: string, enabled = true) {
   return useQuery({
     queryKey: keys.technicals(symbol),
     queryFn: () => api.get<{ symbol: string; technicals: Record<string, number | string | null> }>(
       `/api/tickers/${symbol}/technicals`,
     ),
-    enabled: Boolean(symbol),
+    enabled: Boolean(symbol) && enabled,
+    retry: false,
     staleTime: 120_000,
   });
 }
@@ -401,14 +450,27 @@ export function useSystemHealth() {
   });
 }
 
+export function useWorkerHealth() {
+  return useQuery({
+    queryKey: keys.worker,
+    queryFn: () => api.get<WorkerHealth>("/api/ml/health"),
+    // Poll every 10 s during training so the chip updates promptly; 60 s otherwise
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      return data?.training || data?.state === "training" || data?.state === "busy" ? 10_000 : 60_000;
+    },
+    staleTime: 8_000,
+  });
+}
+
 export function useTrainingJobs() {
   return useQuery({
     queryKey: keys.jobs,
     queryFn: () => api.get<{ items: TrainingJob[] }>("/api/ml/jobs"),
-    // Poll fast only while a job is actively running; otherwise 30s is plenty
+    // Poll every 3 s while running (shows ETA + progress), 30 s otherwise
     refetchInterval: (query) => {
       const items = query.state.data?.items ?? [];
-      const busy = items.some((j) => j.status === "running" || j.status === "pending");
+      const busy = items.some((j) => j.status === "running" || j.status === "pending" || j.status === "queued");
       return busy ? 3_000 : 30_000;
     },
   });
@@ -486,3 +548,342 @@ export function useLogout() {
     mutationFn: () => api.post<{ ok: boolean }>("/api/auth/logout"),
   });
 }
+
+export function useOptions(symbol: string, expiry?: string) {
+  return useQuery({
+    queryKey: keys.options(symbol, expiry),
+    queryFn: () =>
+      api.get<OptionsChain>(`/api/tickers/${symbol}/options${qs({ expiry: expiry ?? "" })}`),
+    enabled: Boolean(symbol),
+    staleTime: 60_000,
+  });
+}
+
+export function usePeers(symbol: string) {
+  return useQuery({
+    queryKey: keys.peers(symbol),
+    queryFn: () => api.get<PeersResponse>(`/api/tickers/${symbol}/peers`),
+    enabled: Boolean(symbol),
+    staleTime: 300_000,
+  });
+}
+
+export function useOwnership(symbol: string) {
+  return useQuery({
+    queryKey: keys.ownership(symbol),
+    queryFn: () => api.get<OwnershipData>(`/api/tickers/${symbol}/ownership`),
+    enabled: Boolean(symbol),
+    staleTime: 300_000,
+  });
+}
+
+export function useFilings(symbol: string, form?: string) {
+  return useQuery({
+    queryKey: keys.filings(symbol, form),
+    queryFn: () =>
+      api.get<FilingsResponse>(`/api/tickers/${symbol}/filings${qs({ limit: 20, form: form ?? "" })}`),
+    enabled: Boolean(symbol),
+    staleTime: 300_000,
+  });
+}
+
+export function useEarningsCalendar(watchlistOnly = false) {
+  return useQuery({
+    queryKey: [...keys.calendar, watchlistOnly],
+    queryFn: () =>
+      api.get<CalendarResponse>(`/api/market/calendar${qs({ watchlist_only: watchlistOnly })}`),
+    staleTime: 300_000,
+  });
+}
+
+export function usePortfolio(portfolioId?: number | null) {
+  return useQuery({
+    queryKey: keys.portfolioPositions(portfolioId),
+    queryFn: () =>
+      api.get<{ positions: PortfolioPosition[]; count: number }>(`/api/portfolio${qs({ portfolio_id: portfolioId })}`),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+}
+
+export function usePortfolioSummary(portfolioId?: number | null) {
+  return useQuery({
+    queryKey: keys.portfolioSummary(portfolioId),
+    queryFn: () => api.get<PortfolioSummary>(`/api/portfolio/summary${qs({ portfolio_id: portfolioId })}`),
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+  });
+}
+
+export function usePortfolioRisk(portfolioId?: number | null, enabled = true) {
+  return useQuery({
+    queryKey: keys.portfolioRisk(portfolioId),
+    queryFn: () => api.get<PortfolioRisk>(`/api/portfolio/risk${qs({ portfolio_id: portfolioId })}`),
+    enabled,
+    staleTime: 120_000,
+  });
+}
+
+/** Every portfolio query shares the ["portfolio"] prefix, so one invalidation refreshes all of them. */
+function useInvalidatePortfolio() {
+  const qc = useQueryClient();
+  return () => qc.invalidateQueries({ queryKey: keys.portfolio });
+}
+
+export function usePortfolios() {
+  return useQuery({
+    queryKey: keys.portfolios,
+    queryFn: () => api.get<{ portfolios: PortfolioInfo[]; count: number }>("/api/portfolio/portfolios"),
+    staleTime: 60_000,
+  });
+}
+
+export function useCreatePortfolio() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: (name: string) => api.post<PortfolioInfo>("/api/portfolio/portfolios", { name }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRenamePortfolio() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: ({ id, name }: { id: number; name: string }) =>
+      api.patch<{ id: number; name: string }>(`/api/portfolio/portfolios/${id}`, { name }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeletePortfolio() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: (id: number) => api.del<{ ok: boolean }>(`/api/portfolio/portfolios/${id}`),
+    onSuccess: invalidate,
+  });
+}
+
+export function useAddPosition() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: (body: { symbol: string; shares: number; cost_basis: number; notes?: string; portfolio_id?: number | null }) =>
+      api.post<PositionMutationResult>("/api/portfolio", body),
+    onSuccess: invalidate,
+  });
+}
+
+export function useUpdatePosition() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: number; body: Partial<{ shares: number; cost_basis: number; notes: string }> }) =>
+      api.patch<PositionMutationResult>(`/api/portfolio/${id}`, body),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeletePosition() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: (id: number) => api.del<{ ok: boolean }>(`/api/portfolio/${id}`),
+    onSuccess: invalidate,
+  });
+}
+
+/** dry_run=true returns a preview (rows + per-line errors) without writing. */
+export function useImportCsv() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: (body: { csv: string; portfolio_id?: number | null; replace?: boolean; dry_run: boolean }) =>
+      api.post<ImportResult>("/api/portfolio/import/csv", body),
+    onSuccess: (data) => {
+      if (!data.dry_run) invalidate();
+    },
+  });
+}
+
+export function useImportAlpaca() {
+  const invalidate = useInvalidatePortfolio();
+  return useMutation({
+    mutationFn: (body: { portfolio_id?: number | null; replace?: boolean; dry_run: boolean }) =>
+      api.post<ImportResult>("/api/portfolio/import/alpaca", body),
+    onSuccess: (data) => {
+      if (!data.dry_run) invalidate();
+    },
+  });
+}
+
+// ── screener ─────────────────────────────────────────────────────────────────
+
+export function useScreenFields() {
+  return useQuery({
+    queryKey: keys.screenFields,
+    queryFn: () => api.get<{ fields: Record<string, ScreenField> }>("/api/market/screen/fields"),
+    staleTime: Infinity,
+  });
+}
+
+export function useScreen(filters: ScreenFilters) {
+  const serialized = JSON.stringify(filters);
+  return useQuery({
+    queryKey: keys.screen(serialized),
+    queryFn: () => api.post<ScreenResult>("/api/market/screen", filters),
+    staleTime: 60_000,
+    placeholderData: (prev) => prev,
+  });
+}
+
+export function screenCsvPath(filters: ScreenFilters): string {
+  return `/api/market/screen.csv${qs({ filters: JSON.stringify(filters) })}`;
+}
+
+export function useSavedScreens() {
+  return useQuery({
+    queryKey: keys.savedScreens,
+    queryFn: () => api.get<{ screens: SavedScreen[]; count: number }>("/api/screens"),
+    staleTime: 60_000,
+  });
+}
+
+export function useSaveScreen() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name, filters }: { id?: number; name: string; filters: ScreenFilters }) =>
+      id
+        ? api.patch<SavedScreen>(`/api/screens/${id}`, { name, filters })
+        : api.post<SavedScreen>("/api/screens", { name, filters }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.savedScreens }),
+  });
+}
+
+export function useDeleteScreen() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.del<{ ok: boolean }>(`/api/screens/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.savedScreens }),
+  });
+}
+
+// ── macro / breadth / sectors ────────────────────────────────────────────────
+
+export function useMacroHistory(series: string[] = [], days = 730) {
+  const ids = series.join(",");
+  return useQuery({
+    queryKey: keys.macroHistory(ids, days),
+    queryFn: () => api.get<MacroHistory>(`/api/market/macro/history${qs({ series: ids, days })}`),
+    staleTime: 30 * 60_000,
+  });
+}
+
+export function useMacroReleases(days = 45) {
+  return useQuery({
+    queryKey: [...keys.macroReleases, days],
+    queryFn: () => api.get<MacroReleases>(`/api/market/macro/releases${qs({ days })}`),
+    staleTime: 60 * 60_000,
+  });
+}
+
+export function useBreadth() {
+  return useQuery({
+    queryKey: keys.breadth,
+    queryFn: () => api.get<Breadth>("/api/market/breadth"),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useSectors() {
+  return useQuery({
+    queryKey: keys.sectors,
+    queryFn: () => api.get<SectorsResponse>("/api/market/sectors"),
+    staleTime: 10 * 60_000,
+  });
+}
+
+// ── earnings detail / filings search / workspaces ────────────────────────────
+
+export function useEarningsDetail(symbol: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.earningsDetail(symbol),
+    queryFn: () => api.get<EarningsDetail>(`/api/tickers/${symbol}/earnings/detail`),
+    enabled: Boolean(symbol) && enabled,
+    staleTime: 30 * 60_000,
+  });
+}
+
+export function useFilingSearch(params: { q: string; forms?: string; symbol?: string; start?: string; end?: string }) {
+  const key = JSON.stringify(params);
+  return useQuery({
+    queryKey: keys.filingSearch(key),
+    queryFn: () => api.get<FilingSearchResponse>(`/api/filings/search${qs({ ...params, limit: 40 })}`),
+    enabled: params.q.trim().length >= 2,
+    staleTime: 10 * 60_000,
+  });
+}
+
+export function useFilingSummary(url: string | null) {
+  return useQuery({
+    queryKey: keys.filingSummary(url ?? ""),
+    queryFn: () => api.get<FilingSummary>(`/api/filings/summary${qs({ url: url ?? "", sentences: 10 })}`),
+    enabled: Boolean(url),
+    staleTime: Infinity,
+    retry: false,
+  });
+}
+
+export function useWorkspaces() {
+  return useQuery({
+    queryKey: keys.workspaces,
+    queryFn: () => api.get<{ workspaces: WorkspaceItem[]; count: number }>("/api/workspaces"),
+    staleTime: 60_000,
+  });
+}
+
+export function useSaveWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, name, layout }: { id?: number; name: string; layout: Record<string, unknown> }) =>
+      id
+        ? api.patch<WorkspaceItem>(`/api/workspaces/${id}`, { name, layout })
+        : api.post<WorkspaceItem>("/api/workspaces", { name, layout }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.workspaces }),
+  });
+}
+
+export function useDeleteWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.del<{ ok: boolean }>(`/api/workspaces/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.workspaces }),
+  });
+}
+
+export function useMonitoring() {
+  return useQuery({
+    queryKey: keys.monitoring,
+    queryFn: () => api.get<MonitoringResponse>("/api/ml/monitoring"),
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+export function useModelVersions() {
+  return useQuery({
+    queryKey: ["ml", "versions"],
+    queryFn: () => api.get<ModelVersionsResponse>("/api/ml/versions"),
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+export function useRollback() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (version?: string) => api.post<RollbackResult>("/api/ml/rollback", version ? { version } : {}),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["ml"] });
+      qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "ticker" && q.queryKey[2] === "predictions" });
+    },
+  });
+}
+
+// suppress unused import warning — WorkerHealth is used by callers via re-export
+export type { WorkerHealth, NewsItem };

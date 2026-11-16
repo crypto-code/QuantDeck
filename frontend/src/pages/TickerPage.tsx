@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   BookmarkPlus,
   Check,
+  ExternalLink,
   RefreshCw,
   RotateCcw,
   Star,
@@ -33,6 +34,11 @@ import { InsightPanel } from "@/components/ticker/InsightPanel";
 import { TechnicalsGrid } from "@/components/ticker/TechnicalsGrid";
 import { FundamentalsCard } from "@/components/ticker/FundamentalsCard";
 import { SignalChart } from "@/components/ticker/SignalChart";
+import { PeersPanel } from "@/components/ticker/PeersPanel";
+import { OptionsPanel } from "@/components/ticker/OptionsPanel";
+import { OwnershipPanel } from "@/components/ticker/OwnershipPanel";
+import { FilingsPanel } from "@/components/ticker/FilingsPanel";
+import { EarningsPanel } from "@/components/ticker/EarningsPanel";
 import { NewsList } from "@/components/NewsList";
 import { SyncRing } from "@/components/sync/SyncRing";
 import { SyncStageList } from "@/components/sync/SyncStageList";
@@ -40,6 +46,18 @@ import { SyncPill } from "@/components/sync/SyncPill";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { changeColor, fmtCompact, fmtPct, fmtPrice, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { isChromeless, openTickerWindow } from "@/lib/desktop";
+
+type ResearchTab = "peers" | "options" | "earnings" | "ownership" | "filings";
+
+const RESEARCH_TABS: { key: ResearchTab; label: string }[] = [
+  { key: "peers", label: "Peers" },
+  { key: "options", label: "Options" },
+  { key: "earnings", label: "Earnings" },
+  { key: "ownership", label: "Ownership" },
+  { key: "filings", label: "Filings" },
+];
 
 const RANGES = [
   { label: "1D", timeframe: "5m", limit: 78, intraday: true },
@@ -55,6 +73,7 @@ export function TickerPage() {
   const symbol = (raw || "").toUpperCase();
   const [rangeIndex, setRangeIndex] = useState(4);
   const range = RANGES[rangeIndex];
+  const [researchTab, setResearchTab] = useState<ResearchTab>("peers");
   const qc = useQueryClient();
 
   const { data: summary, isLoading: summaryLoading } = useTickerSummary(symbol);
@@ -190,6 +209,16 @@ export function TickerPage() {
           >
             <Star className={cn("h-4 w-4", item?.is_favorite && "fill-amber-400")} />
           </button>
+          {!isChromeless() && (
+            <button
+              onClick={() => openTickerWindow(symbol)}
+              className="btn-icon"
+              title="Open in new window"
+              aria-label="Open in new window"
+            >
+              <ExternalLink className="h-4 w-4" />
+            </button>
+          )}
           <button onClick={refreshAll} className="btn-ghost h-9 px-3 py-0 text-xs">
             <RefreshCw className={cn("h-3.5 w-3.5", (barsFetching) && "animate-spin")} /> Refresh
           </button>
@@ -344,14 +373,17 @@ export function TickerPage() {
                 <span className="text-[10px] text-mist-500">Daily timeframe · computed locally</span>
               )}
             </div>
-            <TechnicalsGrid symbol={symbol} />
+            <TechnicalsGrid symbol={symbol} enabled={status?.status === "ready"} />
           </section>
 
           <div className="grid gap-4 md:grid-cols-2">
             <FundamentalsCard symbol={symbol} price={live?.price} />
             <div className="panel p-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-[13px] font-semibold text-mist-100">Headlines</h3>
+                <h3 className="flex items-center gap-1.5 font-display text-[13px] font-semibold text-mist-100">
+                Headlines
+                <InfoTip term="sentiment" size={12} />
+              </h3>
                 <Link to="/news" className="text-[10px] font-semibold text-mist-500 hover:text-mint-300">
                   All news
                 </Link>
@@ -368,6 +400,34 @@ export function TickerPage() {
           </div>
 
           <SignalChart symbol={symbol} days={90} />
+
+          {/* Research tabs */}
+          <section>
+            <div className="mb-3 flex items-center gap-0.5 rounded-lg border border-white/[0.07] p-0.5 w-fit">
+              {RESEARCH_TABS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  onClick={() => setResearchTab(key)}
+                  className={cn(
+                    "rounded-md px-3 py-1.5 text-[11px] font-semibold transition",
+                    researchTab === key
+                      ? "bg-white/[0.08] text-mist-100"
+                      : "text-mist-500 hover:text-mist-300",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="panel p-4">
+              {researchTab === "peers" && <PeersPanel symbol={symbol} />}
+              {researchTab === "options" && <OptionsPanel symbol={symbol} />}
+              {researchTab === "earnings" && <EarningsPanel symbol={symbol} />}
+              {researchTab === "ownership" && <OwnershipPanel symbol={symbol} />}
+              {researchTab === "filings" && <FilingsPanel symbol={symbol} />}
+            </div>
+          </section>
         </div>
 
         <aside className="space-y-4">

@@ -286,3 +286,88 @@ class TickerSyncStatus(SQLModel, table=True):
     started_at: datetime | None = Field(default=None, sa_column=Column(DateTime))
     finished_at: datetime | None = Field(default=None, sa_column=Column(DateTime))
     updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class PortfolioPosition(SQLModel, table=True):
+    __tablename__ = "portfolio_positions"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    symbol: str = Field(sa_column=Column(String(24), nullable=False))
+    portfolio_id: int | None = Field(default=None, index=True)
+    shares: float = Field(default=0.0)
+    cost_basis: float = Field(default=0.0)   # per share
+    opened_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+    notes: str = Field(default="", sa_column=Column(String(500)))
+    updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class Portfolio(SQLModel, table=True):
+    __tablename__ = "portfolios"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    name: str = Field(default="Main", sa_column=Column(String(80), nullable=False))
+    created_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class MacroObservation(SQLModel, table=True):
+    __tablename__ = "macro_observations"
+
+    series_id: str = Field(sa_column=Column(String(32), primary_key=True))
+    date: str = Field(sa_column=Column(String(10), primary_key=True))
+    value: float | None = Field(default=None)
+    fetched_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class SavedScreen(SQLModel, table=True):
+    __tablename__ = "saved_screens"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    name: str = Field(sa_column=Column(String(80), nullable=False))
+    filters_json: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    created_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+    updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class EstimateSnapshot(SQLModel, table=True):
+    __tablename__ = "estimate_snapshots"
+
+    symbol: str = Field(sa_column=Column(String(24), primary_key=True))
+    date: str = Field(sa_column=Column(String(10), primary_key=True))
+    payload_json: dict = Field(default_factory=dict, sa_column=Column(JSON))
+
+
+class Workspace(SQLModel, table=True):
+    __tablename__ = "workspaces"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int = Field(foreign_key="users.id", index=True)
+    name: str = Field(sa_column=Column(String(80), nullable=False))
+    layout_json: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    created_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+    updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class PredictionLog(SQLModel, table=True):
+    """One live ensemble forecast per symbol/horizon/day, later joined with the realized return."""
+
+    __tablename__ = "prediction_log"
+    __table_args__ = (
+        UniqueConstraint("symbol", "horizon", "as_of", name="uq_prediction_log_symbol_horizon_day"),
+        Index("ix_prediction_log_horizon_asof", "horizon", "as_of"),
+    )
+
+    id: int | None = Field(default=None, primary_key=True)
+    symbol: str = Field(sa_column=Column(String(24), nullable=False, index=True))
+    horizon: int = Field(default=5)
+    as_of: str = Field(sa_column=Column(String(10), nullable=False))  # YYYY-MM-DD
+    model_version: str = Field(default="", sa_column=Column(String(64)))
+    expected_return: float = Field(default=0.0)
+    q10: float | None = Field(default=None)
+    q90: float | None = Field(default=None)
+    close_at_pred: float | None = Field(default=None)
+    realized_return: float | None = Field(default=None)
+    realized_at: datetime | None = Field(default=None, sa_column=Column(DateTime))
+    created_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))

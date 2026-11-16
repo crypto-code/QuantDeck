@@ -8,10 +8,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.deps import get_current_user, get_optional_user
-from app.models import Insight, PredictionCache, Ticker, User
+from app.models import FundamentalSnapshot, Insight, PredictionCache, Ticker, User
 from app.ml.features import technicals
 from app.services import bars, fundamentals, insights as insights_service
 from app.services import news as news_service
+from app.services import options as options_service
+from app.services import peers as peers_service
+from app.services import ownership as ownership_service
+from app.services import sec_edgar
 from app.services.assets import ensure_ticker, search_tickers
 from app.services.onboarding import get_status, start_onboarding
 from app.services.predictions import get_predictions
@@ -234,3 +238,56 @@ async def single_sync_status(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     return await get_status(session, canonical(symbol))
+
+
+@router.get("/{symbol}/options")
+async def options_endpoint(
+    symbol: str,
+    expiry: str | None = Query(default=None),
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    symbol = canonical(symbol)
+    if not is_valid_symbol(symbol):
+        raise HTTPException(status_code=400, detail="Invalid symbol")
+    snap = await session.get(FundamentalSnapshot, symbol)
+    q = (snap.payload_json or {}).get("dividend_yield") if snap else None
+    q = q if isinstance(q, (int, float)) else None
+    return await options_service.get_options(symbol, expiry=expiry, dividend_yield=q)
+
+
+@router.get("/{symbol}/peers")
+async def peers_endpoint(
+    symbol: str,
+    user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    symbol = canonical(symbol)
+    if not is_valid_symbol(symbol):
+        raise HTTPException(status_code=400, detail="Invalid symbol")
+    return await peers_service.get_peers(session, symbol)
+
+
+@router.get("/{symbol}/ownership")
+async def ownership_endpoint(
+    symbol: str,
+    user: User = Depends(get_current_user),
+) -> dict:
+    symbol = canonical(symbol)
+    if not is_valid_symbol(symbol):
+        raise HTTPException(status_code=400, detail="Invalid symbol")
+    return await ownership_service.get_ownership(symbol)
+
+
+@router.get("/{symbol}/filings")
+async def filings_endpoint(
+    symbol: str,
+    limit: int = Query(default=20, ge=1, le=100),
+    form: str | None = Query(default=None),
+    user: User = Depends(get_current_user),
+) -> dict:
+    symbol = canonical(symbol)
+    if not is_valid_symbol(symbol):
+        raise HTTPException(status_code=400, detail="Invalid symbol")
+    items = await sec_edgar.list_filings(symbol, limit=limit, form=form)
+    return {"symbol": symbol, "filings": items, "count": len(items)}

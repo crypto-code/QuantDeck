@@ -15,7 +15,8 @@ from app.db import get_session
 from app.deps import get_current_user, get_optional_user
 
 from app.models import Bar, Ticker, User, WatchlistItem
-from app.services import bars, finnhub, market_clock
+from app.services import bars, breadth, finnhub, fred, market_clock
+from app.services import earnings_calendar as calendar_service
 from app.services.assets import ensure_ticker, search_tickers
 from app.services.quotes import get_quotes
 from app.services.symbols import canonical
@@ -264,10 +265,61 @@ async def universe(
 async def macro_data() -> dict:
     """Live macro indicators: VIX, Treasury yields, DXY, Gold, Oil, BTC."""
     items = await _get_macro()
-    return {"items": items, "as_of": utcnow().isoformat()}
+    return {"items": items, "as_of": iso(utcnow())}
+
+
+@router.get("/macro/history")
+async def macro_history(
+    series: str = Query(default="", description="comma-separated FRED ids; default all"),
+    days: int = Query(default=730, ge=30, le=3650),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    ids = [s.strip().upper() for s in series.split(",") if s.strip()] or None
+    return await fred.macro_history(session, ids, days)
+
+
+@router.get("/macro/releases")
+async def macro_releases(days: int = Query(default=45, ge=1, le=120)) -> dict:
+    return await fred.release_calendar(days)
+
+
+@router.get("/breadth")
+async def market_breadth(session: AsyncSession = Depends(get_session)) -> dict:
+    return await breadth.market_breadth(session)
+
+
+@router.get("/sectors")
+async def sector_performance() -> dict:
+    return await breadth.sector_performance()
 
 
 @router.get("/news")
 async def market_news(limit: int = Query(default=20, ge=1, le=50)) -> dict:
     items = await finnhub.market_news("general", limit=limit)
     return {"items": items}
+
+
+@router.get("/calendar")
+async def earnings_calendar(
+    watchlist_only: bool = Query(default=False),
+    user: User | None = Depends(get_optional_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    """Upcoming earnings events (next 60 days) for the market universe or user's watchlist."""
+    symbols: list[str]
+    if watchlist_only and user is not None:
+        symbols = list(
+            (
+                await session.execute(
+                    select(WatchlistItem.symbol).where(WatchlistItem.user_id == user.id)
+                )
+            ).scalars()
+        )
+        if not symbols:
+            symbols = settings.market_universe_list[:20]
+    else:
+        symbols = settings.market_universe_list
+
+    rows = (await session.execute(select(Ticker.symbol, Ticker.name).where(Ticker.symbol.in_(symbols)))).all()
+    names = {sym: name for sym, name in rows if name and name != sym}
+    return await calendar_service.get_earnings_calendar(symbols, names)

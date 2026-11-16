@@ -4,6 +4,9 @@ import {
   BellRing,
   BookOpen,
   BrainCircuit,
+  Briefcase,
+  CalendarDays,
+  Landmark,
   LayoutDashboard,
   LineChart,
   LogOut,
@@ -20,10 +23,13 @@ import { cn } from "@/lib/utils";
 export const NAV_ITEMS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/markets", label: "Markets", icon: LineChart },
+  { to: "/macro", label: "Macro", icon: Landmark },
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/alerts", label: "Alerts", icon: BellRing },
   { to: "/models", label: "Models", icon: BrainCircuit },
   { to: "/guides", label: "Guides", icon: BookOpen },
+  { to: "/portfolio", label: "Portfolio", icon: Briefcase },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/settings", label: "Settings", icon: Settings2 },
 ];
 
@@ -136,7 +142,7 @@ export function MobileNav() {
   const unread = data?.unread ?? 0;
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-ink-950/95 backdrop-blur-xl lg:hidden">
-      {/* Primary 5-item row */}
+      {/* Primary 4-item row + Add button */}
       <div className="flex items-center justify-around px-1 py-1.5">
         {NAV_ITEMS.slice(0, 4).map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -173,8 +179,8 @@ export function MobileNav() {
           Add
         </button>
       </div>
-      {/* Secondary 3-item row */}
-      <div className="flex items-center justify-center gap-1 border-t border-white/[0.05] px-4 pb-1 pt-0.5">
+      {/* Secondary row — Models, Guides, Portfolio, Calendar, Settings */}
+      <div className="flex items-center justify-center gap-0.5 border-t border-white/[0.05] px-2 pb-1 pt-0.5">
         {NAV_ITEMS.slice(4).map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
@@ -182,7 +188,7 @@ export function MobileNav() {
             end={end}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-1.5 rounded-lg px-4 py-0.5 text-[9px]",
+                "flex items-center gap-1 rounded-lg px-2.5 py-0.5 text-[8.5px]",
                 isActive ? "text-mint-400" : "text-mist-500",
               )
             }

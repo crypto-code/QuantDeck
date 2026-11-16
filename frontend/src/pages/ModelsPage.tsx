@@ -2,25 +2,236 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Activity,
+  AlertTriangle,
   BrainCircuit,
+  Clock,
   Cpu,
   Database,
+  History,
   Play,
   Server,
   Thermometer,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
   useEnsembles,
   useModelRuns,
+  useModelVersions,
+  useMonitoring,
+  useRollback,
   useStartTraining,
-  useSystemHealth,
   useTrainingJobs,
+  useWorkerHealth,
 } from "@/api/queries";
 import { SectionHeader } from "@/components/ui/Section";
 import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/format";
 import type { EnsembleSummary } from "@/lib/types";
+
+function MonitoringBar() {
+  const { data, isError, isLoading } = useMonitoring();
+
+  if (isLoading) return null;
+
+  if (isError || !data?.horizons?.length) {
+    return (
+      <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-2.5 text-[10.5px] text-mist-500">
+        <span className="h-1.5 w-1.5 rounded-full bg-mist-600" />
+        No monitoring data
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
+      <span className="text-[9.5px] font-semibold uppercase tracking-wider text-mist-500 mr-1">
+        Model health
+      </span>
+      {data.horizons.map((h) => (
+        <div
+          key={h.horizon}
+          className={cn(
+            "flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[10.5px]",
+            h.degraded
+              ? "border-amber-400/30 bg-amber-400/[0.07]"
+              : "border-white/[0.07] bg-white/[0.03]",
+          )}
+        >
+          <span
+            className={cn(
+              "font-mono font-semibold",
+              h.degraded ? "text-amber-400" : "text-mist-300",
+            )}
+          >
+            {h.horizon}D
+          </span>
+          {h.status === "no_model" ? (
+            <span className="text-[9.5px] text-mist-500">No model</span>
+          ) : h.degraded ? (
+            <span
+              className="flex items-center gap-1"
+              title={`${h.source === "live" ? `Live IC over ${h.n ?? 0} realized forecasts` : "Backtest IC"} ${h.rolling_ic?.toFixed(3) ?? "—"} vs baseline ${h.baseline_ic?.toFixed(3) ?? "—"}${h.ic_lower != null ? ` · 90% lower bound ${h.ic_lower.toFixed(3)}` : ""}${h.psi != null ? ` · drift PSI ${h.psi.toFixed(2)}` : ""}`}
+            >
+              <AlertTriangle className="h-3 w-3 text-amber-400" />
+              <span className="text-amber-400 text-[9.5px]">
+                Degraded{h.rolling_ic != null ? ` · IC ${h.rolling_ic.toFixed(3)}` : ""}
+              </span>
+            </span>
+          ) : (
+            <>
+              <span className="h-1.5 w-1.5 rounded-full bg-mint-400" />
+              <span className="num text-[9.5px] text-mint-400">
+                IC {h.rolling_ic != null ? h.rolling_ic.toFixed(3) : "—"}
+              </span>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function VersionsSection() {
+  const { data, isLoading, isError } = useModelVersions();
+  const rollback = useRollback();
+  const [confirming, setConfirming] = useState<string | null>(null);
+
+  if (isLoading) return null;
+  if (isError || !data) {
+    return <div className="panel px-4 py-4 text-xs text-mist-500">Model versions are unavailable.</div>;
+  }
+
+  const doRollback = (version: string) => {
+    rollback.mutate(version === "legacy" ? "legacy" : version, {
+      onSuccess: (r) => toast.success(`Now serving ${r.version}`),
+      onError: (e) => toast.error(e instanceof Error ? e.message : "Rollback failed"),
+      onSettled: () => setConfirming(null),
+    });
+  };
+
+  const rows = [...data.items];
+  const showLegacy = data.legacy_available && !rows.some((r) => r.version === "legacy");
+
+  return (
+    <section>
+      <SectionHeader
+        title="Model versions"
+        subtitle={`Serving ${data.active ?? "—"}${data.promoted_at ? ` · promoted ${timeAgo(data.promoted_at)}` : ""}. Each horizon of a new run goes live only if it matches the live model on test IC and beats both baselines; other horizons keep the previous model.`}
+      />
+      {data.problems.length > 0 && (
+        <div className="mb-2 flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.07] px-3 py-2 text-[10.5px] text-amber-300">
+          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+          <span>{data.problems.join(" · ")}</span>
+        </div>
+      )}
+      <div className="panel overflow-x-auto">
+        <table className="w-full text-[11px]">
+          <thead>
+            <tr className="border-b border-white/[0.06] text-left text-[9.5px] uppercase tracking-wider text-mist-500">
+              <th className="px-3 py-2 font-medium">Version</th>
+              <th className="px-3 py-2 font-medium">Created</th>
+              <th className="px-3 py-2 font-medium">Horizons</th>
+              <th className="px-3 py-2 font-medium">Promotion</th>
+              <th className="px-3 py-2 font-medium text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((v) => {
+              const reasons = v.promotion?.reasons ?? [];
+              return (
+                <tr key={v.version} className="border-b border-white/[0.04] last:border-0">
+                  <td className="px-3 py-2 font-mono text-mist-200">
+                    {v.version}
+                    {v.current && <span className="ml-2 rounded bg-mint-400/15 px-1.5 py-0.5 text-[9px] text-mint-400">live</span>}
+                    {v.previous && <span className="ml-2 rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] text-mist-400">previous</span>}
+                  </td>
+                  <td className="px-3 py-2 text-mist-400">{v.created_at ? timeAgo(v.created_at) : "—"}</td>
+                  <td className="px-3 py-2 num text-mist-300">{v.horizons.length ? v.horizons.map((h) => `${h}D`).join(", ") : "—"}</td>
+                  <td className="px-3 py-2 text-mist-400" title={reasons.join("\n")}>
+                    {v.promotion?.partial
+                      ? `Promoted ${(v.promotion.promoted_horizons ?? []).map((h) => `${h}D`).join(", ")} · kept previous ${(v.promotion.carried_forward ?? []).map((h) => `${h}D`).join(", ") || "—"}`
+                      : v.promotion?.promoted
+                        ? "Passed gate"
+                        : reasons.length
+                          ? `Held back: ${reasons[0]}`
+                          : "—"}
+                  </td>
+                  <td className="px-3 py-2 text-right">
+                    <RollbackButton
+                      version={v.version}
+                      disabled={v.current || rollback.isPending}
+                      confirming={confirming === v.version}
+                      onAsk={() => setConfirming(v.version)}
+                      onCancel={() => setConfirming(null)}
+                      onConfirm={() => doRollback(v.version)}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+            {showLegacy && (
+              <tr>
+                <td className="px-3 py-2 font-mono text-mist-200">
+                  legacy
+                  {data.active === "legacy" && <span className="ml-2 rounded bg-mint-400/15 px-1.5 py-0.5 text-[9px] text-mint-400">live</span>}
+                </td>
+                <td className="px-3 py-2 text-mist-400" colSpan={3}>Artifacts from before versioning</td>
+                <td className="px-3 py-2 text-right">
+                  <RollbackButton
+                    version="legacy"
+                    disabled={data.active === "legacy" || rollback.isPending}
+                    confirming={confirming === "legacy"}
+                    onAsk={() => setConfirming("legacy")}
+                    onCancel={() => setConfirming(null)}
+                    onConfirm={() => doRollback("legacy")}
+                  />
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {rows.length === 0 && !showLegacy && (
+          <div className="px-4 py-6 text-center text-xs text-mist-500">No versions yet. The next training run creates one.</div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function RollbackButton(props: {
+  version: string;
+  disabled: boolean;
+  confirming: boolean;
+  onAsk: () => void;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  if (props.disabled && !props.confirming) {
+    return <span className="text-[10px] text-mist-600">—</span>;
+  }
+  if (props.confirming) {
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <button onClick={props.onConfirm} className="rounded-md bg-amber-400/15 px-2 py-1 text-[10px] text-amber-300 hover:bg-amber-400/25">
+          Serve {props.version}
+        </button>
+        <button onClick={props.onCancel} className="rounded-md px-2 py-1 text-[10px] text-mist-400 hover:text-mist-200">
+          Cancel
+        </button>
+      </span>
+    );
+  }
+  return (
+    <button
+      onClick={props.onAsk}
+      className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] px-2 py-1 text-[10px] text-mist-300 hover:bg-white/[0.05]"
+    >
+      <History className="h-3 w-3" /> Roll back
+    </button>
+  );
+}
 
 const PRESETS = [
   { key: "fast", label: "Fast", detail: "12 symbols · 2 epochs · quick refresh" },
@@ -150,25 +361,38 @@ function MetricPill({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Format seconds as "Xh Ym" or "Ym" or "Xs" */
+function fmtDuration(s: number | null | undefined): string {
+  if (s == null || s < 0) return "—";
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  return h > 0 ? `${h}h ${m % 60}m` : `${m}m`;
+}
+
 export function ModelsPage() {
-  const { data: health } = useSystemHealth();
+  const { data: workerData } = useWorkerHealth();
   const { data: jobsData } = useTrainingJobs();
   const { data: modelsData } = useModelRuns();
   const { data: ensembleData } = useEnsembles();
   const startTraining = useStartTraining();
+  // monitoring is loaded inside <MonitoringBar />
   const [preset, setPreset] = useState("fast");
   const [epochs, setEpochs] = useState(4);
   const [includeChronos, setIncludeChronos] = useState(false);
 
-  const worker = health?.ml_worker as
-    | { status?: string; device?: { device?: string; mps?: boolean; torch?: string }; training?: boolean; model_dir?: string }
-    | undefined;
-  const online = worker?.status === "ok" || Boolean(worker?.device);
-  const device = worker?.device?.device || (health?.device as string) || "cpu";
+  // Worker state: state field is "online" | "busy" | "offline" | "training"
+  const workerState = workerData?.state ?? (workerData?.online ? "online" : "offline");
+  const online = workerData?.online ?? false;
+  const isTraining = workerData?.training || workerState === "busy" || workerState === "training";
+  const isStale = workerData?.stale;
+  const device = workerData?.device?.device || "cpu";
+  const deviceLabel = device === "cpu" ? "CPU" : device.toUpperCase();
+
   const jobs = jobsData?.items ?? [];
   const runs = modelsData?.items ?? [];
   const ensembles = ensembleData?.items ?? [];
-  const activeJob = jobs.find((job) => job.status === "running" || job.status === "pending");
+  const activeJob = jobs.find((j) => j.status === "running" || j.status === "pending" || j.status === "queued");
 
   const latestByArch = useMemo(() => {
     const map = new Map<string, (typeof runs)[number]>();
@@ -212,47 +436,115 @@ export function ModelsPage() {
         </div>
         <div
           className={cn(
-            "chip",
-            online ? "border-mint-400/25 bg-mint-400/[0.07] text-mint-300" : "border-rose-400/25 text-rose-400",
+            "chip flex items-center gap-1.5",
+            workerState === "online" && "border-mint-400/25 bg-mint-400/[0.07] text-mint-300",
+            (workerState === "busy" || workerState === "training") && "border-amber-400/25 bg-amber-400/[0.07] text-amber-300",
+            workerState === "offline" && "border-rose-400/25 text-rose-400",
           )}
         >
-          <span className={cn("h-1.5 w-1.5 rounded-full", online ? "bg-mint-400" : "bg-rose-400")} />
-          Worker {online ? "online" : "offline"} · {device.toUpperCase()}
+          {workerState === "online" && <Wifi className="h-3 w-3" />}
+          {(workerState === "busy" || workerState === "training") && <Activity className="h-3 w-3 animate-pulse" />}
+          {workerState === "offline" && <WifiOff className="h-3 w-3" />}
+          <span>
+            Worker{" "}
+            {workerState === "online" ? "online" : workerState === "offline" ? "offline" : "busy — training"}
+            {" · "}{deviceLabel}
+            {isStale && <span className="ml-1 opacity-60">(last known)</span>}
+          </span>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {[
-          { icon: Server, label: "ML worker", value: online ? "Healthy" : "Offline", sub: worker?.device?.torch || "torch —" },
-          {
-            icon: Cpu,
-            label: "Device",
-            value: device.toUpperCase(),
-            sub: worker?.device?.mps ? "Metal acceleration" : "CPU inference",
-          },
-          {
-            icon: Thermometer,
-            label: "Training",
-            value: activeJob ? `${Math.round(activeJob.progress)}%` : "Idle",
-            sub: activeJob ? activeJob.preset : "No active job",
-          },
-          {
-            icon: Database,
-            label: "Artifacts",
-            value: `${runs.length}`,
-            sub: worker?.model_dir ? worker.model_dir.split("/").slice(-2).join("/") : "model registry",
-          },
-        ].map((card) => (
-          <div key={card.label} className="panel p-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[9.5px] uppercase tracking-[0.14em] text-mist-500">{card.label}</span>
-              <card.icon className="h-3.5 w-3.5 text-mist-500" />
-            </div>
-            <div className="num mt-1.5 text-lg font-semibold text-mist-100">{card.value}</div>
-            <div className="truncate text-[9.5px] text-mist-500">{card.sub}</div>
+        {/* Worker health card */}
+        <div className="panel p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[9.5px] uppercase tracking-[0.14em] text-mist-500">ML worker</span>
+            <Server className="h-3.5 w-3.5 text-mist-500" />
           </div>
-        ))}
+          <div className={cn("num mt-1.5 text-lg font-semibold",
+            workerState === "online" ? "text-mint-400" :
+            (workerState === "busy" || workerState === "training") ? "text-amber-400" :
+            "text-rose-400"
+          )}>
+            {workerState === "online" ? "Healthy" : workerState === "offline" ? "Offline" : "Busy"}
+          </div>
+          <div className="truncate text-[9.5px] text-mist-500">
+            {isTraining ? "Training in progress" : workerData?.device?.torch ? `torch ${workerData.device.torch}` : "torch —"}
+          </div>
+        </div>
+
+        {/* Device card */}
+        <div className="panel p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[9.5px] uppercase tracking-[0.14em] text-mist-500">Device</span>
+            <Cpu className="h-3.5 w-3.5 text-mist-500" />
+          </div>
+          <div className="num mt-1.5 text-lg font-semibold text-mist-100">{deviceLabel}</div>
+          <div className="truncate text-[9.5px] text-mist-500">
+            {workerData?.device?.mps ? "Metal acceleration" : workerData?.device?.cuda ? "CUDA GPU" : "CPU inference"}
+          </div>
+        </div>
+
+        {/* Training / ETA card */}
+        <div className="panel p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[9.5px] uppercase tracking-[0.14em] text-mist-500">Training</span>
+            {activeJob ? <Activity className="h-3.5 w-3.5 animate-pulse text-amber-400" /> : <Thermometer className="h-3.5 w-3.5 text-mist-500" />}
+          </div>
+          {activeJob ? (
+            <>
+              <div className="num mt-1.5 text-lg font-semibold text-mist-100">
+                {Math.round(activeJob.progress)}%
+              </div>
+              {/* Progress bar */}
+              <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                <div
+                  className="h-full rounded-full bg-mint-400/70 transition-all duration-700"
+                  style={{ width: `${Math.max(2, activeJob.progress)}%` }}
+                />
+              </div>
+              <div className="mt-1 flex items-center gap-1 text-[9.5px] text-mist-500">
+                {activeJob.eta_seconds != null && (
+                  <>
+                    <Clock className="h-2.5 w-2.5 shrink-0" />
+                    <span title={activeJob.eta_basis ? `ETA basis: ${activeJob.eta_basis}` : undefined}>
+                      ~{fmtDuration(activeJob.eta_seconds)} left
+                      {activeJob.elapsed_seconds != null && ` · ${fmtDuration(activeJob.elapsed_seconds)} elapsed`}
+                    </span>
+                  </>
+                )}
+                {activeJob.eta_seconds == null && activeJob.elapsed_seconds != null && (
+                  <span>{fmtDuration(activeJob.elapsed_seconds)} elapsed</span>
+                )}
+                {activeJob.eta_seconds == null && activeJob.elapsed_seconds == null && (
+                  <span>{activeJob.message?.slice(0, 48) || activeJob.preset}</span>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="num mt-1.5 text-lg font-semibold text-mist-100">Idle</div>
+              <div className="truncate text-[9.5px] text-mist-500">No active job</div>
+            </>
+          )}
+        </div>
+
+        {/* Artifacts card */}
+        <div className="panel p-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[9.5px] uppercase tracking-[0.14em] text-mist-500">Artifacts</span>
+            <Database className="h-3.5 w-3.5 text-mist-500" />
+          </div>
+          <div className="num mt-1.5 text-lg font-semibold text-mist-100">{runs.length}</div>
+          <div className="truncate text-[9.5px] text-mist-500">
+            {workerData?.model_dir ? workerData.model_dir.split("/").slice(-2).join("/") : "model registry"}
+          </div>
+        </div>
       </div>
+
+      <MonitoringBar />
+
+      <VersionsSection />
 
       <section>
         <SectionHeader
@@ -369,35 +661,60 @@ export function ModelsPage() {
                 No training jobs yet. Start a fast run to populate the registry.
               </p>
             )}
-            {jobs.slice(0, 8).map((job) => (
-              <div key={job.id} className="px-4 py-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusDot status={job.status} />
-                  <span className="font-mono text-[11px] font-semibold text-mist-200">{job.id}</span>
-                  <span className="chip px-1.5 py-0 text-[9px] uppercase">{job.preset}</span>
-                  <span className="text-[9.5px] text-mist-500">{job.device}</span>
-                  <span className="ml-auto text-[9.5px] text-mist-500">
-                    {job.finished_at ? timeAgo(job.finished_at) : job.started_at ? "running" : timeAgo(job.created_at)}
-                  </span>
-                </div>
-                <div className="mt-2 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
-                    <motion.div
-                      className={cn(
-                        "h-full rounded-full",
-                        job.status === "failed" ? "bg-rose-400" : "bg-gradient-to-r from-sky-400/70 to-mint-400",
-                      )}
-                      animate={{ width: `${Math.max(2, job.progress)}%` }}
-                      transition={{ duration: 0.5 }}
-                    />
+            {jobs.slice(0, 8).map((job) => {
+              const isActive = job.status === "running" || job.status === "pending" || job.status === "queued";
+              return (
+                <div key={job.id} className="px-4 py-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusDot status={job.status} />
+                    <span className="font-mono text-[11px] font-semibold text-mist-200">{job.id.slice(0, 8)}</span>
+                    <span className="chip px-1.5 py-0 text-[9px] uppercase">{job.preset}</span>
+                    {job.device && <span className="text-[9.5px] text-mist-500">{job.device}</span>}
+                    {job.horizons?.length ? (
+                      <span className="text-[9.5px] text-mist-500">
+                        {job.horizons.map((h) => `${h}D`).join(" · ")}
+                      </span>
+                    ) : null}
+                    <span className="ml-auto text-[9.5px] text-mist-500">
+                      {job.finished_at
+                        ? timeAgo(job.finished_at)
+                        : isActive && job.elapsed_seconds != null
+                          ? `${fmtDuration(job.elapsed_seconds)} elapsed`
+                          : job.started_at
+                            ? timeAgo(job.started_at)
+                            : timeAgo(job.created_at)}
+                    </span>
                   </div>
-                  <span className="num w-9 text-right text-[10px] text-mist-400">
-                    {Math.round(job.progress)}%
-                  </span>
+                  <div className="mt-2 flex items-center gap-3">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+                      <motion.div
+                        className={cn(
+                          "h-full rounded-full",
+                          job.status === "failed" ? "bg-rose-400" : "bg-gradient-to-r from-sky-400/70 to-mint-400",
+                        )}
+                        animate={{ width: `${Math.max(2, job.progress)}%` }}
+                        transition={{ duration: 0.5 }}
+                      />
+                    </div>
+                    <span className="num w-9 text-right text-[10px] text-mist-400">
+                      {Math.round(job.progress)}%
+                    </span>
+                  </div>
+                  <div className="mt-1 flex items-center gap-2">
+                    <p className="min-w-0 flex-1 truncate text-[10px] text-mist-500">{job.message}</p>
+                    {isActive && job.eta_seconds != null && (
+                      <span
+                        className="flex shrink-0 items-center gap-1 text-[9.5px] text-amber-400"
+                        title={job.eta_basis ? `ETA basis: ${job.eta_basis}` : undefined}
+                      >
+                        <Clock className="h-2.5 w-2.5" />
+                        ~{fmtDuration(job.eta_seconds)} left
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <p className="mt-1 truncate text-[10px] text-mist-500">{job.message}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <SectionHeader

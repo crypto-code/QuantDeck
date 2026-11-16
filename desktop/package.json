@@ -1,0 +1,22 @@
+{
+  "name": "alphascope-desktop",
+  "productName": "AlphaScope",
+  "version": "0.1.0",
+  "description": "AlphaScope desktop shell: spawns the local API + ML worker and hosts the web UI.",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json && node scripts/run-electron.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dist:mac": "npm run build && electron-builder --mac --config electron-builder.yml",
+    "dist:win": "npm run build && electron-builder --win --config electron-builder.yml",
+    "start": "node scripts/run-electron.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "~5.6.3"
+  }
+}

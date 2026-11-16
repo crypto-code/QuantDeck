@@ -30,15 +30,28 @@ def _set_sqlite_pragma(dbapi_connection, _connection_record):
 SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
+# (table, column, SQL type/default) — appended as models gain columns.
+_COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
+    ("news_items", "available_at", "DATETIME"),
+    ("portfolio_positions", "portfolio_id", "INTEGER"),
+]
+
+
+async def _add_column_if_missing(conn, table: str, column: str, ddl: str) -> None:
+    """create_all() never alters existing tables; add new nullable columns in place."""
+    result = await conn.execute(text(f"PRAGMA table_info({table})"))
+    columns = {row[1] for row in result}
+    if columns and column not in columns:
+        await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+
+
 async def init_db() -> None:
     from app import models  # noqa: F401  (register tables)
 
     async with engine.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)
-        result = await conn.execute(text("PRAGMA table_info(news_items)"))
-        columns = {row[1] for row in result}
-        if "available_at" not in columns:
-            await conn.execute(text("ALTER TABLE news_items ADD COLUMN available_at DATETIME"))
+        for table, column, ddl in _COLUMN_MIGRATIONS:
+            await _add_column_if_missing(conn, table, column, ddl)
         await conn.execute(
             text("CREATE INDEX IF NOT EXISTS ix_news_items_available_at ON news_items (available_at)")
         )

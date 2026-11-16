@@ -3,16 +3,19 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
+const apiPort = process.env.ALPHASCOPE_API_PORT ?? "8011";
+const devPort = Number(process.env.VITE_PORT ?? 5173);
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: { "@": path.resolve(__dirname, "./src") },
   },
   server: {
-    port: 5173,
+    port: devPort,
     proxy: {
-      "/api": { target: "http://127.0.0.1:8011", changeOrigin: true },
-      "/ws": { target: "ws://127.0.0.1:8011", ws: true },
+      "/api": { target: `http://127.0.0.1:${apiPort}`, changeOrigin: true },
+      "/ws": { target: `ws://127.0.0.1:${apiPort}`, ws: true },
     },
   },
   build: {

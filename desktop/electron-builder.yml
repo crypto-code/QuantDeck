@@ -1,0 +1,30 @@
+# Unsigned builds. Signing/notarization/auto-update are deferred until credentials exist.
+appId: app.alphascope.desktop
+productName: AlphaScope
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+extraResources:
+  # PyInstaller one-folder bundle (scripts/build-desktop.sh puts it here)
+  - from: ../build/pyinstaller/alphascope
+    to: backend
+  # Built SPA, served by the bundled API via ALPHASCOPE_STATIC_DIR
+  - from: ../frontend/dist
+    to: web
+  - from: build/trayTemplate.png
+    to: trayTemplate.png
+    filter: ["**/*"]
+asar: true
+mac:
+  target: [dmg]
+  category: public.app-category.finance
+  identity: null          # unsigned
+  hardenedRuntime: false
+win:
+  target: [nsis]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true

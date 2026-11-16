@@ -228,10 +228,15 @@ async def _persist_ticker(session: AsyncSession, symbol: str, payload: dict[str,
     ticker = await session.get(Ticker, symbol)
     if ticker is None:
         ticker = Ticker(symbol=symbol)
+    placeholder = not ticker.name or ticker.name == symbol
     ticker.name = payload.get("name") or ticker.name
     ticker.sector = payload.get("sector") or ticker.sector
     ticker.industry = payload.get("industry") or ticker.industry
     ticker.logo = payload.get("logo") or ticker.logo
+    if payload.get("exchange") and (not ticker.exchange or placeholder):
+        from app.services.assets import normalize_exchange
+
+        ticker.exchange = normalize_exchange(payload.get("exchange"))
     ticker.updated_at = utcnow()
     session.add(ticker)
 

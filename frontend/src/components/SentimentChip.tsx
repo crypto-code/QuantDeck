@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/InfoTip";
 
 export function SentimentChip({
   label,
@@ -23,7 +24,6 @@ export function SentimentChip({
         !positive && !negative && "border-white/10 bg-white/[0.03] text-mist-400",
         className,
       )}
-      title={score !== null && score !== undefined ? `Score ${score.toFixed(3)}` : undefined}
     >
       {positive ? (
         <ArrowUpRight className="h-3 w-3" />
@@ -33,6 +33,14 @@ export function SentimentChip({
         <Minus className="h-3 w-3" />
       )}
       {normalized}
+      {score !== null && score !== undefined && (
+        <InfoTip
+          term="sentiment"
+          size={9}
+          current={`Score ${score.toFixed(3)}: ${positive ? "positive tone" : negative ? "negative tone" : "neutral"} (scale −1 to +1).`}
+          className="ml-0.5"
+        />
+      )}
     </span>
   );
 }

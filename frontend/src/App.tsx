@@ -1,24 +1,38 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { useAuth } from "@/store/auth";
 
 // Heavy routes lazy-loaded — not part of the initial bundle
-const TickerPage   = lazy(() => import("@/pages/TickerPage").then((m) => ({ default: m.TickerPage })));
-const MarketsPage  = lazy(() => import("@/pages/MarketsPage").then((m) => ({ default: m.MarketsPage })));
-const NewsPage     = lazy(() => import("@/pages/NewsPage").then((m) => ({ default: m.NewsPage })));
-const AlertsPage   = lazy(() => import("@/pages/AlertsPage").then((m) => ({ default: m.AlertsPage })));
-const ModelsPage   = lazy(() => import("@/pages/ModelsPage").then((m) => ({ default: m.ModelsPage })));
-const GuidesPage   = lazy(() => import("@/pages/GuidesPage").then((m) => ({ default: m.GuidesPage })));
-const SettingsPage = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const TickerPage     = lazy(() => import("@/pages/TickerPage").then((m) => ({ default: m.TickerPage })));
+const MarketsPage    = lazy(() => import("@/pages/MarketsPage").then((m) => ({ default: m.MarketsPage })));
+const NewsPage       = lazy(() => import("@/pages/NewsPage").then((m) => ({ default: m.NewsPage })));
+const AlertsPage     = lazy(() => import("@/pages/AlertsPage").then((m) => ({ default: m.AlertsPage })));
+const ModelsPage     = lazy(() => import("@/pages/ModelsPage").then((m) => ({ default: m.ModelsPage })));
+const GuidesPage     = lazy(() => import("@/pages/GuidesPage").then((m) => ({ default: m.GuidesPage })));
+const SettingsPage   = lazy(() => import("@/pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const PortfolioPage  = lazy(() => import("@/pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })));
+const MacroPage      = lazy(() => import("@/pages/MacroPage").then((m) => ({ default: m.MacroPage })));
+const CalendarPage   = lazy(() => import("@/pages/CalendarPage").then((m) => ({ default: m.CalendarPage })));
 
 function PageFallback() {
   return (
     <div className="flex h-48 items-center justify-center text-mist-500 text-sm">
       Loading…
     </div>
+  );
+}
+
+/** Error boundary + suspense for every routed page. Keyed by path so navigating resets it. */
+function Page({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <ErrorBoundary key={pathname} label="This page">
+      <Suspense fallback={<PageFallback />}>{children}</Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -56,63 +70,67 @@ export default function App() {
         }
       >
         {/* Dashboard is critical — eagerly loaded */}
-        <Route path="/" element={<DashboardPage />} />
+        <Route path="/" element={<Page><DashboardPage /></Page>} />
 
         {/* All other routes are code-split */}
         <Route
           path="/ticker/:symbol"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <TickerPage />
-            </Suspense>
+            <Page><TickerPage /></Page>
           }
         />
         <Route
           path="/markets"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <MarketsPage />
-            </Suspense>
+            <Page><MarketsPage /></Page>
           }
         />
         <Route
           path="/news"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <NewsPage />
-            </Suspense>
+            <Page><NewsPage /></Page>
           }
         />
         <Route
           path="/alerts"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <AlertsPage />
-            </Suspense>
+            <Page><AlertsPage /></Page>
           }
         />
         <Route
           path="/models"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <ModelsPage />
-            </Suspense>
+            <Page><ModelsPage /></Page>
           }
         />
         <Route
           path="/guides"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <GuidesPage />
-            </Suspense>
+            <Page><GuidesPage /></Page>
           }
         />
         <Route
           path="/settings"
           element={
-            <Suspense fallback={<PageFallback />}>
-              <SettingsPage />
-            </Suspense>
+            <Page><SettingsPage /></Page>
+          }
+        />
+        <Route
+          path="/portfolio"
+          element={
+            <Page><PortfolioPage /></Page>
+          }
+        />
+        <Route
+          path="/macro"
+          element={
+            <Page><MacroPage /></Page>
+          }
+        />
+        <Route
+          path="/calendar"
+          element={
+            <Page><CalendarPage /></Page>
           }
         />
       </Route>

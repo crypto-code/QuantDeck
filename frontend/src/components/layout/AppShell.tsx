@@ -9,6 +9,7 @@ import { useAlertStream } from "@/hooks/useStreams";
 import { useQueryClient } from "@tanstack/react-query";
 import { keys } from "@/api/queries";
 import { toast } from "sonner";
+import { desktop, isChromeless } from "@/lib/desktop";
 
 export function AppShell() {
   const location = useLocation();
@@ -21,12 +22,28 @@ export function AppShell() {
       toast(alert.message, {
         description: alert.symbol ? `${alert.symbol} · ${alert.severity ?? "alert"}` : undefined,
       });
+      // Desktop shell: also raise a native notification when the window isn't focused.
+      if (desktop && !document.hasFocus()) {
+        void desktop.notify(alert.symbol ? `AlphaScope · ${alert.symbol}` : "AlphaScope", alert.message);
+      }
     }
   });
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [location.pathname]);
+
+  // Detached ticker windows (`?window=1`): content only, no sidebar/topbar/footer.
+  if (isChromeless(location.search)) {
+    return (
+      <div className="min-h-screen">
+        <main className="mx-auto w-full max-w-[1440px] px-4 pb-8 pt-4 md:px-6">
+          <Outlet />
+        </main>
+        <AddTickerDialog />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen">

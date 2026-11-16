@@ -32,6 +32,7 @@ import { useAuth } from "@/store/auth";
 import { useUi } from "@/store/ui";
 import { changeColor, fmtCompact, fmtPct, fmtPrice, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/InfoTip";
 import type { AlertItem, MarketOverview, NewsItem, Quote, SyncStatus } from "@/lib/types";
 
 function greet(): string {
@@ -158,7 +159,10 @@ function NewsPulse({ items, loading }: { items: NewsItem[]; loading: boolean }) 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Newspaper className="h-4 w-4 text-sky-400" />
-          <h3 className="font-display text-[13px] font-semibold text-mist-100">News pulse</h3>
+          <h3 className="flex items-center gap-1.5 font-display text-[13px] font-semibold text-mist-100">
+            News pulse
+            <InfoTip term="sentiment" size={12} />
+          </h3>
         </div>
         <Link to="/news" className="text-[10px] font-semibold text-mist-500 hover:text-mint-300">
           View all
@@ -344,8 +348,14 @@ export function DashboardPage() {
               <div className="flex items-center gap-3">
                 {breadth && (
                   <div className="hidden items-center gap-2 sm:flex">
-                    <span className="text-[10px] text-mist-500">
-                      Breadth <span className="text-mint-400">{breadth.advances}</span>/
+                    <span className="flex items-center gap-1 text-[10px] text-mist-500">
+                      Breadth{" "}
+                      <InfoTip
+                        term="breadth"
+                        size={10}
+                        current={`${breadth.advances} advancing / ${breadth.declines} declining of ${breadth.universe ?? breadth.advances + breadth.declines} tracked names.`}
+                      />{" "}
+                      <span className="text-mint-400">{breadth.advances}</span>/
                       <span className="text-rose-400">{breadth.declines}</span>
                     </span>
                     <div className="flex h-1.5 w-24 overflow-hidden rounded-full bg-ink-700">

@@ -77,6 +77,61 @@ NEWS_FEATURES = [
 
 EVENT_FLAGS = ["earnings", "rating", "ma", "legal", "guidance", "product", "macro"]
 
+# ---- Extra (non-price) feature blocks. Built by app.ml.feature_pipeline; kept out of
+# FEATURE_COLUMNS so snapshot/insight code and old models are unaffected. Values are scaled
+# so that the shared clip(-20, 20) is a no-op for realistic inputs.
+MACRO_COLUMNS = [
+    "macro_vix",  # VIX / 100
+    "macro_vix_z60",
+    "macro_dgs2",  # pct
+    "macro_dgs10",  # pct
+    "macro_curve",  # T10Y2Y, pct
+    "macro_curve_chg20",
+    "macro_hy_oas",  # pct
+    "macro_hy_oas_chg20",
+    "macro_usd_ret20",
+    "macro_oil_ret20",
+]
+FUNDAMENTAL_COLUMNS = [
+    "fund_rev_growth_yoy",
+    "fund_net_margin",
+    "fund_roe",
+    "fund_earnings_yield",
+    "fund_book_to_price",
+    "fund_sales_to_price",
+    "fund_accruals",
+]
+EARNINGS_COLUMNS = [
+    "earn_days_since",  # trading days since last report / 63, capped at 2
+    "earn_last_surprise",  # surprise % / 100, clipped to [-1, 1]
+    "earn_surprise_streak",  # signed consecutive beats (+) / misses (-), capped at +-8
+    "earn_days_to_next",  # trading days to next report / 21 (only when <= 30 calendar days)
+]
+SECTOR_COLUMNS = [
+    "sect_rel_mom_20",
+    "sect_rel_mom_60",
+    "sect_rel_mom_120",
+    "sect_rel_ey",
+]
+EXTRA_FEATURE_GROUPS: dict[str, list[str]] = {
+    "macro": MACRO_COLUMNS,
+    "fundamentals": FUNDAMENTAL_COLUMNS,
+    "earnings": EARNINGS_COLUMNS,
+    "sector": SECTOR_COLUMNS,
+}
+EXTRA_FEATURE_COLUMNS = [column for columns in EXTRA_FEATURE_GROUPS.values() for column in columns]
+MISSING_SUFFIX = "_missing"
+EXTRA_FLAG_COLUMNS = [f"{column}{MISSING_SUFFIX}" for column in EXTRA_FEATURE_COLUMNS]
+
+
+def feature_group(column: str) -> str | None:
+    """Extra-feature group of a column (or of its `_missing` flag); None for base features."""
+    base = column[: -len(MISSING_SUFFIX)] if column.endswith(MISSING_SUFFIX) else column
+    for group, columns in EXTRA_FEATURE_GROUPS.items():
+        if base in columns:
+            return group
+    return None
+
 
 def _safe(series: pd.Series) -> pd.Series:
     return series.replace([np.inf, -np.inf], np.nan)

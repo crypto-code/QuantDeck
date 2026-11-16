@@ -18,7 +18,7 @@ def test_negative_validation_ic_falls_back_to_equal():
     preds = {"ridge": -y + rng.normal(scale=0.2, size=len(y)), "lightgbm": -y + rng.normal(scale=0.2, size=len(y))}
     result = _select_ensemble(preds, preds, y, y)
     assert result["selection"] == "equal"
-    assert result["guard"] == "non_positive_val_ic"
+    assert result["guard"].startswith("equal_default")
 
 
 def test_ensemble_never_keeps_zero_weight_members():

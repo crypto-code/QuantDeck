@@ -135,6 +135,24 @@ async def bars_cycle() -> str:
     return f"{len(symbols)} symbols"
 
 
+@_guard("universe_bars")
+async def universe_bars_cycle() -> str:
+    """Daily closes for the whole market universe (screener momentum + breadth).
+
+    Two years is enough for 12-1 momentum and SMA200; watchlist names keep their deep history
+    via bars_cycle/onboarding. Incremental runs only fetch the last month.
+    """
+    symbols = list(dict.fromkeys(settings.market_universe_list + settings.index_symbol_list))
+    written = 0
+    async with SessionLocal() as session:
+        for symbol in symbols:
+            try:
+                written += await bars.ensure_daily_bars(session, symbol, years=2, force=False)
+            except Exception:
+                pass
+    return f"{written} rows / {len(symbols)} symbols"
+
+
 @_guard("signals")
 async def signals_cycle() -> str:
     symbols = await _watch_symbols(40)
@@ -209,34 +227,171 @@ async def onboarding_retry() -> str:
 
 @_guard("fundamentals")
 async def fundamentals_cycle() -> str:
-    symbols = await _watch_symbols(50)
+    import asyncio
+
+    # Watchlists first, then the market universe so the screener has full coverage.
+    symbols = [
+        s for s in dict.fromkeys(await _watch_symbols(50) + settings.market_universe_list)
+        if s not in settings.fund_symbols
+    ]
+    sem = asyncio.Semaphore(4)
     ok = 0
-    for symbol in symbols:
-        async with SessionLocal() as session:
+
+    async def one(symbol: str) -> None:
+        nonlocal ok
+        async with sem, SessionLocal() as session:
             try:
                 payload = await fundamentals.get_fundamentals(session, symbol, refresh=True)
                 if payload.get("source") and not payload.get("stale"):
                     ok += 1
             except Exception:
                 pass
+
+    await asyncio.gather(*(one(s) for s in symbols))
     return f"{ok}/{len(symbols)} refreshed"
+
+
+@_guard("macro")
+async def macro_cycle() -> str:
+    from app.services import fred
+
+    async with SessionLocal() as session:
+        counts = await fred.refresh_series(session)
+    failed = [k for k, v in counts.items() if v < 0]
+    return f"{len(counts) - len(failed)}/{len(counts)} series" + (f"; failed {','.join(failed)}" if failed else "")
+
+
+@_guard("earnings_calendar")
+async def earnings_calendar_cycle() -> str:
+    from app.services import earnings_calendar
+
+    symbols = [
+        s for s in dict.fromkeys(settings.market_universe_list + await _watch_symbols(100))
+        if s not in settings.fund_symbols
+    ]
+    found = await earnings_calendar.warm_cache(symbols)
+    return f"{found}/{len(symbols)} with upcoming earnings"
+
+
+@_guard("earnings_alerts")
+async def earnings_alerts_cycle() -> str:
+    from app.services import earnings
+
+    async with SessionLocal() as session:
+        created = await earnings.earnings_alerts_cycle(session)
+    return f"{created} alerts"
+
+
+@_guard("estimate_snapshots")
+async def estimate_snapshots_cycle() -> str:
+    from app.services import earnings
+
+    symbols = await _watch_symbols(200)
+    async with SessionLocal() as session:
+        stored = await earnings.snapshot_estimates(session, symbols)
+    return f"{stored}/{len(symbols)} snapshots"
+
+
+WEEKLY_TRAIN_MIN_DAYS = 5
+TRAIN_PAYLOAD = {"preset": "standard", "horizons": [1, 5, 10]}
+
+
+async def _request_training() -> str:
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(f"{settings.ml_worker_url}/train", json=TRAIN_PAYLOAD)
+            if resp.status_code == 202:
+                return "queued"
+            return f"status {resp.status_code}"
+    except Exception:
+        return "worker offline"
+
+
+async def _last_training(session, *, done_only: bool) -> datetime | None:
+    from sqlalchemy import func
+
+    from app.models import TrainingJob
+
+    if done_only:
+        stmt = select(func.max(TrainingJob.finished_at)).where(TrainingJob.status == "done")
+    else:
+        stmt = select(func.max(TrainingJob.created_at))
+    return (await session.execute(stmt)).scalar_one_or_none()
+
+
+async def weekly_train_decision(session, now: datetime | None = None) -> str | None:
+    """Reason to skip the weekly retrain, or None to run it."""
+    now = now or utcnow()
+    last = await _last_training(session, done_only=True)
+    if last is not None and now - last < timedelta(days=WEEKLY_TRAIN_MIN_DAYS):
+        return f"skipped: last training finished {(now - last).total_seconds() / 86400:.1f}d ago"
+    return None
 
 
 @_guard("weekly_train")
 async def weekly_train() -> str:
     if not settings.enable_scheduler:
         return "disabled"
-    try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(
-                f"{settings.ml_worker_url}/train",
-                json={"preset": "standard", "horizons": [1, 5, 10]},
-            )
-            if resp.status_code == 202:
-                return "queued"
-            return f"status {resp.status_code}"
-    except Exception:
-        return "worker offline"
+    async with SessionLocal() as session:
+        skip = await weekly_train_decision(session)
+    if skip:
+        return skip
+    return await _request_training()
+
+
+async def run_monitoring_check(session, *, featured_loader=None, now: datetime | None = None) -> dict:
+    """One monitoring pass: compute stats, persist the check, decide on a retrain.
+
+    Checks are stored as JobRun(job="ml_monitor_check", detail=<json>); retrain decisions as
+    JobRun(job="ml_auto_retrain", status="triggered"|"skipped"|"cooldown").
+    """
+    import json
+
+    from app.ml import monitoring
+
+    now = now or utcnow()
+    result = await monitoring.monitoring_cycle(session, featured_loader=featured_loader)
+    session.add(
+        JobRun(job=monitoring.CHECK_JOB, status="ok", detail=json.dumps(result, default=str), started_at=now, finished_at=now)
+    )
+    await session.commit()
+    checks = await monitoring.recent_checks(session, limit=monitoring.IC_BREACH_CHECKS)
+    last_trigger = (
+        await session.execute(
+            select(JobRun.started_at)
+            .where(JobRun.job == monitoring.RETRAIN_JOB, JobRun.status == "triggered")
+            .order_by(JobRun.started_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    last_train = await _last_training(session, done_only=False)
+    last = max((t for t in (last_trigger, last_train) if t is not None), default=None)
+    trigger, reason = monitoring.decide_retrain(checks, last_retrain_at=last, now=now)
+    decision = {"trigger": trigger, "reason": reason}
+    if trigger:
+        decision["request"] = await _request_training()
+        status = "triggered" if decision["request"] == "queued" else "failed"
+    else:
+        status = "cooldown" if reason.startswith("cooldown") else "skipped"
+    if status != "skipped":
+        session.add(
+            JobRun(job=monitoring.RETRAIN_JOB, status=status, detail=json.dumps(decision), started_at=now, finished_at=utcnow())
+        )
+        await session.commit()
+    result["decision"] = decision
+    return result
+
+
+@_guard("monitoring_cycle")
+async def monitoring_cycle() -> str:
+    async with SessionLocal() as session:
+        result = await run_monitoring_check(session)
+    decision = result.get("decision") or {}
+    psi = result.get("psi")
+    return (
+        f"filled={result.get('filled', 0)} psi={psi if psi is not None else 'n/a'} "
+        f"retrain={'yes' if decision.get('trigger') else 'no'} ({decision.get('reason', '')})"
+    )
 
 
 @_guard("purge")
@@ -265,7 +420,40 @@ def start_scheduler() -> AsyncIOScheduler:
     scheduler.add_job(sec_events_cycle, CronTrigger(hour=4, minute=20), id="sec_events", max_instances=1, coalesce=True)
     scheduler.add_job(gdelt_cycle, CronTrigger(hour=4, minute=10), id="gdelt", max_instances=1, coalesce=True)
     scheduler.add_job(weekly_train, CronTrigger(day_of_week="sun", hour=18, minute=0), id="weekly_train")
+    scheduler.add_job(
+        monitoring_cycle,
+        CronTrigger(day_of_week="mon-fri", hour=17, minute=30),
+        id="monitoring_cycle",
+        max_instances=1,
+        coalesce=True,
+    )
     scheduler.add_job(purge_cycle, CronTrigger(hour=3, minute=30), id="purge")
+    scheduler.add_job(
+        earnings_calendar_cycle,
+        CronTrigger(hour=5, minute=15),
+        id="earnings_calendar",
+        max_instances=1,
+        coalesce=True,
+        next_run_time=datetime.now(timezone.utc) + timedelta(seconds=90),  # warm shortly after boot
+    )
+    scheduler.add_job(earnings_alerts_cycle, "interval", hours=3, id="earnings_alerts", max_instances=1, coalesce=True)
+    scheduler.add_job(estimate_snapshots_cycle, CronTrigger(hour=6, minute=5), id="estimate_snapshots", max_instances=1, coalesce=True)
+    scheduler.add_job(
+        universe_bars_cycle,
+        CronTrigger(day_of_week="mon-fri", hour=17, minute=10),
+        id="universe_bars",
+        max_instances=1,
+        coalesce=True,
+        next_run_time=datetime.now(timezone.utc) + timedelta(seconds=120),
+    )
+    scheduler.add_job(
+        macro_cycle,
+        CronTrigger(hour="8,18", minute=40),
+        id="macro",
+        max_instances=1,
+        coalesce=True,
+        next_run_time=datetime.now(timezone.utc) + timedelta(seconds=60),
+    )
     scheduler.start()
     log.info("Scheduler started with %s jobs", len(scheduler.get_jobs()))
     return scheduler

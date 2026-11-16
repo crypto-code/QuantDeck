@@ -1,21 +1,28 @@
 import { type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { InfoTip, type InfoTipProps } from "@/components/ui/InfoTip";
 
 export function SectionHeader({
   title,
   subtitle,
   action,
   className,
+  info,
 }: {
   title: string;
   subtitle?: string;
   action?: ReactNode;
   className?: string;
+  /** Adds an "i" explainer next to the title. */
+  info?: InfoTipProps;
 }) {
   return (
     <div className={cn("mb-4 flex items-end justify-between gap-3", className)}>
       <div>
-        <h2 className="font-display text-[15px] font-semibold tracking-tight text-mist-100">{title}</h2>
+        <h2 className="flex items-center gap-1.5 font-display text-[15px] font-semibold tracking-tight text-mist-100">
+          {title}
+          {info && <InfoTip {...info} />}
+        </h2>
         {subtitle && <p className="mt-0.5 text-[11px] text-mist-500">{subtitle}</p>}
       </div>
       {action}

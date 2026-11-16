@@ -11,7 +11,9 @@ import torch
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.ml.features import EVENT_FLAGS, FEATURE_COLUMNS, NEWS_FEATURES, compute_features
+from app.ml import cross_section, feature_pipeline, macro_features
+from app.ml.feature_pipeline import build_feature_frame
+from app.ml.features import EVENT_FLAGS, FEATURE_COLUMNS, NEWS_FEATURES
 from app.services import bars, signals
 from app.services.symbols import canonical
 
@@ -66,14 +68,8 @@ def _prepare_frame(
     spy: pd.DataFrame,
     signal_frame: pd.DataFrame,
 ) -> pd.DataFrame:
-    featured = compute_features(frame, spy_df=spy, signal_df=signal_frame)
-    if featured.empty:
-        return featured
-    featured = featured.replace([np.inf, -np.inf], np.nan)
-    featured = featured.dropna(subset=["close"])
-    feature_cols = [c for c in FEATURE_COLUMNS if c in featured.columns]
-    featured[feature_cols] = featured[feature_cols].fillna(0.0).clip(-20, 20)
-    return featured
+    """Base features only (no extra blocks) through the shared train/serve pipeline."""
+    return build_feature_frame(frame, spy, signal_frame, include_extra=False)
 
 
 def _gate_feature_columns(
@@ -218,7 +214,16 @@ async def build_panel(
     window: int = 96,
     min_rows: int = 220,
     include_signals: bool = True,
+    extra_features: bool = True,
+    prefetch: bool = True,
 ) -> Panel:
+    """Build the training panel.
+
+    extra_features: add macro / PIT fundamentals / earnings / sector-relative blocks (plus
+    `_missing` flags) via app.ml.feature_pipeline — the same code the predictor uses.
+    prefetch: warm the fundamentals/earnings disk caches first (bounded, rate-limited network);
+    with warm caches nothing here touches the network. With prefetch=False only cached data is used.
+    """
     symbols = [canonical(s) for s in symbols]
     spy = await bars.load_daily_frame(session, "SPY", years=20)
     arrays: list[np.ndarray] = []
@@ -229,18 +234,72 @@ async def build_panel(
     feature_cols: list[str] = []
     pending: list[tuple[str, pd.DataFrame, pd.DataFrame]] = []
 
+    groups = set(feature_pipeline.ALL_GROUPS) if extra_features else None
+    macro_wide = None
+    sectors: dict[str, str] = {}
+    if extra_features:
+        macro_wide = await macro_features.load_macro_wide(session)
+        sectors = await cross_section.load_sectors(session, symbols)
+        if prefetch:
+            await feature_pipeline.prefetch_extras(symbols, groups)
+
+    raw_frames: list[tuple[str, pd.DataFrame, pd.DataFrame]] = []
     for symbol in symbols:
         frame = await bars.load_daily_frame(session, symbol, years=20)
         if frame.empty or len(frame) < min_rows:
             continue
         sig = await signals.load_signal_frame(session, symbol) if include_signals else pd.DataFrame()
-        featured = _prepare_frame(frame, spy if symbol != "SPY" else pd.DataFrame(), sig)
-        if featured.empty or len(featured) < min_rows:
+        raw = await feature_pipeline.load_raw_feature_frame(
+            session,
+            symbol,
+            20,
+            spy=spy,
+            macro_frame=macro_wide,
+            frame=frame,
+            signal_frame=sig,
+            groups=groups,
+            allow_network=False,  # caches were warmed above (or deliberately not)
+        )
+        if raw.empty or len(raw) < min_rows:
             continue
+        raw_frames.append((symbol, raw, sig))
+
+    if extra_features and raw_frames:
+        medians = cross_section.sector_medians(
+            {symbol: raw["close"] for symbol, raw, _ in raw_frames},
+            sectors,
+            {symbol: raw["fund_earnings_yield"] for symbol, raw, _ in raw_frames},
+        )
+        raw_frames = [
+            (
+                symbol,
+                feature_pipeline.add_sector_relative(
+                    raw, cross_section.medians_for_symbol(medians, sectors.get(symbol))
+                ),
+                sig,
+            )
+            for symbol, raw, sig in raw_frames
+        ]
+
+    for symbol, raw, sig in raw_frames:
+        featured = feature_pipeline.finalize(raw, include_extra=extra_features)
         feature_cols = [c for c in FEATURE_COLUMNS if c in featured.columns]
         pending.append((symbol, featured, sig))
 
     feature_cols, feature_coverage, excluded_features = _gate_feature_columns(pending, feature_cols)
+    extra_excluded: dict[str, str] = {}
+    extra_flags: list[str] = []
+    if extra_features and pending:
+        rates = feature_pipeline.missing_rates(featured for _s, featured, _sig in pending)
+        extra_cols, extra_flags, extra_excluded = feature_pipeline.select_extra_columns(rates)
+        for column, info in rates.items():
+            feature_coverage[column] = {
+                **info,
+                "coverage": round(1.0 - info["missing_fraction"], 6),
+                "flagged": f"{column}_missing" in extra_flags,
+                "included": column in extra_cols,
+            }
+        feature_cols = feature_cols + extra_cols + extra_flags
     signal_days = news_days = news_items = 0
     symbols_with_news = 0
     for _symbol, featured, sig in pending:
@@ -324,6 +383,9 @@ async def build_panel(
             "feature_count": len(feature_cols),
             "feature_coverage": feature_coverage,
             "news_features_excluded": excluded_features,
+            "extra_features": bool(extra_features),
+            "extra_features_excluded": extra_excluded,
+            "missing_flags": extra_flags,
             "targets": {
                 "modes": ["absolute", "rank", "excess"],
                 "winsor_lower": float(lower),

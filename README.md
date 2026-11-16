@@ -78,7 +78,15 @@ SECRET_KEY=...            # long random string; do not commit
 # ALPACA_FEED=iex
 # ENABLE_CHRONOS=true
 # ALPHASCOPE_SENTIMENT_MPS=1   # opt in to MPS sentiment (CPU default)
+# FRED_API_KEY=...             # optional: richer macro release calendar (history works without it)
+# ALPACA_TRADING_BASE=...      # override; PK… keys use the paper trading API automatically
+# ALPHASCOPE_DATA_DIR=...      # move db, models and caches (desktop sets this to userData)
+# ALPHASCOPE_API_PORT=8011     # API port (Vite proxy and service scripts follow it)
+# ML_WORKER_PORT=8010          # worker port
+# ALPHASCOPE_STATIC_DIR=...    # serve a different built frontend
 ```
+
+If `SECRET_KEY` is unset, a key is generated once and persisted to `<data dir>/.secret_key`.
 
 The database and model directories are created on first start. Registration seeds
 AAPL, MSFT, NVDA, and SPY and starts their onboarding.
@@ -132,7 +140,11 @@ All JSON routes are under `/api`. Auth uses `Authorization: Bearer <access_token
 | Tickers | `GET /tickers/search`, `/sync-status`, `/{symbol}`, `/{symbol}/quote`, `/bars`, `/technicals`, `/fundamentals`, `/earnings`, `/news`, `/signals`, `/insights`, `/predictions`; `POST /{symbol}/sync` |
 | News | `GET /news`, `/news/unread-count`; `POST /news/{id}/read`, `/news/read-all`, `/news/refresh`, `/news/ingest` |
 | Alerts | `GET /alerts`, `GET/POST /alerts/rules`, `PATCH/DELETE /alerts/rules/{id}`, `POST /alerts/{id}/read`, `/alerts/read-all` |
-| Models | `GET /ml/health`, `/ml/jobs`, `/ml/jobs/{id}`, `/ml/models`, `/ml/ensembles`; `POST /ml/train`, `/ml/predict` |
+| Market (Phase 2) | `GET /market/macro/history`, `/macro/releases`, `/breadth`, `/sectors`; `POST /market/screen`, `GET /market/screen.csv`; `GET/POST/PATCH/DELETE /screens` |
+| Research | `GET /filings/search`, `/filings/summary?url=` (sec.gov only); ticker `/peers`, `/options`, `/ownership`, `/filings`, `/earnings/detail` |
+| Portfolio | `GET/POST /portfolio/portfolios`, `GET/POST/PATCH/DELETE /portfolio` positions, `/portfolio/summary`, `/portfolio/{id}/risk`, CSV + Alpaca import (`dry_run` preview) |
+| Workspaces | `GET/POST/PATCH/DELETE /workspaces` |
+| Models | `GET /ml/health`, `/ml/jobs`, `/ml/jobs/{id}`, `/ml/models`, `/ml/ensembles`, `/ml/monitoring`, `/ml/versions`; `POST /ml/train`, `/ml/predict`, `/ml/rollback` |
 | WebSockets | `/ws/quotes?symbols=&token=`, `/ws/alerts?token=`, `/ws/training/{job_id}?token=` |
 
 List endpoints use envelopes (`{items, count}` or `{items, has_more, offset}`).
@@ -152,14 +164,44 @@ Bars are returned as `{symbol, timeframe, bars, count}`; predictions as
 - Training runs through the worker queue so the API event loop never blocks.
 - Prediction caches expire after 12 hours (`PREDICTION_TTL_HOURS`); fallback
   results expire after 1 hour.
+- Features are built by one pipeline (`app/ml/feature_pipeline.py`) for training and
+  serving: price/volume technicals, news signals, point-in-time SEC fundamentals (visible
+  from the session after the filing date), FRED macro (shifted one business day), earnings
+  timing/surprises, sector-relative momentum, and `_missing` flags.
+- Every training run writes `data/models/versions/<timestamp>-<hash>/` with a checksummed
+  `manifest.json`. It is promoted (rewriting `current.json`) only if its test IC is within
+  0.005 of the live version and beats the random-walk and equal-weight baselines. The
+  Models page lists versions; **Roll back** (or `POST /api/ml/rollback {"version": ...}`)
+  switches the served version and clears cached predictions. Pre-versioning artifacts are
+  available as `legacy`.
+- Each served forecast is logged to `prediction_log`. A weekday job (17:30 ET) fills
+  realized returns and computes live IC (with a 90% lower bound), hit rate, interval
+  coverage and feature drift (PSI). Training is re-queued automatically when the IC bound
+  stays below 0 for 3 checks or PSI > 0.25, with a 3-day cooldown.
 - Usage guidance for forecasts, models, live data, and service commands is built
   into the Guides tab.
+
+## Desktop app (Electron)
+
+```bash
+(cd desktop && npm install)
+(cd desktop && npm run dev)          # uses backend/.venv and frontend/dist from this repo
+./scripts/build-desktop.sh           # PyInstaller backend + unsigned .dmg / NSIS installer
+```
+
+The shell starts the API and ML worker on free local ports (reused across launches),
+restarts them if they crash, and shows status in the tray. Use the ticker page's
+"Open in new window" button for detached chromeless ticker windows; they share login
+and logout with the main window. Packaged builds keep data in the app's userData
+folder and read API keys from `<userData>/alphascope.env` (same keys as `.env`).
+Logs are in `<userData>/logs`. Builds are unsigned (macOS: right-click → Open the first time).
 
 ## Development
 
 ```bash
-(cd frontend && npm run typecheck && npm run build)
+(cd frontend && npx tsc --noEmit -p tsconfig.app.json && npm test && npm run build)
 (cd backend && .venv/bin/python -m pytest -q)
+(cd desktop && npm run typecheck)
 ```
 
 The chart and UI use Tailwind v4 theme tokens defined in `frontend/src/index.css`.

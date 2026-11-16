@@ -497,3 +497,192 @@ async def fetch_8k_filings(
         rows = rows[:limit]
     rows.reverse()
     return rows
+
+
+async def list_filings(
+    symbol: str,
+    limit: int = 20,
+    form: str | None = None,
+) -> list[dict[str, Any]]:
+    """Return recent SEC filings for a symbol from the submissions endpoint."""
+    payload = await submissions_for(symbol)
+    if not payload:
+        return []
+    cik = await cik_for(symbol)
+    if cik is None:
+        return []
+
+    filings: list[dict[str, Any]] = []
+    seen: set[str] = set()
+
+    blocks = _submission_blocks(payload)
+    for block in blocks:
+        forms = block.get("form") or []
+        for index, filing_form in enumerate(forms):
+            # "10-K" also matches amendments such as "10-K/A".
+            if form and str(filing_form) != form and not str(filing_form).startswith(f"{form}/"):
+                continue
+            accession = str(_row_value(block, "accessionNumber", index, "") or "")
+            if not accession or accession in seen:
+                continue
+            seen.add(accession)
+            filing_date = str(_row_value(block, "filingDate", index, "") or "")
+            report_date = str(_row_value(block, "reportDate", index, "") or "")
+            primary_doc = str(_row_value(block, "primaryDocument", index, "") or "")
+            description = str(_row_value(block, "primaryDocDescription", index, "") or "")
+            accession_clean = accession.replace("-", "")
+            if primary_doc:
+                doc_url = FILING_DOC_URL.format(cik=cik, accession=accession_clean, document=primary_doc)
+            else:
+                doc_url = FILING_INDEX_URL.format(cik=cik, accession=accession_clean)
+            filings.append({
+                "form": str(filing_form),
+                "filingDate": filing_date,
+                "reportDate": report_date,
+                "primaryDocument": primary_doc,
+                "description": description,
+                "url": doc_url,
+                "accessionNumber": accession,
+            })
+            if len(filings) >= limit:
+                break
+        if len(filings) >= limit:
+            break
+
+    return filings
+
+
+# ---------------------------------------------------------------- EDGAR full-text search
+
+EFTS_URL = "https://efts.sec.gov/LATEST/search-index"
+EFTS_PAGE_SIZE = 100  # EFTS returns at most 100 hits per request
+
+
+async def _efts_request(params: dict[str, str]) -> dict[str, Any]:
+    """Raw EDGAR full-text search call. Raises on HTTP/JSON errors."""
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(20.0, connect=10.0),
+        headers=HEADERS,
+        follow_redirects=True,
+    ) as client:
+        response = await client.get(EFTS_URL, params=params)
+        response.raise_for_status()
+        return response.json()
+
+
+def _efts_company(display_name: str) -> tuple[str, str]:
+    """'Apple Inc.  (AAPL)  (CIK 0000320193)' -> ('Apple Inc.', 'AAPL')."""
+    import re  # noqa: PLC0415
+
+    text = re.sub(r"\s*\(CIK\s*\d+\)\s*$", "", display_name or "").strip()
+    match = re.search(r"\s*\(([A-Z0-9.\-, ]+)\)\s*$", text)
+    ticker = ""
+    if match:
+        ticker = match.group(1).split(",")[0].strip()
+        text = text[: match.start()].strip()
+    return text, ticker
+
+
+def _efts_hit(hit: dict[str, Any]) -> dict[str, Any] | None:
+    source = hit.get("_source") or {}
+    hit_id = str(hit.get("_id") or "")
+    adsh = str(source.get("adsh") or hit_id.split(":", 1)[0])
+    filename = hit_id.split(":", 1)[1] if ":" in hit_id else ""
+    ciks = source.get("ciks") or []
+    try:
+        cik = int(str(ciks[0])) if ciks else None
+    except ValueError:
+        cik = None
+    if not adsh or cik is None:
+        return None
+    adsh_clean = adsh.replace("-", "")
+    if filename:
+        url = FILING_DOC_URL.format(cik=cik, accession=adsh_clean, document=filename)
+    else:
+        url = FILING_INDEX_URL.format(cik=cik, accession=adsh_clean)
+    names = source.get("display_names") or []
+    company, ticker = _efts_company(str(names[0])) if names else ("", "")
+    root_forms = source.get("root_forms") or []
+    snippet = None
+    highlight = hit.get("highlight") or {}
+    if isinstance(highlight, dict):
+        fragments = [frag for values in highlight.values() for frag in (values or [])]
+        snippet = " … ".join(str(f) for f in fragments[:2]) or None
+    return {
+        "form": str(source.get("form") or (root_forms[0] if root_forms else "")),
+        "root_form": str(root_forms[0]) if root_forms else "",
+        "filed": str(source.get("file_date") or ""),
+        "period_ending": source.get("period_ending") or None,
+        "company": company,
+        "ticker": ticker,
+        "cik": cik,
+        "accession": adsh,
+        "file_type": str(source.get("file_type") or ""),
+        "description": str(source.get("file_description") or ""),
+        "url": url,
+        "snippet": snippet,
+    }
+
+
+async def full_text_search(
+    query: str,
+    forms: list[str] | str | None = None,
+    start: str | date | None = None,
+    end: str | date | None = None,
+    ciks: list[int | str] | int | str | None = None,
+    limit: int = 20,
+) -> dict[str, Any]:
+    """Search EDGAR full text (filings since 2001) via efts.sec.gov."""
+    query = (query or "").strip()
+    result: dict[str, Any] = {"query": query, "hits": [], "total": 0}
+    if not query:
+        result["error"] = "empty query"
+        return result
+    limit = max(1, min(int(limit or 20), EFTS_PAGE_SIZE))
+
+    if isinstance(forms, str):
+        forms = [forms]
+    form_list = sorted({f.strip().upper() for f in (forms or []) if f and f.strip()})
+    if ciks is not None and not isinstance(ciks, (list, tuple, set)):
+        ciks = [ciks]
+    cik_list = sorted({f"{int(str(c)):010d}" for c in (ciks or []) if str(c).strip().isdigit()})
+    start_s = start.isoformat() if isinstance(start, date) else (start or None)
+    end_s = end.isoformat() if isinstance(end, date) else (end or None)
+
+    params: dict[str, str] = {"q": query}
+    if form_list:
+        params["forms"] = ",".join(form_list)
+    if cik_list:
+        params["ciks"] = ",".join(cik_list)
+    if start_s or end_s:
+        params["dateRange"] = "custom"
+        params["startdt"] = start_s or "2001-01-01"
+        params["enddt"] = end_s or date.today().isoformat()
+
+    key = "sec:efts:" + "&".join(f"{k}={v}" for k, v in sorted(params.items())) + f"#{limit}"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+
+    try:
+        payload = await _efts_request(params)
+    except Exception as exc:
+        log.warning("EDGAR full-text search failed: %s", exc)
+        result["error"] = f"EDGAR full-text search failed: {exc.__class__.__name__}"
+        return result
+
+    hits_block = (payload or {}).get("hits") or {}
+    total = hits_block.get("total")
+    if isinstance(total, dict):
+        total = total.get("value")
+    hits = []
+    for hit in hits_block.get("hits") or []:
+        mapped = _efts_hit(hit)
+        if mapped:
+            hits.append(mapped)
+        if len(hits) >= limit:
+            break
+    result["hits"] = hits
+    result["total"] = int(total) if isinstance(total, (int, float)) else len(hits)
+    cache.set(key, result, ttl=3_600)
+    return result

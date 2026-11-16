@@ -3,19 +3,25 @@ import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import { useEarnings, useFundamentals, useRefreshFundamentals } from "@/api/queries";
 import { fmtCompact, fmtDate, fmtDateTime, fmtPct, fmtPrice, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { InfoTip, type InfoTipProps } from "@/components/ui/InfoTip";
 
 function Row({
   label,
   value,
   tone,
+  info,
 }: {
   label: string;
   value: string;
   tone?: "mint" | "rose" | "neutral";
+  info?: InfoTipProps;
 }) {
   return (
     <div className="flex items-center justify-between gap-2 py-1.5">
-      <span className="text-[11px] text-mist-500">{label}</span>
+      <span className="flex min-w-0 items-center gap-1 text-[11px] text-mist-500">
+        <span className="truncate">{label}</span>
+        {info && <InfoTip size={10.5} {...info} />}
+      </span>
       <span
         className={cn(
           "num text-[11.5px] font-medium",
@@ -75,6 +81,16 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
       ? ((Number(data.target_mean) / livePrice - 1) * 100)
       : null;
 
+  const pe = data?.pe_ttm != null ? Number(data.pe_ttm) : null;
+  const fpe = data?.forward_pe != null ? Number(data.forward_pe) : null;
+  const beta = data?.beta != null ? Number(data.beta) : null;
+  const peg = data?.peg != null ? Number(data.peg) : null;
+  const pctField = (v: unknown) => (v == null ? null : Number(v) * 100);
+  const roe = pctField(data?.roe);
+  const fcfYield = pctField(data?.fcf_yield);
+  const divYield = pctField(data?.dividend_yield);
+  const currentRatio = data?.current_ratio != null ? Number(data.current_ratio) : null;
+
   return (
     <div className="panel p-4">
       {/* Header */}
@@ -117,14 +133,53 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
       {/* Core valuation — always visible */}
       <div className="mt-2 divide-y divide-white/[0.04]">
         <SectionLabel>Valuation</SectionLabel>
-        <Row label="Market cap"       value={fmtCompact(Number(data?.market_cap) || null)} />
-        <Row label="Enterprise value" value={fmtCompact(Number(data?.enterprise_value) || null)} />
-        <Row label="P/E (TTM)"        value={fmtMult(data?.pe_ttm)} />
-        <Row label="Fwd P/E"          value={fmtMult(data?.forward_pe)} />
-        <Row label="P/B"              value={fmtMult(data?.pb)} />
-        <Row label="P/S"              value={fmtMult(data?.ps)} />
-        <Row label="PEG ratio"        value={fmtMult(data?.peg)} />
-        <Row label="EPS (TTM)"        value={data?.eps_ttm ? `$${fmt(data.eps_ttm)}` : "—"} />
+        <Row label="Market cap"       value={fmtCompact(Number(data?.market_cap) || null)} info={{ term: "market_cap" }} />
+        <Row label="Enterprise value" value={fmtCompact(Number(data?.enterprise_value) || null)} info={{ term: "enterprise_value" }} />
+        <Row
+          label="P/E (TTM)"
+          value={fmtMult(data?.pe_ttm)}
+          info={{
+            term: "pe",
+            current:
+              pe == null
+                ? undefined
+                : pe <= 0
+                  ? "Earnings are negative, so P/E is not meaningful. P/S or EV/EBITDA are better gauges here."
+                  : `Investors pay $${pe.toFixed(1)} per $1 of the last year's earnings. Compare with sector peers in the Peers tab.`,
+          }}
+        />
+        <Row
+          label="Fwd P/E"
+          value={fmtMult(data?.forward_pe)}
+          info={{
+            term: "pe",
+            title: "Forward P/E",
+            current:
+              pe != null && fpe != null && pe > 0 && fpe > 0
+                ? fpe < pe
+                  ? `Forward ${fpe.toFixed(1)}× is below trailing ${pe.toFixed(1)}×: analysts expect earnings to grow.`
+                  : `Forward ${fpe.toFixed(1)}× is above trailing ${pe.toFixed(1)}×: analysts expect earnings to shrink.`
+                : undefined,
+          }}
+        />
+        <Row label="P/B"              value={fmtMult(data?.pb)} info={{ term: "pb" }} />
+        <Row label="P/S"              value={fmtMult(data?.ps)} info={{ term: "ps" }} />
+        <Row
+          label="PEG ratio"
+          value={fmtMult(data?.peg)}
+          info={{
+            term: "peg",
+            current:
+              peg == null || peg <= 0
+                ? undefined
+                : peg < 1
+                  ? `${peg.toFixed(2)}: P/E is low relative to expected growth.`
+                  : peg > 2
+                    ? `${peg.toFixed(2)}: P/E is high relative to expected growth.`
+                    : `${peg.toFixed(2)}: P/E is roughly in line with expected growth.`,
+          }}
+        />
+        <Row label="EPS (TTM)"        value={data?.eps_ttm ? `$${fmt(data.eps_ttm)}` : "—"} info={{ term: "eps" }} />
         <Row label="Fwd EPS"          value={data?.eps_forward ? `$${fmt(data.eps_forward)}` : "—"} />
 
         <SectionLabel>Analyst</SectionLabel>
@@ -132,6 +187,15 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
           label="Target (mean)"
           value={data?.target_mean ? `$${fmt(data.target_mean)}` : "—"}
           tone={upside != null ? (upside >= 0 ? "mint" : "rose") : "neutral"}
+          info={{
+            term: "analyst_target",
+            current:
+              upside != null
+                ? `The average target is ${Math.abs(upside).toFixed(1)}% ${upside >= 0 ? "above" : "below"} the current price${
+                    data?.analyst_count != null ? `, from ${data.analyst_count} analysts` : ""
+                  }.`
+                : undefined,
+          }}
         />
         {upside != null && (
           <Row label="Upside"       value={fmtPct(upside)}         tone={upside >= 0 ? "mint" : "rose"} />
@@ -145,11 +209,11 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
         <SectionLabel>Income</SectionLabel>
         <Row label="Revenue (TTM)"   value={fmtCompact(Number(data?.revenue_ttm) || null)} />
         <Row label="Net income"      value={fmtCompact(Number(data?.net_income) || null)} />
-        <Row label="Rev growth"      value={fmtPctField(data?.revenue_growth)}    tone={tone(data?.revenue_growth)} />
-        <Row label="Earnings growth" value={fmtPctField(data?.earnings_growth)}   tone={tone(data?.earnings_growth)} />
-        <Row label="Gross margin"    value={fmtPctField(data?.gross_margin)} />
-        <Row label="Op margin"       value={fmtPctField(data?.operating_margin)}  tone={tone(data?.operating_margin)} />
-        <Row label="Net margin"      value={fmtPctField(data?.profit_margin)}     tone={tone(data?.profit_margin)} />
+        <Row label="Rev growth"      value={fmtPctField(data?.revenue_growth)}    tone={tone(data?.revenue_growth)} info={{ term: "growth" }} />
+        <Row label="Earnings growth" value={fmtPctField(data?.earnings_growth)}   tone={tone(data?.earnings_growth)} info={{ term: "growth" }} />
+        <Row label="Gross margin"    value={fmtPctField(data?.gross_margin)} info={{ term: "margins" }} />
+        <Row label="Op margin"       value={fmtPctField(data?.operating_margin)}  tone={tone(data?.operating_margin)} info={{ term: "margins" }} />
+        <Row label="Net margin"      value={fmtPctField(data?.profit_margin)}     tone={tone(data?.profit_margin)} info={{ term: "margins" }} />
 
         {/* Expandable: balance sheet, returns, share stats */}
         {expanded && (
@@ -159,14 +223,50 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
             <Row label="Total cash"     value={fmtCompact(Number(data?.total_cash) || null)} />
             <Row label="Total equity"   value={fmtCompact(Number(data?.total_equity) || null)} />
             <Row label="Book value/sh"  value={data?.book_value ? `$${fmt(data.book_value)}` : "—"} />
-            <Row label="Debt / Equity"  value={fmt(data?.debt_to_equity, 2, "×")} />
-            <Row label="Current ratio"  value={fmt(data?.current_ratio)} />
+            <Row label="Debt / Equity"  value={fmt(data?.debt_to_equity, 2, "×")} info={{ term: "debt_equity" }} />
+            <Row
+              label="Current ratio"
+              value={fmt(data?.current_ratio)}
+              info={{
+                term: "current_ratio",
+                current:
+                  currentRatio == null
+                    ? undefined
+                    : currentRatio < 1
+                      ? `${currentRatio.toFixed(2)}: short-term liabilities exceed short-term assets.`
+                      : `${currentRatio.toFixed(2)}: short-term assets cover short-term liabilities.`,
+              }}
+            />
 
             <SectionLabel>Returns &amp; FCF</SectionLabel>
-            <Row label="ROE"       value={fmtPctField(data?.roe)}       tone={tone(data?.roe)} />
-            <Row label="ROA"       value={fmtPctField(data?.roa)}       tone={tone(data?.roa)} />
+            <Row
+              label="ROE"
+              value={fmtPctField(data?.roe)}
+              tone={tone(data?.roe)}
+              info={{
+                term: "roe",
+                current:
+                  roe == null
+                    ? undefined
+                    : `${roe.toFixed(1)}%: ${roe >= 15 ? "strong" : roe >= 8 ? "moderate" : roe >= 0 ? "weak" : "negative"} return on equity.`,
+              }}
+            />
+            <Row label="ROA"       value={fmtPctField(data?.roa)}       tone={tone(data?.roa)} info={{ term: "roa" }} />
             <Row label="Free cash" value={fmtCompact(Number(data?.free_cashflow) || null)} />
-            <Row label="FCF yield" value={fmtPctField(data?.fcf_yield)} tone={tone(data?.fcf_yield)} />
+            <Row
+              label="FCF yield"
+              value={fmtPctField(data?.fcf_yield)}
+              tone={tone(data?.fcf_yield)}
+              info={{
+                term: "fcf_yield",
+                current:
+                  fcfYield == null
+                    ? undefined
+                    : fcfYield < 0
+                      ? `${fcfYield.toFixed(1)}%: the company is burning cash.`
+                      : `${fcfYield.toFixed(1)}% of the market cap is generated as free cash flow per year.`,
+              }}
+            />
 
             <SectionLabel>Share Stats</SectionLabel>
             <Row label="Shares out"      value={fmtCompact(Number(data?.shares_outstanding) || null)} />
@@ -180,8 +280,27 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
                 tone={livePrice >= Number(data.fifty_two_week_high) ? "mint" : "rose"}
               />
             )}
-            <Row label="Beta"            value={fmt(data?.beta)} />
-            <Row label="Div yield"       value={fmtPctField(data?.dividend_yield)} />
+            <Row
+              label="Beta"
+              value={fmt(data?.beta)}
+              info={{
+                term: "beta",
+                current:
+                  beta == null
+                    ? undefined
+                    : `${beta.toFixed(2)}: has tended to move about ${beta.toFixed(1)}% for each 1% market move${
+                        beta > 1.2 ? " (more volatile than the market)." : beta < 0.8 ? " (less volatile than the market)." : "."
+                      }`,
+              }}
+            />
+            <Row
+              label="Div yield"
+              value={fmtPctField(data?.dividend_yield)}
+              info={{
+                term: "dividend_yield",
+                current: divYield != null && divYield > 0 ? `Pays about $${divYield.toFixed(2)} a year per $100 invested.` : undefined,
+              }}
+            />
             {data?.employees != null && (
               <Row label="Employees"     value={fmtCompact(data.employees)} />
             )}

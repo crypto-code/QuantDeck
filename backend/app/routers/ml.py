@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 
 import httpx
@@ -14,7 +15,7 @@ from app.config import settings
 from app.db import get_session
 from app.deps import get_current_user
 from app.models import ModelRun, TrainingJob, User
-from app.utils import iso
+from app.utils import iso, utcnow
 
 router = APIRouter(prefix="/api/ml", tags=["ml"])
 
@@ -30,6 +31,7 @@ class TrainRequest(BaseModel):
     target: Literal["absolute", "rank", "excess"] = "absolute"
     include_torch: bool | None = None
     device: str = "auto"
+    tune_hyperparams: bool = False
 
 
 class PredictRequest(BaseModel):
@@ -38,14 +40,50 @@ class PredictRequest(BaseModel):
     force: bool = False
 
 
+# Last good worker health, so a slow/briefly unreachable worker doesn't blank the device info.
+_last_health: dict = {}
+
+ACTIVE_STATUSES = ("queued", "pending", "running")
+
+
+async def _active_job(session: AsyncSession) -> TrainingJob | None:
+    return (
+        await session.execute(
+            select(TrainingJob)
+            .where(TrainingJob.status.in_(ACTIVE_STATUSES))
+            .order_by(TrainingJob.created_at.desc())
+            .limit(1)
+        )
+    ).scalars().first()
+
+
 @router.get("/health")
-async def worker_health(user: User = Depends(get_current_user)) -> dict:
+async def worker_health(
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> dict:
     try:
         async with httpx.AsyncClient(timeout=8.0) as client:
             resp = await client.get(f"{settings.ml_worker_url}/health")
-            return {"online": resp.status_code == 200, **resp.json()}
+            payload = {"online": resp.status_code == 200, "state": "online", **resp.json()}
+            if payload.get("training"):
+                payload["state"] = "training"
+            if payload["online"]:
+                _last_health.clear()
+                _last_health.update(payload)
+                _last_health["checked_at"] = iso(utcnow())
+            return payload
     except Exception as exc:
-        return {"online": False, "error": str(exc)}
+        active = await _active_job(session)
+        return {
+            **{k: v for k, v in _last_health.items() if k in ("device", "model_dir", "model_version", "checked_at")},
+            "online": False,
+            # A running job means the worker is alive but saturated, not down.
+            "state": "busy" if active is not None and active.status == "running" else "offline",
+            "training": active is not None,
+            "stale": bool(_last_health),
+            "error": str(exc) or exc.__class__.__name__,
+        }
 
 
 @router.post("/train", status_code=202)
@@ -65,6 +103,70 @@ async def start_training(
         raise HTTPException(status_code=503, detail=f"ML worker offline: {exc}") from exc
 
 
+def _duration(row: TrainingJob) -> float | None:
+    if row.started_at and row.finished_at:
+        return (row.finished_at - row.started_at).total_seconds()
+    return None
+
+
+def _run_signature(row: TrainingJob) -> tuple:
+    params = row.params_json or {}
+    return (row.preset, tuple(sorted(params.get("horizons") or [])), bool(params.get("symbols")))
+
+
+async def _history(session: AsyncSession, rows: list[TrainingJob]) -> dict[tuple, list[float]]:
+    """Durations of recent successful runs, keyed by (preset, horizons, custom symbols)."""
+    if not any(r.status in ACTIVE_STATUSES for r in rows):
+        return {}
+    done = list(
+        (
+            await session.execute(
+                select(TrainingJob)
+                .where(TrainingJob.status == "done")
+                .order_by(TrainingJob.finished_at.desc())
+                .limit(50)
+            )
+        ).scalars()
+    )
+    history: dict[tuple, list[float]] = {}
+    for row in done:
+        duration = _duration(row)
+        if duration:
+            history.setdefault(_run_signature(row), []).append(duration)
+    return history
+
+
+def _job_payload(row: TrainingJob, history: dict[tuple, list[float]], *, params: bool = False) -> dict:
+    from app.ml.eta import estimate_eta
+
+    payload = {
+        "id": row.id,
+        "kind": row.kind,
+        "preset": row.preset,
+        "status": row.status,
+        "progress": row.progress,
+        "message": row.message,
+        "device": row.device,
+        "horizons": (row.params_json or {}).get("horizons") or [],
+        "created_at": iso(row.created_at),
+        "started_at": iso(row.started_at),
+        "finished_at": iso(row.finished_at),
+        "elapsed_seconds": None,
+        "eta_seconds": None,
+        "expected_total_seconds": None,
+        "eta_basis": None,
+    }
+    if params:
+        payload["params"] = row.params_json
+    if row.status in ACTIVE_STATUSES:
+        elapsed = (utcnow() - row.started_at).total_seconds() if row.started_at else 0.0
+        payload["elapsed_seconds"] = round(elapsed)
+        payload.update(estimate_eta(row.progress, elapsed, history.get(_run_signature(row))))
+    elif (duration := _duration(row)) is not None:
+        payload["elapsed_seconds"] = round(duration)
+    return payload
+
+
 @router.get("/jobs")
 async def list_jobs(
     limit: int = 25,
@@ -78,23 +180,8 @@ async def list_jobs(
             )
         ).scalars()
     )
-    return {
-        "items": [
-            {
-                "id": row.id,
-                "kind": row.kind,
-                "preset": row.preset,
-                "status": row.status,
-                "progress": row.progress,
-                "message": row.message,
-                "device": row.device,
-                "created_at": iso(row.created_at),
-                "started_at": iso(row.started_at),
-                "finished_at": iso(row.finished_at),
-            }
-            for row in rows
-        ]
-    }
+    history = await _history(session, rows)
+    return {"items": [_job_payload(row, history) for row in rows]}
 
 
 @router.get("/jobs/{job_id}")
@@ -106,25 +193,16 @@ async def job(
     row = await session.get(TrainingJob, job_id)
     if row is None:
         raise HTTPException(status_code=404, detail="Job not found")
-    return {
-        "id": row.id,
-        "kind": row.kind,
-        "preset": row.preset,
-        "status": row.status,
-        "progress": row.progress,
-        "message": row.message,
-        "device": row.device,
-        "params": row.params_json,
-        "created_at": iso(row.created_at),
-        "started_at": iso(row.started_at),
-        "finished_at": iso(row.finished_at),
-    }
+    return _job_payload(row, await _history(session, [row]), params=True)
 
 
 @router.get("/ensembles")
 async def list_ensembles(user: User = Depends(get_current_user)) -> dict:
     items = []
-    for path in sorted(settings.model_dir.glob("ensemble_h*.json")):
+    from app.ml import registry
+
+    root = await asyncio.to_thread(registry.artifact_root)
+    for path in sorted(root.glob("ensemble_h*.json")):
         try:
             payload = json.loads(path.read_text())
         except Exception:
@@ -183,3 +261,91 @@ async def predict(
         raise
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"ML worker offline: {exc}") from exc
+
+
+@router.get("/monitoring")
+async def model_monitoring(session: AsyncSession = Depends(get_session)) -> dict:
+    """Rolling IC and degradation status per horizon.
+
+    ``source`` is "live" once ≥30 logged predictions have realized (PredictionLog), otherwise
+    "backtest" (test-slice stats from the ensemble json). Extra fields: n, ic_lower, coverage, psi.
+    """
+    from app.ml.monitoring import monitoring_report
+
+    horizons_data = await monitoring_report(session)
+    any_degraded = any(bool(h.get("degraded")) for h in horizons_data)
+    return {
+        "status": "degraded" if any_degraded else "ok",
+        "horizons": horizons_data,
+    }
+
+
+class RollbackRequest(BaseModel):
+    version: str | None = None
+
+
+def _worker_unreachable(exc: Exception) -> bool:
+    return isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout))
+
+
+@router.get("/versions")
+async def list_versions(user: User = Depends(get_current_user)) -> dict:
+    """Model versions on disk plus the current/previous pointers (worker view; local fallback)."""
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.get(f"{settings.ml_worker_url}/versions")
+            if resp.status_code >= 400:
+                raise HTTPException(status_code=resp.status_code, detail=resp.text)
+            return resp.json()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        if not _worker_unreachable(exc):
+            raise HTTPException(status_code=503, detail=f"ML worker error: {exc}") from exc
+    from app.ml import registry
+
+    payload = await asyncio.to_thread(registry.list_versions)
+    payload["worker_online"] = False
+    return payload
+
+
+@router.post("/rollback")
+async def rollback(
+    payload: RollbackRequest | None = None,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Point the live model at ``version`` (default: the previous one) and drop cached predictions."""
+    from sqlalchemy import delete
+
+    from app.models import PredictionCache
+
+    body = {"version": payload.version if payload else None}
+    result: dict | None = None
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            resp = await client.post(f"{settings.ml_worker_url}/rollback", json=body)
+            if resp.status_code >= 400:
+                raise HTTPException(status_code=resp.status_code, detail=resp.text)
+            result = resp.json()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        if not _worker_unreachable(exc):
+            raise HTTPException(status_code=503, detail=f"ML worker error: {exc}") from exc
+    if result is None:
+        # Worker offline: switch the pointer on disk; the worker re-resolves current.json on next load.
+        from app.ml import registry
+
+        try:
+            result = await asyncio.to_thread(registry.rollback, body["version"])
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        result["worker_online"] = False
+    else:
+        from app.ml import registry
+
+        registry.clear_cache()
+    await session.execute(delete(PredictionCache))
+    await session.commit()
+    return result

@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { useSignals } from "@/api/queries";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/InfoTip";
 
 function fmt2(v: number) {
   return v > 0 ? `+${v.toFixed(2)}` : v.toFixed(2);
@@ -52,7 +53,15 @@ export function SignalChart({ symbol, days = 90 }: { symbol: string; days?: numb
   return (
     <div className="panel p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-display text-[13px] font-semibold text-mist-100">Sentiment signals</h3>
+        <h3 className="flex items-center gap-1.5 font-display text-[13px] font-semibold text-mist-100">
+          Sentiment signals
+          <InfoTip
+            term="news_pulse"
+            current={`Latest: sentiment ${fmt2(latest.sent)}, pulse ${fmt2(latest.pulse)} from ${latest.count} article${
+              latest.count === 1 ? "" : "s"
+            } that day.${Math.abs(latest.pulse) > 1.5 ? " Pulse is unusually strong." : ""}`}
+          />
+        </h3>
         <div className="flex items-center gap-3 text-[9px] text-mist-500">
           <span className="flex items-center gap-1">
             <span className="inline-block h-1.5 w-3 rounded-full bg-sky-400/70" />

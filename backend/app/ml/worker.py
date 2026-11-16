@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import logging
+import multiprocessing as mp
 import threading
 from datetime import datetime
 from typing import Literal, Any
@@ -14,7 +16,7 @@ from app.db import SessionLocal, init_db
 from app.ml import registry
 from app.ml.device import configure_threads, device_report, warmup
 from app.ml.predictor import predict_symbol
-from app.ml.train import run_training_sync
+from app.ml.train import mark_job_failed_sync, train_process_entry
 from app.models import ModelRun, TrainingJob
 from app.utils import iso, utcnow
 
@@ -22,8 +24,16 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("alphascope.ml")
 
 app = FastAPI(title="AlphaScope ML Worker", version="1.0")
-_train_lock = threading.Lock()
-_train_thread: threading.Thread | None = None
+_train_lock = asyncio.Lock()
+# Training runs in a child process: CPU-bound feature building and model fitting would
+# otherwise hold the GIL and starve this server's event loop (health checks time out and the
+# UI shows the worker as offline for the whole run).
+_train_proc: mp.process.BaseProcess | None = None
+_device_info: dict[str, Any] | None = None
+
+
+def _training_active() -> bool:
+    return bool(_train_proc is not None and _train_proc.is_alive())
 
 
 class PredictRequest(BaseModel):
@@ -45,6 +55,7 @@ class TrainRequest(BaseModel):
     include_torch: bool | None = None
     device: str = "auto"
     universe: str = "custom"
+    tune_hyperparams: bool = False
 
 
 @app.on_event("startup")
@@ -52,6 +63,7 @@ async def startup() -> None:
     settings.ensure_dirs()
     await init_db()
     configure_threads(4)
+    await _reconcile_stale_jobs()
 
     def _preload() -> None:
         for horizon in (1, 5, 10):
@@ -74,13 +86,47 @@ async def root() -> dict:
     return {"service": "alphascope-ml", "status": "ok"}
 
 
+@app.on_event("shutdown")
+async def shutdown() -> None:
+    proc = _train_proc
+    if proc is not None and proc.is_alive():
+        log.warning("Stopping training process %s for worker shutdown", proc.pid)
+        proc.terminate()
+        await asyncio.to_thread(proc.join, 10)
+        if proc.is_alive():
+            proc.kill()
+
+
+async def _reconcile_stale_jobs() -> None:
+    """Jobs left queued/running by a previous worker process can never finish: mark them."""
+    from sqlalchemy import update
+
+    async with SessionLocal() as session:
+        result = await session.execute(
+            update(TrainingJob)
+            .where(TrainingJob.status.in_(("queued", "running", "pending")))
+            .values(status="failed", message="Interrupted: the ML worker restarted during training", finished_at=utcnow())
+        )
+        await session.commit()
+        if result.rowcount:
+            log.warning("Marked %s interrupted training job(s) as failed", result.rowcount)
+
+
+def _device() -> dict[str, Any]:
+    global _device_info
+    if _device_info is None:
+        _device_info = device_report()
+    return _device_info
+
+
 @app.get("/health")
 async def health() -> dict:
     return {
         "status": "ok",
-        "device": device_report(),
-        "training": bool(_train_thread and _train_thread.is_alive()),
+        "device": _device(),
+        "training": _training_active(),
         "model_dir": str(settings.model_dir),
+        "model_version": registry.active_version(),
         "time": iso(utcnow()),
     }
 
@@ -100,34 +146,41 @@ async def predict(payload: PredictRequest) -> dict:
 
 @app.post("/train", status_code=202)
 async def train(payload: TrainRequest) -> dict:
-    global _train_thread
-    if _train_thread and _train_thread.is_alive():
-        raise HTTPException(status_code=409, detail="A training job is already running")
-    job = TrainingJob(
-        kind="train",
-        preset=payload.preset,
-        params_json=payload.model_dump(),
-        status="queued",
-        message="Queued",
-        created_at=utcnow(),
-    )
-    async with SessionLocal() as session:
-        session.add(job)
-        await session.commit()
-        await session.refresh(job)
-    job_id = job.id
+    global _train_proc
+    async with _train_lock:
+        if _training_active():
+            raise HTTPException(status_code=409, detail="A training job is already running")
+        job = TrainingJob(
+            kind="train",
+            preset=payload.preset,
+            params_json=payload.model_dump(),
+            status="queued",
+            message="Queued",
+            created_at=utcnow(),
+        )
+        async with SessionLocal() as session:
+            session.add(job)
+            await session.commit()
+            await session.refresh(job)
+        job_id = job.id
+        proc = mp.get_context("spawn").Process(
+            target=train_process_entry,
+            args=(job_id, payload.model_dump()),
+            name=f"train-{job_id[:8]}",
+            # Not daemonic: joblib/loky inside training may need to start worker processes.
+            daemon=False,
+        )
+        proc.start()
+        _train_proc = proc
 
-    def _run() -> None:
-        with _train_lock:
-            try:
-                run_training_sync(job_id, payload.model_dump())
-            except Exception as exc:  # pragma: no cover
-                log.exception("Training job %s failed", job_id)
-            finally:
-                registry.clear_cache()
+    def _watch() -> None:
+        proc.join()
+        registry.clear_cache()
+        if proc.exitcode != 0:
+            log.error("Training process for job %s exited with code %s", job_id, proc.exitcode)
+            mark_job_failed_sync(job_id, f"Training process exited unexpectedly (code {proc.exitcode})")
 
-    _train_thread = threading.Thread(target=_run, name=f"train-{job_id}", daemon=True)
-    _train_thread.start()
+    threading.Thread(target=_watch, name=f"train-watch-{job_id[:8]}", daemon=True).start()
     return {"job_id": job_id, "status": "queued"}
 
 
@@ -149,6 +202,40 @@ async def job_status(job_id: str) -> dict:
             "started_at": iso(job.started_at),
             "finished_at": iso(job.finished_at),
         }
+
+
+class RollbackRequest(BaseModel):
+    version: str | None = None
+
+
+@app.get("/versions")
+async def versions() -> dict:
+    import asyncio
+
+    payload = await asyncio.to_thread(registry.list_versions)
+    payload["worker_online"] = True
+    return payload
+
+
+@app.post("/rollback")
+async def rollback(payload: RollbackRequest | None = None) -> dict:
+    import asyncio
+
+    from sqlalchemy import delete
+
+    from app.models import PredictionCache
+
+    if _training_active():
+        raise HTTPException(status_code=409, detail="A training job is running; retry when it finishes")
+    try:
+        result = await asyncio.to_thread(registry.rollback, payload.version if payload else None)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    async with SessionLocal() as session:
+        await session.execute(delete(PredictionCache))
+        await session.commit()
+    result["worker_online"] = True
+    return result
 
 
 @app.get("/models")

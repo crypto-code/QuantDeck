@@ -6,6 +6,9 @@ BACKEND="$ROOT/backend"
 FRONTEND="$ROOT/frontend"
 PYTHON="$BACKEND/.venv/bin/python"
 LOG_DIR="$ROOT/logs"
+API_PORT="${ALPHASCOPE_API_PORT:-8011}"
+WORKER_PORT="${ALPHASCOPE_WORKER_PORT:-8010}"
+export ALPHASCOPE_API_PORT="$API_PORT" ALPHASCOPE_WORKER_PORT="$WORKER_PORT"
 
 mkdir -p "$LOG_DIR"
 
@@ -19,7 +22,7 @@ if [[ ! -f "$FRONTEND/dist/index.html" ]]; then
   exit 1
 fi
 
-for port in 8010 8011; do
+for port in "$WORKER_PORT" "$API_PORT"; do
   for _ in $(seq 1 10); do
     if ! lsof -ti "tcp:$port" -sTCP:LISTEN >/dev/null 2>&1; then
       break
@@ -50,14 +53,14 @@ trap cleanup INT TERM EXIT
 echo "$(date '+%Y-%m-%d %H:%M:%S') starting ML worker" >> "$LOG_DIR/worker.log"
 (
   cd "$BACKEND"
-  exec "$PYTHON" -u -m app.ml.worker
+  exec "$PYTHON" -u -m app.cli worker
 ) >> "$LOG_DIR/worker.log" 2>&1 &
 ML_PID=$!
 
 echo "$(date '+%Y-%m-%d %H:%M:%S') starting API" >> "$LOG_DIR/api.log"
 (
   cd "$BACKEND"
-  exec "$PYTHON" -m uvicorn app.main:app --host 127.0.0.1 --port 8011
+  exec "$PYTHON" -u -m app.cli api
 ) >> "$LOG_DIR/api.log" 2>&1 &
 API_PID=$!
 

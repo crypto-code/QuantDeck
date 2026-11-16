@@ -11,6 +11,14 @@ log = logging.getLogger(__name__)
 
 DATA_BASE = "https://data.alpaca.markets"
 TRADING_BASE = "https://api.alpaca.markets"
+PAPER_TRADING_BASE = "https://paper-api.alpaca.markets"
+
+
+def trading_base() -> str:
+    """Paper keys (PK…) are rejected by the live trading host with 401."""
+    if settings.alpaca_trading_base:
+        return settings.alpaca_trading_base.rstrip("/")
+    return PAPER_TRADING_BASE if settings.alpaca_api_key_id.startswith("PK") else TRADING_BASE
 
 _client: httpx.AsyncClient | None = None
 
@@ -100,7 +108,7 @@ async def get_clock() -> dict[str, Any] | None:
     if not configured():
         return None
     try:
-        resp = await client().get(f"{TRADING_BASE}/v2/clock")
+        resp = await client().get(f"{trading_base()}/v2/clock")
         resp.raise_for_status()
         return resp.json()
     except Exception as exc:  # pragma: no cover
@@ -113,7 +121,7 @@ async def get_assets(asset_class: str = "us_equity") -> list[dict[str, Any]]:
         return []
     try:
         resp = await client().get(
-            f"{TRADING_BASE}/v2/assets",
+            f"{trading_base()}/v2/assets",
             params={"status": "active", "asset_class": asset_class},
         )
         resp.raise_for_status()
@@ -151,3 +159,12 @@ async def get_latest_trades(symbols: list[str]) -> dict[str, Any]:
     except Exception as exc:  # pragma: no cover
         log.debug("Alpaca latest trades failed: %s", exc)
         return {}
+
+
+async def get_positions() -> list[dict[str, Any]]:
+    """Open positions in the configured Alpaca (paper) account. Raises on HTTP/auth errors."""
+    if not configured():
+        raise RuntimeError("Alpaca keys are not configured")
+    resp = await client().get(f"{trading_base()}/v2/positions")
+    resp.raise_for_status()
+    return resp.json()

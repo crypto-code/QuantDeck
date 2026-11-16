@@ -3,6 +3,7 @@ import { CheckCircle2, Compass, Sparkles, TriangleAlert } from "lucide-react";
 import { useInsights } from "@/api/queries";
 import type { Insight } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/InfoTip";
 
 const COMPONENT_LABELS: Record<string, string> = {
   forecast: "Forecast",
@@ -64,7 +65,10 @@ export function InsightPanel({ symbol, enabled }: { symbol: string; enabled: boo
             <Sparkles className="h-3.5 w-3.5" />
           </span>
           <div>
-            <h3 className="font-display text-[13px] font-semibold text-mist-100">Signal synthesis</h3>
+            <h3 className="flex items-center gap-1.5 font-display text-[13px] font-semibold text-mist-100">
+              Signal synthesis
+              <InfoTip term="signal_synthesis" />
+            </h3>
             <p className="text-[10px] text-mist-500">Composite of forecast, trend, momentum & news</p>
           </div>
         </div>
@@ -74,8 +78,15 @@ export function InsightPanel({ symbol, enabled }: { symbol: string; enabled: boo
       <div className="space-y-4 p-4">
         <div>
           <div className="flex items-baseline justify-between">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
+            <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
               Composite score
+              <InfoTip
+                term="composite_score"
+                size={11}
+                current={`${score > 0 ? "+" : ""}${score.toFixed(3)} → ${insight.stance ?? "neutral"} (bullish above +0.22, bearish below −0.22). Confidence ${Math.round(
+                  (insight.confidence ?? 0) * 100,
+                )}% reflects how many components agree.`}
+              />
             </span>
             <span
               className={cn(
@@ -104,6 +115,10 @@ export function InsightPanel({ symbol, enabled }: { symbol: string; enabled: boo
 
         {insight.components && (
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+            <div className="col-span-2 -mb-1 flex items-center justify-between text-[9px] uppercase tracking-wider text-mist-500">
+              <span>Components (−1 to +1)</span>
+              <InfoTip term="signal_components" size={10} />
+            </div>
             {Object.entries(insight.components).map(([key, value]) => {
               const positive = value >= 0;
               return (

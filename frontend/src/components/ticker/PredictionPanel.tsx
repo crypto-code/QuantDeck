@@ -5,6 +5,8 @@ import { usePredictions } from "@/api/queries";
 import { SyncRing } from "@/components/sync/SyncRing";
 import { fmtDateTime, fmtPct, fmtPrice, featureLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { describeIc } from "@/lib/glossary";
 import type { Prediction } from "@/lib/types";
 
 const MODEL_LABELS: Record<string, string> = {
@@ -90,6 +92,13 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
   const validation = prediction?.ensemble?.validation;
   const test = prediction?.ensemble?.test;
   const hasEnsemble = Boolean(prediction?.ensemble);
+  const q10 = prediction ? (prediction.quantiles?.q10 ?? prediction.expected_return) * 100 : 0;
+  const q90 = prediction ? (prediction.quantiles?.q90 ?? prediction.expected_return) * 100 : 0;
+  const rangeRead = !prediction
+    ? undefined
+    : q10 < 0 && q90 > 0
+      ? `Range ${fmtPct(q10)} to ${fmtPct(q90)} straddles zero, so the direction is uncertain.`
+      : `Range ${fmtPct(q10)} to ${fmtPct(q90)} sits entirely ${q10 >= 0 ? "above" : "below"} zero.`;
 
   return (
     <div className="panel overflow-hidden">
@@ -99,12 +108,24 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
             <BrainCircuit className="h-3.5 w-3.5" />
           </span>
           <div>
-            <h3 className="font-display text-[13px] font-semibold text-mist-100">Forecast ensemble</h3>
+            <h3 className="flex items-center gap-1.5 font-display text-[13px] font-semibold text-mist-100">
+              Forecast ensemble
+              <InfoTip
+                term="forecast"
+                current={
+                  prediction
+                    ? `${fmtPct(returnPct)} expected over ${days} session${days === 1 ? "" : "s"}. ${rangeRead ?? ""}`
+                    : undefined
+                }
+              />
+            </h3>
             <p className="text-[10px] text-mist-500">
               {prediction?.model_version ? prediction.model_version : "Multi-model blend"}
             </p>
           </div>
         </div>
+        <div className="flex items-center gap-1.5">
+        <InfoTip term="horizon" size={11} />
         <div className="flex gap-0.5 rounded-lg border border-white/[0.07] p-0.5">
           {HORIZONS.map((horizon) => (
             <button
@@ -118,6 +139,7 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
               {horizon.label}
             </button>
           ))}
+        </div>
         </div>
       </div>
 
@@ -178,7 +200,20 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
               </div>
               <div className="flex flex-col items-center">
                 <SyncRing progress={prediction.confidence * 100} size={54} stroke={4} />
-                <span className="mt-1 text-[9px] uppercase tracking-wider text-mist-500">conf.</span>
+                <span className="mt-1 flex items-center gap-1 text-[9px] uppercase tracking-wider text-mist-500">
+                  conf.
+                  <InfoTip
+                    term="confidence"
+                    size={10}
+                    current={`${Math.round(prediction.confidence * 100)}%: ${
+                      prediction.confidence >= 0.66
+                        ? "relatively high agreement for this forecast."
+                        : prediction.confidence >= 0.45
+                          ? "moderate conviction."
+                          : "low conviction; treat the direction as tentative."
+                    }`}
+                  />
+                </span>
               </div>
             </div>
 
@@ -203,7 +238,10 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
                 <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
                   80% likely range
                 </p>
-                <span className="text-[9.5px] text-mist-500">model error band</span>
+                <span className="flex items-center gap-1 text-[9.5px] text-mist-500">
+                  model error band
+                  <InfoTip term="forecast_interval" size={11} current={rangeRead} />
+                </span>
               </div>
               <QuantileBar prediction={prediction} />
             </div>
@@ -214,7 +252,19 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
                     Model blend
                   </p>
-                  <span className="text-[9.5px] text-mist-500">weight · call</span>
+                  <span className="flex items-center gap-1 text-[9.5px] text-mist-500">
+                    weight · call
+                    <InfoTip
+                      term="model_blend"
+                      size={11}
+                      current={(() => {
+                        const ups = modelRows.filter((r) => r.value > 0).length;
+                        return `${ups} of ${modelRows.length} models expect a rise${
+                          ups === 0 || ups === modelRows.length ? ": the models agree on direction." : "."
+                        }`;
+                      })()}
+                    />
+                  </span>
                 </div>
                 <div className="space-y-1.5">
                   {modelRows.map((row) => (
@@ -247,9 +297,12 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
 
             {(prediction.drivers ?? []).length > 0 && (
               <div>
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
-                  Key drivers
-                </p>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
+                    Key drivers
+                  </p>
+                  <InfoTip term="drivers" size={11} />
+                </div>
                 <div className="space-y-1.5">
                   {prediction.drivers.slice(0, 5).map((driver) => {
                     const positive = driver.impact >= 0;
@@ -282,13 +335,19 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
             {hasEnsemble && (
               <div className="grid grid-cols-2 gap-2 rounded-lg border border-white/[0.06] bg-white/[0.015] px-3 py-2">
                 <div>
-                  <div className="text-[8.5px] uppercase tracking-wider text-mist-500">Validation IC</div>
+                  <div className="flex items-center gap-1 text-[8.5px] uppercase tracking-wider text-mist-500">
+                    Validation IC
+                    <InfoTip term="val_ic" size={10} current={describeIc(validation?.ic)} />
+                  </div>
                   <div className="num text-[11px] font-semibold text-mist-200">
                     {validation?.ic !== undefined ? validation.ic.toFixed(4) : "—"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-[8.5px] uppercase tracking-wider text-mist-500">Holdout IC</div>
+                  <div className="flex items-center gap-1 text-[8.5px] uppercase tracking-wider text-mist-500">
+                    Holdout IC
+                    <InfoTip term="test_ic" size={10} current={describeIc(test?.ic)} />
+                  </div>
                   <div
                     className={cn(
                       "num text-[11px] font-semibold",
@@ -302,6 +361,16 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
                   Selected by {prediction.ensemble?.selection ?? "validation"} · best torch:{" "}
                   {prediction.ensemble?.preferred_torch ?? "—"} · hit rate{" "}
                   {test?.hit !== undefined ? `${(test.hit * 100).toFixed(1)}%` : "—"}
+                  <InfoTip
+                    term="hit_rate"
+                    size={10}
+                    className="ml-1 align-middle"
+                    current={
+                      test?.hit !== undefined
+                        ? `${(test.hit * 100).toFixed(1)}% of holdout calls had the right direction (50% = coin flip).`
+                        : undefined
+                    }
+                  />
                 </div>
                 {(prediction.ensemble?.slices ?? []).length > 0 && (
                   <div className="col-span-2 flex flex-wrap gap-1 border-t border-white/[0.05] pt-1.5">

@@ -12,9 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.ml import registry
-from app.ml.features import FEATURE_COLUMNS, compute_features
+from app.ml import feature_pipeline
+from app.ml.features import MISSING_SUFFIX
 from app.models import PredictionCache
-from app.services import bars, signals
 from app.services.symbols import canonical
 from app.utils import iso, utcnow
 
@@ -78,14 +78,16 @@ def _arch_vector(featured: pd.DataFrame, meta: dict) -> np.ndarray | None:
     std = np.asarray(meta.get("std") or [], dtype=np.float32)
     if not cols or len(mean) != len(cols) or len(std) != len(cols):
         return None
-    frame = pd.DataFrame(index=featured.index)
+    # `featured` comes from feature_pipeline (already filled/clipped like training). Columns a
+    # model expects but the frame lacks are neutral: 0 for values, 1 ("missing") for flags.
+    values = np.empty((len(featured), len(cols)), dtype=np.float32)
     for index, column in enumerate(cols):
-        frame[column] = (
-            pd.to_numeric(featured[column], errors="coerce").fillna(0.0)
-            if column in featured.columns
-            else 0.0
-        )
-    values = frame.to_numpy(dtype=np.float32)
+        if column in featured.columns:
+            values[:, index] = pd.to_numeric(featured[column], errors="coerce").fillna(0.0).to_numpy(
+                dtype=np.float32
+            )
+        else:
+            values[:, index] = 1.0 if column.endswith(MISSING_SUFFIX) else 0.0
     std = np.where(std < 1e-6, 1.0, std)
     return np.clip((values - mean) / std, -8, 8)
 
@@ -302,14 +304,37 @@ def predict_arrays(
     }
 
 
-async def _load_featured(session: AsyncSession, symbol: str) -> pd.DataFrame:
-    symbol = canonical(symbol)
-    frame = await bars.load_daily_frame(session, symbol, years=6)
-    if frame.empty:
-        return pd.DataFrame()
-    spy = await bars.load_daily_frame(session, "SPY", years=6)
-    sig = await signals.load_signal_frame(session, symbol)
-    return compute_features(frame, spy_df=spy, signal_df=sig)
+MODEL_ARCHS = ("ridge", "lightgbm", "histgb", "extratrees", "patchtst", "moderntcn")
+
+
+def _model_feature_groups(horizon: int | None) -> set[str] | None:
+    """Extra-feature groups any saved model for `horizon` consumes (None horizon -> all)."""
+    if horizon is None:
+        return set(feature_pipeline.ALL_GROUPS)
+    columns: list[str] = []
+    for arch in MODEL_ARCHS:
+        try:
+            meta = registry.arch_meta(arch, int(horizon)) or {}
+        except Exception:  # pragma: no cover
+            meta = {}
+        columns.extend(meta.get("feature_cols") or [])
+    return feature_pipeline.groups_for_columns(columns)
+
+
+async def _load_featured(
+    session: AsyncSession,
+    symbol: str,
+    horizon: int | None = None,
+    groups: set[str] | None = None,
+) -> pd.DataFrame:
+    """Serve-time features via the same pipeline as training (dataset.build_panel).
+
+    Only extra blocks that a saved model actually uses are fetched (so no network for old
+    models); the extra columns + `_missing` flags are always present.
+    """
+    if groups is None:
+        groups = _model_feature_groups(horizon)
+    return await feature_pipeline.load_feature_frame(session, canonical(symbol), 6, groups=groups or set())
 
 
 async def predict_symbol(
@@ -336,7 +361,7 @@ async def predict_symbol(
             payload["cached"] = True
             return payload
 
-    featured = await _load_featured(session, symbol)
+    featured = await _load_featured(session, symbol, horizon)
     payload = predict_arrays(featured, symbol, horizon, allow_chronos=allow_chronos)
     payload.update(
         {
@@ -368,4 +393,11 @@ async def predict_symbol(
     )
     await session.execute(stmt)
     await session.commit()
+    try:
+        from app.ml import monitoring
+
+        await monitoring.log_prediction(session, symbol, horizon, payload)
+    except Exception as exc:  # monitoring must never break serving
+        await session.rollback()
+        log.warning("Prediction log failed for %s h%s: %s", symbol, horizon, exc)
     return payload
