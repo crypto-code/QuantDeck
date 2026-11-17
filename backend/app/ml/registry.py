@@ -89,6 +89,20 @@ def arch_meta(arch: str, horizon: int) -> dict[str, Any] | None:
         return None
 
 
+def load_pca(horizon: int) -> object | None:
+    """Load the PCA artifact for `horizon`, or None when not present."""
+    path = artifact_root() / f"pca_h{horizon}.joblib"
+    if not path.exists():
+        return None
+    try:
+        from joblib import load as _jload
+        return _jload(path)
+    except Exception as exc:
+        import logging
+        logging.getLogger(__name__).debug("PCA load failed for h%d: %s", horizon, exc)
+        return None
+
+
 def _load_torch(arch: str, horizon: int):
     import torch
 

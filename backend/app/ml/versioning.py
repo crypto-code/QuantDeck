@@ -288,6 +288,9 @@ def copy_forward(src_root: Path, dst_root: Path, horizons: list[int]) -> list[in
             continue
         dst_root.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ensemble, dst_root / ensemble.name)
+        pca_src = src_root / f"pca_h{horizon}.joblib"
+        if pca_src.exists():
+            shutil.copy2(pca_src, dst_root / pca_src.name)
         for arch_dir in src_root.iterdir():
             source = arch_dir / f"h{horizon}"
             if arch_dir.is_dir() and arch_dir.name != "versions" and source.is_dir():
@@ -380,8 +383,9 @@ def universe_comparable(candidate: list[str], incumbent: list[str]) -> tuple[boo
 
 
 def drop_horizon(root: Path, horizon: int) -> None:
-    """Remove one horizon's artifacts (ensemble file + every <arch>/h<N>) from a version."""
+    """Remove one horizon's artifacts (ensemble file + every <arch>/h<N> + pca) from a version."""
     (root / f"ensemble_h{horizon}.json").unlink(missing_ok=True)
+    (root / f"pca_h{horizon}.joblib").unlink(missing_ok=True)
     for arch_dir in root.iterdir():
         target = arch_dir / f"h{horizon}"
         if arch_dir.is_dir() and target.is_dir():

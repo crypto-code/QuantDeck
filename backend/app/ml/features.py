@@ -123,6 +123,15 @@ EXTRA_FEATURE_COLUMNS = [column for columns in EXTRA_FEATURE_GROUPS.values() for
 MISSING_SUFFIX = "_missing"
 EXTRA_FLAG_COLUMNS = [f"{column}{MISSING_SUFFIX}" for column in EXTRA_FEATURE_COLUMNS]
 
+# Embedding PCA block — added to feature_cols only when use_embedding_features=True.
+# Raw 384-dim embeddings (emb_raw_*) are intermediate and never stored in the final Panel;
+# they are PCA-reduced to EMB_PCA_COMPONENTS dimensions before Panel creation.
+EMB_RAW_DIM = 384
+EMB_PCA_COMPONENTS = 32
+EMBEDDING_PCA_COLUMNS = [f"emb_pc{i}" for i in range(EMB_PCA_COMPONENTS)]
+EMBEDDING_MISSING_FLAG = "emb_missing"  # single missing flag for the whole block
+MIN_EMBEDDING_COVERAGE = 0.10  # at least 10% of training rows must have news embeddings
+
 
 def feature_group(column: str) -> str | None:
     """Extra-feature group of a column (or of its `_missing` flag); None for base features."""

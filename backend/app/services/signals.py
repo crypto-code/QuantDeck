@@ -12,7 +12,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import NewsItem, NewsSymbolMap, TickerSignalDaily
+from app.models import NewsItem, NewsSymbolMap, TickerEmbeddingAnchor, TickerSignalDaily
 from app.services.market_clock import news_available_at
 from app.services.sentiment import engine
 from app.services.symbols import canonical
@@ -200,7 +200,67 @@ async def score_pending(session: AsyncSession, limit: int = 80) -> list[str]:
     await session.commit()
     for symbol in affected:
         await update_ticker_signals(session, symbol)
+        await update_ticker_anchors(session, symbol)
     return sorted(affected)
+
+
+async def update_ticker_anchors(session: AsyncSession, symbol: str) -> bool:
+    """Compute or refresh the embedding anchor for `symbol` from recent single-ticker articles.
+
+    The anchor is the mean of embeddings from articles linked *only* to this symbol, so it
+    represents the pure-topic profile of this ticker without noise from co-mentions.
+    """
+    cutoff = datetime.utcnow() - timedelta(days=30)
+    from sqlalchemy import exists as sa_exists
+
+    rows = (
+        await session.execute(
+            select(NewsItem.embedding_json)
+            .join(NewsSymbolMap, NewsSymbolMap.news_id == NewsItem.id)
+            .where(
+                NewsSymbolMap.symbol == symbol,
+                NewsItem.published_at >= cutoff,
+                NewsItem.embedding_json.is_not(None),
+                ~sa_exists(
+                    select(NewsSymbolMap.news_id).where(
+                        NewsSymbolMap.news_id == NewsItem.id,
+                        NewsSymbolMap.symbol != symbol,
+                    )
+                ),
+            )
+            .limit(60)
+        )
+    ).all()
+
+    embeddings = [r[0] for r in rows if r[0] and len(r[0]) == 384]
+    if len(embeddings) < 3:
+        return False
+
+    anchor = np.mean(embeddings, axis=0).tolist()
+    today = datetime.utcnow().date().isoformat()
+    stmt = sqlite_insert(TickerEmbeddingAnchor).values(
+        symbol=symbol, date=today, anchor_json=anchor, updated_at=datetime.utcnow()
+    )
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[TickerEmbeddingAnchor.symbol, TickerEmbeddingAnchor.date],
+        set_={"anchor_json": stmt.excluded.anchor_json, "updated_at": stmt.excluded.updated_at},
+    )
+    await session.execute(stmt)
+    await session.commit()
+    return True
+
+
+def _cosine_sim(a: list[float], b: list[float]) -> float:
+    """Cosine similarity between two equal-length L2-normalised vectors."""
+    va = np.asarray(a, dtype=np.float32)
+    vb = np.asarray(b, dtype=np.float32)
+    denom = (np.linalg.norm(va) * np.linalg.norm(vb)) or 1.0
+    return float(np.dot(va, vb) / denom)
+
+
+def _softmax(values: list[float]) -> list[float]:
+    exp = np.exp(np.asarray(values) - np.max(values))
+    return (exp / exp.sum()).tolist()
 
 
 def _et_date(dt: datetime):
@@ -217,12 +277,14 @@ async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 
     rows = (
         await session.execute(
             select(
+                NewsItem.id,
                 NewsItem.published_at,
                 NewsItem.available_at,
                 NewsItem.sentiment,
                 NewsItem.novelty,
                 NewsItem.event_type,
                 NewsItem.importance,
+                NewsItem.embedding_json,
             )
             .join(NewsSymbolMap, NewsSymbolMap.news_id == NewsItem.id)
             .where(
@@ -236,9 +298,71 @@ async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 
     if not rows:
         return 0
 
+    # Collect article IDs and their embeddings for relevance weighting
+    article_ids = [r[0] for r in rows]
+    article_embs: dict[str, list[float]] = {r[0]: r[7] for r in rows if r[7] and len(r[7]) == 384}
+
+    # For multi-ticker articles, load co-linked symbols
+    all_links = (
+        await session.execute(
+            select(NewsSymbolMap.news_id, NewsSymbolMap.symbol).where(
+                NewsSymbolMap.news_id.in_(article_ids),
+                NewsSymbolMap.symbol != symbol,
+            )
+        )
+    ).all()
+    cosyms_by_article: dict[str, list[str]] = {}
+    for news_id, cosym in all_links:
+        cosyms_by_article.setdefault(news_id, []).append(cosym)
+
+    # Load anchors for all co-linked symbols to compute relevance weights
+    cosymbols_all = {s for syms in cosyms_by_article.values() for s in syms}
+    anchors: dict[str, list[float]] = {}
+    if cosymbols_all:
+        anchor_rows = (
+            await session.execute(
+                select(TickerEmbeddingAnchor.symbol, TickerEmbeddingAnchor.anchor_json)
+                .where(TickerEmbeddingAnchor.symbol.in_(list(cosymbols_all)))
+                .order_by(TickerEmbeddingAnchor.date.desc())
+            )
+        ).all()
+        seen: set[str] = set()
+        for asym, aj in anchor_rows:
+            if asym not in seen and aj and len(aj) == 384:
+                anchors[asym] = aj
+                seen.add(asym)
+
+    # Load this symbol's own anchor for relevance computation
+    own_anchor_row = (
+        await session.execute(
+            select(TickerEmbeddingAnchor.anchor_json)
+            .where(TickerEmbeddingAnchor.symbol == symbol)
+            .order_by(TickerEmbeddingAnchor.date.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    own_anchor: list[float] | None = own_anchor_row if own_anchor_row and len(own_anchor_row) == 384 else None
+
+    def _relevance_weight(news_id: str) -> float:
+        """Weight ∈ (0,1] for how much this article belongs to `symbol` vs co-linked tickers."""
+        cosyms = cosyms_by_article.get(news_id)
+        if not cosyms:
+            return 1.0  # single-ticker article: full weight
+        emb = article_embs.get(news_id)
+        # If we have embedding + anchor for this symbol and ≥1 co-sym, use softmax over cosine sims
+        if emb and own_anchor:
+            all_syms = [symbol] + cosyms
+            all_anchors = [own_anchor] + [anchors.get(s) for s in cosyms]
+            sims = [_cosine_sim(emb, a) if a else 0.0 for a in all_anchors]
+            weights = _softmax(sims)
+            return float(weights[0])
+        # Fallback: dilution weighting (1 / n_tickers)
+        return 1.0 / (1 + len(cosyms))
+
     records = []
-    for published_at, available_at, sentiment, novelty, event, importance in rows:
+    for news_id, published_at, available_at, sentiment, novelty, event, importance, _emb in rows:
         effective = available_at or news_available_at(published_at)
+        weight = _relevance_weight(news_id)
         records.append(
             {
                 "date": _et_date(effective),
@@ -246,16 +370,23 @@ async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 
                 "novelty": float(novelty or 0),
                 "event": event or "general",
                 "importance": float(importance or 0),
+                "weight": weight,
             }
         )
     df = pd.DataFrame(records)
-    grouped = df.groupby("date").agg(
-        sentiment_mean=("sentiment", "mean"),
-        sentiment_dispersion=("sentiment", "std"),
-        news_count=("sentiment", "size"),
-        novelty=("novelty", "mean"),
-        importance=("importance", "mean"),
-    )
+    # Weighted mean sentiment: Σ(weight × sentiment) / Σ(weight)
+    grouped = df.groupby("date").apply(
+        lambda g: pd.Series(
+            {
+                "sentiment_mean": float(np.average(g["sentiment"], weights=g["weight"])),
+                "sentiment_dispersion": float(g["sentiment"].std(ddof=0)),
+                "news_count": int(len(g)),
+                "novelty": float(g["novelty"].mean()),
+                "importance": float(g["importance"].mean()),
+            }
+        )
+    ).reset_index(level=0, drop=False)
+    grouped = grouped.set_index("date")
     grouped["sentiment_dispersion"] = grouped["sentiment_dispersion"].fillna(0.0)
     grouped = grouped.sort_index()
 

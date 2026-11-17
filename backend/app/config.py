@@ -74,6 +74,8 @@ class Settings(BaseSettings):
     chronos_fallback_model: str = "amazon/chronos-bolt-small"
     device: str = "auto"
 
+    use_embedding_features: bool = False  # add PCA-reduced news embeddings as ML features (retrain required)
+
     index_symbols: str = "SPY,QQQ,DIA,IWM"
     market_universe: str = (
         "AAPL,MSFT,NVDA,AMZN,GOOGL,META,TSLA,AVGO,BRK-B,JPM,LLY,V,UNH,XOM,MA,COST,"

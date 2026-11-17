@@ -172,6 +172,17 @@ class TickerSignalDaily(SQLModel, table=True):
     updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
 
 
+class TickerEmbeddingAnchor(SQLModel, table=True):
+    """Daily mean embedding for a ticker — used to weight multi-ticker article sentiment."""
+
+    __tablename__ = "ticker_embedding_anchors"
+
+    symbol: str = Field(sa_column=Column(String(24), primary_key=True))
+    date: str = Field(sa_column=Column(String(10), primary_key=True))
+    anchor_json: list = Field(default_factory=list, sa_column=Column(JSON))
+    updated_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
 class AlertRule(SQLModel, table=True):
     __tablename__ = "alert_rules"
 

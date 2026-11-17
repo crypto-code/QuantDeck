@@ -1108,6 +1108,13 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                     session, symbols, horizon=horizon, window=window, include_signals=True
                 )
             sectors = await _sector_map(panel.symbols)
+            # Save PCA artifact alongside other h{N} artifacts when embedding features were fitted
+            if panel.pca is not None:
+                from joblib import dump as _jdump
+                pca_path = _artifact_root() / f"pca_h{horizon}.joblib"
+                pca_path.parent.mkdir(parents=True, exist_ok=True)
+                _jdump(panel.pca, pca_path)
+                log.info("Saved PCA artifact → %s", pca_path)
             if not manifest_features:
                 manifest_features = _feature_profile(panel)
             summary["horizons"][horizon] = {

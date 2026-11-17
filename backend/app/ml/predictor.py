@@ -12,8 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.ml import registry
-from app.ml import feature_pipeline
-from app.ml.features import MISSING_SUFFIX
+from app.ml import embedding_features, feature_pipeline
+from app.ml.features import EMBEDDING_MISSING_FLAG, EMBEDDING_PCA_COLUMNS, EMB_RAW_DIM, MISSING_SUFFIX
 from app.models import PredictionCache
 from app.services.symbols import canonical
 from app.utils import iso, utcnow
@@ -337,6 +337,40 @@ async def _load_featured(
     return await feature_pipeline.load_feature_frame(session, canonical(symbol), 6, groups=groups or set())
 
 
+def _inject_embedding_pca(
+    featured: pd.DataFrame,
+    pca: object,
+    emb_frame: pd.DataFrame,
+) -> pd.DataFrame:
+    """Inject PCA-reduced embedding columns into `featured` for serving.
+
+    Takes the last available embedding row (most recent day with news), transforms via
+    the fitted PCA, and broadcasts those values across all rows of `featured`.  Rows
+    before any news exist get the neutral (0.0) value and emb_missing=1.0.
+    """
+    if emb_frame.empty or pca is None:
+        for col in EMBEDDING_PCA_COLUMNS:
+            featured[col] = 0.0
+        featured[EMBEDDING_MISSING_FLAG] = 1.0
+        return featured
+
+    # Align embedding frame to featured index; fill missing dates with NaN
+    ef = emb_frame.reindex(featured.index)
+    raw = ef[embedding_features.EMB_RAW_COLS].to_numpy(dtype=np.float32)
+    missing = np.all(np.isnan(raw), axis=1)  # True where no news that day
+
+    # Fill NaN rows with 0 for PCA (they'll be flagged via emb_missing)
+    raw_filled = np.where(np.isnan(raw), 0.0, raw)
+    pca_values = np.clip(pca.transform(raw_filled).astype(np.float32), -8, 8)
+
+    for i, col in enumerate(EMBEDDING_PCA_COLUMNS):
+        v = pca_values[:, i]
+        v[missing] = 0.0
+        featured[col] = v
+    featured[EMBEDDING_MISSING_FLAG] = missing.astype(np.float32)
+    return featured
+
+
 async def predict_symbol(
     session: AsyncSession,
     symbol: str,
@@ -362,6 +396,16 @@ async def predict_symbol(
             return payload
 
     featured = await _load_featured(session, symbol, horizon)
+
+    # Inject PCA-reduced embedding columns when a PCA artifact exists for this horizon
+    pca = registry.load_pca(horizon)
+    if pca is not None:
+        try:
+            emb_frame = await embedding_features.load_embedding_frame(session, symbol, years=6)
+            featured = _inject_embedding_pca(featured, pca, emb_frame)
+        except Exception as exc:
+            log.debug("Embedding injection failed for %s h%d: %s", symbol, horizon, exc)
+
     payload = predict_arrays(featured, symbol, horizon, allow_chronos=allow_chronos)
     payload.update(
         {

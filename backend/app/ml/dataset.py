@@ -11,9 +11,18 @@ import torch
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.ml import cross_section, feature_pipeline, macro_features
+from app.ml import cross_section, embedding_features, feature_pipeline, macro_features
 from app.ml.feature_pipeline import build_feature_frame
-from app.ml.features import EVENT_FLAGS, FEATURE_COLUMNS, NEWS_FEATURES
+from app.ml.features import (
+    EMBEDDING_MISSING_FLAG,
+    EMBEDDING_PCA_COLUMNS,
+    EMB_PCA_COMPONENTS,
+    EMB_RAW_DIM,
+    EVENT_FLAGS,
+    FEATURE_COLUMNS,
+    MIN_EMBEDDING_COVERAGE,
+    NEWS_FEATURES,
+)
 from app.services import bars, signals
 from app.services.symbols import canonical
 
@@ -50,6 +59,7 @@ class Panel:
     meta: dict = field(default_factory=dict)
     rank_targets: list[np.ndarray] = field(default_factory=list)
     excess_targets: list[np.ndarray] = field(default_factory=list)
+    pca: object = field(default=None, repr=False)  # sklearn PCA fitted on training rows; None when embeddings off
 
     def save_stats(self) -> dict:
         return {
@@ -281,8 +291,24 @@ async def build_panel(
             for symbol, raw, sig in raw_frames
         ]
 
+    # Load raw embedding frames per symbol when embedding features are enabled
+    emb_raw_frames: dict[str, pd.DataFrame] = {}
+    if settings.use_embedding_features and extra_features:
+        for symbol, _raw, _sig in raw_frames:
+            try:
+                ef = await embedding_features.load_embedding_frame(session, symbol, years=20)
+                if not ef.empty:
+                    emb_raw_frames[symbol] = ef
+            except Exception as exc:
+                log.warning("embedding frame failed for %s: %s", symbol, exc)
+
     for symbol, raw, sig in raw_frames:
         featured = feature_pipeline.finalize(raw, include_extra=extra_features)
+        # Join raw embedding columns if available; dates with no news stay NaN
+        if symbol in emb_raw_frames:
+            ef = emb_raw_frames[symbol].reindex(featured.index)
+            for col in embedding_features.EMB_RAW_COLS:
+                featured[col] = ef[col].values if col in ef.columns else np.nan
         feature_cols = [c for c in FEATURE_COLUMNS if c in featured.columns]
         pending.append((symbol, featured, sig))
 
@@ -363,6 +389,89 @@ async def build_panel(
 
     normalized = [np.clip((values - mean) / std, -8, 8).astype(np.float32) for values in arrays]
 
+    # Fit PCA on the raw embedding columns from training rows, replace with PCA-reduced dims
+    fitted_pca = None
+    emb_raw_indices = [feature_cols.index(c) for c in embedding_features.EMB_RAW_COLS if c in feature_cols]
+    if emb_raw_indices and settings.use_embedding_features:
+        from sklearn.decomposition import PCA  # lazy import — only needed when flag is on
+
+        emb_idx = np.array(emb_raw_indices)
+        # Collect training rows of emb_raw columns (NaN rows excluded)
+        train_emb_parts = []
+        for arr, target, bounds in zip(normalized, targets, splits):
+            mask = ~np.isnan(target[: bounds.train_end])
+            block = arr[: bounds.train_end][mask][:, emb_idx]
+            # Only include rows that actually have embeddings (not all-zero from NaN fill)
+            nonzero_mask = ~np.all(block == 0, axis=1)
+            if nonzero_mask.any():
+                train_emb_parts.append(block[nonzero_mask])
+
+        if train_emb_parts:
+            train_emb = np.concatenate(train_emb_parts, axis=0)
+            # Check coverage: at least MIN_EMBEDDING_COVERAGE of training rows must have embeddings
+            total_train = int(sum(
+                (~np.isnan(t[: b.train_end])).sum()
+                for t, b in zip(targets, splits)
+            ))
+            coverage = len(train_emb) / max(total_train, 1)
+            if coverage >= MIN_EMBEDDING_COVERAGE:
+                log.info("Fitting PCA(%d) on %d embedding training rows (coverage=%.1f%%)",
+                         EMB_PCA_COMPONENTS, len(train_emb), coverage * 100)
+                fitted_pca = PCA(n_components=EMB_PCA_COMPONENTS, random_state=42)
+                fitted_pca.fit(train_emb)
+
+                # Replace emb_raw_* columns with emb_pc0..31 in normalized arrays
+                new_feature_cols = (
+                    [c for c in feature_cols if c not in embedding_features.EMB_RAW_COLS]
+                    + EMBEDDING_PCA_COLUMNS
+                    + [EMBEDDING_MISSING_FLAG]
+                )
+                new_normalized = []
+                for arr in normalized:
+                    emb_block = arr[:, emb_idx]
+                    # missing flag: 1 where the whole embedding row was zero/near-zero
+                    missing_flag = np.all(np.abs(emb_block) < 1e-6, axis=1).astype(np.float32).reshape(-1, 1)
+                    pca_block = fitted_pca.transform(emb_block).astype(np.float32)
+                    # Clip PCA output to [-8, 8] matching the rest of the pipeline
+                    pca_block = np.clip(pca_block, -8, 8)
+                    base_cols = np.delete(arr, emb_idx, axis=1)
+                    new_normalized.append(np.concatenate([base_cols, pca_block, missing_flag], axis=1))
+                normalized = new_normalized
+                feature_cols = new_feature_cols
+                mean = np.concatenate([
+                    np.delete(mean, emb_idx),
+                    np.zeros(EMB_PCA_COMPONENTS + 1, dtype=np.float32),
+                ])
+                std = np.concatenate([
+                    np.delete(std, emb_idx),
+                    np.ones(EMB_PCA_COMPONENTS + 1, dtype=np.float32),
+                ])
+                log.info("PCA embedding block: %d → %d dims, explained_var=%.3f",
+                         EMB_RAW_DIM, EMB_PCA_COMPONENTS, float(fitted_pca.explained_variance_ratio_.sum()))
+            else:
+                log.info("Embedding coverage %.1f%% below threshold %.0f%% — dropping embedding block",
+                         coverage * 100, MIN_EMBEDDING_COVERAGE * 100)
+                # Drop emb_raw columns from feature_cols and arrays
+                keep = [i for i in range(len(feature_cols)) if feature_cols[i] not in embedding_features.EMB_RAW_COLS]
+                feature_cols = [feature_cols[i] for i in keep]
+                normalized = [arr[:, keep] for arr in normalized]
+                mean = mean[keep]
+                std = std[keep]
+        else:
+            # No embeddings in training data — drop columns
+            keep = [i for i in range(len(feature_cols)) if feature_cols[i] not in embedding_features.EMB_RAW_COLS]
+            feature_cols = [feature_cols[i] for i in keep]
+            normalized = [arr[:, keep] for arr in normalized]
+            mean = mean[keep]
+            std = std[keep]
+    elif emb_raw_indices:
+        # Embedding columns present but flag is off — strip them out
+        keep = [i for i in range(len(feature_cols)) if feature_cols[i] not in embedding_features.EMB_RAW_COLS]
+        feature_cols = [feature_cols[i] for i in keep]
+        normalized = [arr[:, keep] for arr in normalized]
+        mean = mean[keep]
+        std = std[keep]
+
     return Panel(
         symbols=kept,
         arrays=normalized,
@@ -377,6 +486,7 @@ async def build_panel(
         std=std.astype(np.float32),
         rank_targets=rank_targets,
         excess_targets=excess_targets,
+        pca=fitted_pca,
         meta={
             "rows": int(sum(len(a) for a in arrays)),
             "symbols": len(kept),
@@ -386,6 +496,7 @@ async def build_panel(
             "extra_features": bool(extra_features),
             "extra_features_excluded": extra_excluded,
             "missing_flags": extra_flags,
+            "use_embedding_features": fitted_pca is not None,
             "targets": {
                 "modes": ["absolute", "rank", "excess"],
                 "winsor_lower": float(lower),
