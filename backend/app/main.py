@@ -17,6 +17,7 @@ from app.routers import market, stream, system, users, watchlist
 from app.routers import alerts, ml, news, tickers
 from app.routers import auth as auth_router
 from app.routers import portfolio, research, screener, workspaces
+from app.routers import simulator
 from app.services import alpaca, finnhub, yfinance_client
 from app.services.assets import backfill_ticker_profiles, seed_assets
 from app.services.quote_hub import hub
@@ -112,6 +113,7 @@ app.include_router(ml.router)
 app.include_router(portfolio.router)
 app.include_router(workspaces.router)
 app.include_router(research.router)
+app.include_router(simulator.router)
 
 
 @app.get("/api/health")

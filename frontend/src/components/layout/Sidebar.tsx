@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
+  Activity,
   BellRing,
   BookOpen,
   BrainCircuit,
@@ -27,6 +28,7 @@ export const NAV_ITEMS = [
   { to: "/news", label: "News", icon: Newspaper },
   { to: "/alerts", label: "Alerts", icon: BellRing },
   { to: "/models", label: "Models", icon: BrainCircuit },
+  { to: "/simulator", label: "Simulator", icon: Activity },
   { to: "/guides", label: "Guides", icon: BookOpen },
   { to: "/portfolio", label: "Portfolio", icon: Briefcase },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },

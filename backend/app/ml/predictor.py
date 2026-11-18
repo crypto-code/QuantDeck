@@ -112,10 +112,66 @@ def _run_torch_model(entry: dict, matrix: np.ndarray, window: int) -> float | No
         return None
 
 
-def _drivers(artifacts: dict, featured: pd.DataFrame, horizon: int, limit: int = 6) -> list[dict]:
-    contributions: dict[str, float] = {}
-    models = artifacts.get("models", {})
+def _shap_tree(model: object, vector: np.ndarray) -> np.ndarray | None:
+    """Return per-feature SHAP values (shape: n_features) for the last row via TreeExplainer."""
+    try:
+        import shap as _shap  # optional dep; lazy import to avoid overhead when unused
+        explainer = _shap.TreeExplainer(model, feature_perturbation="tree_path_dependent")
+        values = explainer.shap_values(vector[-1:], check_additivity=False)
+        # For multi-output models shap returns a list; take first output
+        if isinstance(values, list):
+            values = values[0]
+        return np.asarray(values, dtype=np.float64).ravel()
+    except Exception as exc:
+        log.debug("TreeExplainer failed: %s", exc)
+        return None
 
+
+def _shap_gradient(entry: dict, matrix: np.ndarray) -> np.ndarray | None:
+    """Return per-feature gradient saliency for PatchTST / ModernTCN (input × grad)."""
+    try:
+        import torch
+        model = entry["model"]
+        device = entry.get("device", "cpu")
+        window = int((entry.get("meta") or {}).get("window") or 96)
+        if len(matrix) < window:
+            pad = np.zeros((window - len(matrix), matrix.shape[1]), dtype=np.float32)
+            matrix = np.vstack([pad, matrix])
+        seq = torch.from_numpy(matrix[-window:]).unsqueeze(0).to(device).requires_grad_(True)
+        with registry.TORCH_LOCK:
+            out = model(seq)
+        out.sum().backward()
+        # grad shape: (1, window, n_features) → mean(|input × grad|) over time axis
+        saliency = (seq.grad.abs() * seq.abs()).squeeze(0).mean(dim=0)
+        return saliency.detach().cpu().numpy().astype(np.float64)
+    except Exception as exc:
+        log.debug("Gradient saliency failed: %s", exc)
+        return None
+
+
+def _drivers(
+    artifacts: dict,
+    featured: pd.DataFrame,
+    horizon: int,
+    limit: int = 10,
+    weights: dict[str, float] | None = None,
+) -> list[dict]:
+    """Blended per-feature attribution across all ensemble members, weighted by arch weight."""
+    models = artifacts.get("models", {})
+    ens_weights = weights or artifacts.get("weights") or {}
+    total_w = sum(float(ens_weights.get(a, 0.0)) for a in models) or 1.0
+
+    # accumulate weighted contributions: feature_name → weighted_shap_sum
+    contributions: dict[str, float] = {}
+
+    def _add(arch: str, shap_vec: np.ndarray | None, cols: list[str]) -> None:
+        if shap_vec is None or len(shap_vec) != len(cols):
+            return
+        w = float(ens_weights.get(arch, 1.0 / max(len(models), 1))) / total_w
+        for col, v in zip(cols, shap_vec):
+            contributions[col] = contributions.get(col, 0.0) + float(v) * w
+
+    # Ridge: coefficient × scaled value
     ridge = models.get("ridge")
     if ridge is not None:
         try:
@@ -126,11 +182,11 @@ def _drivers(artifacts: dict, featured: pd.DataFrame, horizon: int, limit: int =
                 reg = ridge.named_steps.get("ridge")
                 if vector is not None and scaler is not None and reg is not None:
                     scaled = scaler.transform(vector[-1:])[0]
-                    for column, coef, value in zip(meta["feature_cols"], reg.coef_, scaled):
-                        contributions[column] = contributions.get(column, 0.0) + float(coef * value)
-        except Exception as exc:  # pragma: no cover
+                    _add("ridge", (reg.coef_ * scaled).astype(np.float64), meta["feature_cols"])
+        except Exception as exc:
             log.debug("Ridge drivers failed: %s", exc)
 
+    # LightGBM: pred_contrib (native SHAP)
     lgbm = models.get("lightgbm")
     if lgbm is not None:
         try:
@@ -138,10 +194,39 @@ def _drivers(artifacts: dict, featured: pd.DataFrame, horizon: int, limit: int =
             vector = _arch_vector(featured, meta) if meta else None
             if vector is not None:
                 contrib = np.asarray(lgbm.predict(vector[-1:], pred_contrib=True))[0][:-1]
-                for column, value in zip(meta["feature_cols"], contrib):
-                    contributions[column] = contributions.get(column, 0.0) + float(value) / 100.0
-        except Exception as exc:  # pragma: no cover
+                _add("lightgbm", (contrib / 100.0).astype(np.float64), meta["feature_cols"])
+        except Exception as exc:
             log.debug("LightGBM drivers failed: %s", exc)
+
+    # ExtraTrees + HistGB: SHAP TreeExplainer
+    for arch in ("extratrees", "histgb"):
+        model = models.get(arch)
+        if model is None:
+            continue
+        try:
+            meta = registry.arch_meta(arch, horizon)
+            vector = _arch_vector(featured, meta) if meta else None
+            if vector is not None:
+                shap_vec = _shap_tree(model, vector)
+                if meta:
+                    _add(arch, shap_vec, meta["feature_cols"])
+        except Exception as exc:
+            log.debug("%s SHAP drivers failed: %s", arch, exc)
+
+    # PatchTST / ModernTCN: gradient × input saliency
+    for arch in ("patchtst", "moderntcn"):
+        entry = models.get(arch)
+        if entry is None:
+            continue
+        try:
+            meta = entry.get("meta") or {}
+            vector = _arch_vector(featured, meta)
+            if vector is not None:
+                shap_vec = _shap_gradient(entry, vector)
+                if shap_vec is not None:
+                    _add(arch, shap_vec, meta.get("feature_cols") or [])
+        except Exception as exc:
+            log.debug("%s saliency drivers failed: %s", arch, exc)
 
     if not contributions:
         return []
@@ -295,7 +380,7 @@ def predict_arrays(
             "preferred_torch": ensemble_meta.get("preferred_torch"),
             "slices": ensemble_meta.get("slices", []),
         },
-        "drivers": _drivers(artifacts, featured, horizon),
+        "drivers": _drivers(artifacts, featured, horizon, weights=weights),
         "quantiles": {"q10": round(q10, 6), "q50": round(expected, 6), "q90": round(q90, 6)},
         "calibration": calibration,
         "volatility": round(vol, 4),

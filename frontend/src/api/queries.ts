@@ -1,5 +1,6 @@
+import React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, qs } from "@/api/client";
+import { api, qs, sseUrl } from "@/api/client";
 import type {
   AlertItem,
   AlertRule,
@@ -51,6 +52,8 @@ import type {
   FilingSearchResponse,
   FilingSummary,
   WorkspaceItem,
+  SimRun,
+  PredictionHistoryPoint,
 } from "@/lib/types";
 
 export const keys = {
@@ -882,6 +885,152 @@ export function useRollback() {
       qc.invalidateQueries({ queryKey: ["ml"] });
       qc.invalidateQueries({ predicate: (q) => q.queryKey[0] === "ticker" && q.queryKey[2] === "predictions" });
     },
+  });
+}
+
+// ----- Simulator -----
+
+export function useSimRuns() {
+  return useQuery({
+    queryKey: ["simulator", "runs"],
+    queryFn: () => api.get<{ items: SimRun[] }>("/api/simulator/runs"),
+    staleTime: 5_000,
+    refetchInterval: 5_000,
+  });
+}
+
+export function useSimRun(runId: string | null, polling: boolean) {
+  return useQuery({
+    queryKey: ["simulator", "runs", runId],
+    queryFn: () => api.get<SimRun>(`/api/simulator/runs/${runId}`),
+    enabled: Boolean(runId),
+    staleTime: 0,
+    refetchInterval: polling ? 3_000 : false,
+  });
+}
+
+export function useStartSimulation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: {
+      start_date: string;
+      end_date: string;
+      initial_capital: number;
+      allow_shorts: boolean;
+      cost_bps: number;
+      population?: boolean;
+      genetic_algorithm?: boolean;
+    }) => api.post<{ run_id?: string; group_id?: string; run_ids?: string[]; status: string; mode?: string }>("/api/simulator/run", body),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["simulator", "runs"] });
+    },
+  });
+}
+
+export function useSimGroup(groupId: string | null) {
+  return useQuery({
+    queryKey: ["simulator", "group", groupId],
+    queryFn: () => api.get<import("../lib/types").SimGroupEvent>(`/api/simulator/group/${groupId}`),
+    enabled: Boolean(groupId),
+    staleTime: 2_000,
+    refetchInterval: 2_000,
+  });
+}
+
+export function useSimSSE(runId: string | null, active: boolean) {
+  const [state, setState] = React.useState<import("../lib/types").SimSSEEvent | null>(null);
+
+  React.useEffect(() => {
+    if (!runId || !active) return;
+    const es = new EventSource(sseUrl(`/api/simulator/runs/${runId}/stream`));
+    es.onmessage = (e) => {
+      try {
+        const parsed = JSON.parse(e.data) as import("../lib/types").SimSSEEvent;
+        setState(parsed);
+        if (parsed.status === "done" || parsed.status === "error") {
+          es.close();
+        }
+      } catch {
+        // ignore parse errors
+      }
+    };
+    es.onerror = () => es.close();
+    return () => es.close();
+  }, [runId, active]);
+
+  return state;
+}
+
+export function useSimGroupSSE(groupId: string | null, active: boolean) {
+  const [state, setState] = React.useState<import("../lib/types").SimGroupEvent | null>(null);
+
+  React.useEffect(() => {
+    if (!groupId || !active) return;
+    const es = new EventSource(sseUrl(`/api/simulator/group/${groupId}/stream`));
+    es.onmessage = (e) => {
+      try {
+        const parsed = JSON.parse(e.data) as import("../lib/types").SimGroupEvent;
+        setState(parsed);
+        // Don't close while GA is still spawning new generation runs
+        const allDone = parsed.runs.every(r => r.status === "done" || r.status === "error");
+        if (allDone && !parsed.ga_active) es.close();
+      } catch {
+        // ignore parse errors
+      }
+    };
+    es.onerror = () => es.close();
+    return () => es.close();
+  }, [groupId, active]);
+
+  return state;
+}
+
+export function useDeleteSimRun() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (runId: string) => api.del(`/api/simulator/runs/${runId}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["simulator", "runs"] });
+    },
+  });
+}
+
+export function useRLModels() {
+  return useQuery({
+    queryKey: ["simulator", "models"],
+    queryFn: () => api.get<{ items: unknown[] }>("/api/simulator/models"),
+    staleTime: 60_000,
+  });
+}
+
+export function useWatchlistSymbols() {
+  return useQuery({
+    queryKey: ["simulator", "watchlist-symbols"],
+    queryFn: () => api.get<{ symbols: string[] }>("/api/simulator/watchlist-symbols"),
+    staleTime: 30_000,
+  });
+}
+
+export function usePredictionHistory(symbol: string, horizon: number, enabled: boolean) {
+  return useQuery({
+    queryKey: ["ticker", symbol, "prediction-history", horizon],
+    queryFn: () =>
+      api.get<{ symbol: string; horizon: number; history: PredictionHistoryPoint[] }>(
+        `/api/ml/ticker/${symbol}/history${qs({ horizon, n: 20 })}`
+      ),
+    enabled: enabled && Boolean(symbol),
+    staleTime: 60_000,
+  });
+}
+
+export function useFeatureImportance(horizon: number) {
+  return useQuery({
+    queryKey: ["ml", "feature-importance", horizon],
+    queryFn: () =>
+      api.get<{ horizon: number; feature_importance: Record<string, number> }>(
+        `/api/ml/feature-importance${qs({ horizon })}`
+      ),
+    staleTime: 300_000,
   });
 }
 

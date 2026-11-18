@@ -309,6 +309,55 @@ async def list_versions(user: User = Depends(get_current_user)) -> dict:
     return payload
 
 
+@router.get("/feature-importance")
+async def feature_importance(
+    horizon: int = 5,
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Blended feature importance for a horizon from the latest ensemble JSON."""
+    from app.ml import registry
+    meta = await asyncio.to_thread(registry.ensemble_meta, horizon)
+    if meta is None:
+        return {"horizon": horizon, "feature_importance": {}}
+    return {"horizon": horizon, "feature_importance": meta.get("feature_importance") or {}}
+
+
+@router.get("/ticker/{symbol}/history")
+async def prediction_history(
+    symbol: str,
+    horizon: int = 5,
+    n: int = 20,
+    session: AsyncSession = Depends(get_session),
+    user: User = Depends(get_current_user),
+) -> dict:
+    """Last N PredictionLog rows for a symbol/horizon, including drivers and realized returns."""
+    from sqlalchemy import select as sa_select
+    from app.models import PredictionLog
+    rows = (
+        await session.execute(
+            sa_select(PredictionLog)
+            .where(PredictionLog.symbol == symbol.upper(), PredictionLog.horizon == horizon)
+            .order_by(PredictionLog.as_of.desc())
+            .limit(n)
+        )
+    ).scalars().all()
+    return {
+        "symbol": symbol.upper(),
+        "horizon": horizon,
+        "history": [
+            {
+                "as_of": r.as_of,
+                "expected_return": r.expected_return,
+                "q10": r.q10,
+                "q90": r.q90,
+                "realized_return": r.realized_return,
+                "drivers": r.drivers_json or [],
+            }
+            for r in rows
+        ],
+    }
+
+
 @router.post("/rollback")
 async def rollback(
     payload: RollbackRequest | None = None,

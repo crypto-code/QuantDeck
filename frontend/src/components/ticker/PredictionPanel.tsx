@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowDownRight, ArrowUpRight, BrainCircuit, Minus, RefreshCw } from "lucide-react";
-import { usePredictions } from "@/api/queries";
+import { usePredictions, usePredictionHistory } from "@/api/queries";
 import { SyncRing } from "@/components/sync/SyncRing";
 import { fmtDateTime, fmtPct, fmtPrice, featureLabel } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { describeIc } from "@/lib/glossary";
-import type { Prediction } from "@/lib/types";
+import type { Prediction, PredictionHistoryPoint } from "@/lib/types";
 
 const MODEL_LABELS: Record<string, string> = {
   patchtst: "PatchTST",
@@ -64,9 +64,94 @@ function QuantileBar({ prediction }: { prediction: Prediction }) {
   );
 }
 
+// Feature block prefixes for attribution grouping
+const FEATURE_BLOCKS: Array<{ label: string; prefixes: string[]; color: string }> = [
+  { label: "Price/Tech", prefixes: ["ret_", "sma_", "ema_", "rsi", "macd", "bb_", "atr", "stoch", "vol_", "obv", "range", "dist_", "beta", "spy_", "adx", "roc", "log_ret", "gap", "cal_"], color: "#60a5fa" },
+  { label: "News/Sent.", prefixes: ["news_", "ev_"], color: "#a78bfa" },
+  { label: "Macro", prefixes: ["macro_"], color: "#fb923c" },
+  { label: "Fundamentals", prefixes: ["fund_"], color: "#34d399" },
+  { label: "Earnings", prefixes: ["earn_"], color: "#fbbf24" },
+  { label: "Sector", prefixes: ["sect_"], color: "#f472b6" },
+];
+
+function getBlock(feature: string): number {
+  for (let i = 0; i < FEATURE_BLOCKS.length; i++) {
+    if (FEATURE_BLOCKS[i].prefixes.some((p) => feature.startsWith(p))) return i;
+  }
+  return 0;
+}
+
+function AttributionBar({ drivers }: { drivers: Prediction["drivers"] }) {
+  const totals = useMemo(() => {
+    const sums = new Array(FEATURE_BLOCKS.length).fill(0);
+    for (const d of drivers) {
+      sums[getBlock(d.feature)] += Math.abs(d.impact);
+    }
+    return sums;
+  }, [drivers]);
+  const grand = totals.reduce((a, b) => a + b, 0) || 1;
+  return (
+    <div>
+      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
+        Attribution by signal block
+      </p>
+      <div className="flex h-3 w-full overflow-hidden rounded-full">
+        {FEATURE_BLOCKS.map((block, i) => (
+          <div
+            key={block.label}
+            style={{ width: `${(totals[i] / grand) * 100}%`, background: block.color }}
+            title={`${block.label}: ${((totals[i] / grand) * 100).toFixed(1)}%`}
+          />
+        ))}
+      </div>
+      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
+        {FEATURE_BLOCKS.map((block, i) =>
+          totals[i] > 0 ? (
+            <span key={block.label} className="flex items-center gap-1 text-[9px] text-mist-500">
+              <span className="inline-block h-2 w-2 rounded-sm" style={{ background: block.color }} />
+              {block.label} {((totals[i] / grand) * 100).toFixed(0)}%
+            </span>
+          ) : null
+        )}
+      </div>
+    </div>
+  );
+}
+
+function AccuracySparkline({ history }: { history: PredictionHistoryPoint[] }) {
+  const realized = history.filter((h) => h.realized_return !== null);
+  if (realized.length < 3) return null;
+  const hits = realized.filter(
+    (h) => Math.sign(h.expected_return) === Math.sign(h.realized_return!)
+  ).length;
+  const hitRate = hits / realized.length;
+  const pts = realized.slice(0, 10).reverse();
+  const w = 60;
+  const h = 16;
+  const points = pts.map((p, i) => {
+    const x = (i / (pts.length - 1)) * w;
+    const correct = Math.sign(p.expected_return) === Math.sign(p.realized_return!);
+    return { x, correct };
+  });
+  return (
+    <div className="flex items-center gap-2" title={`${realized.length} realized predictions, ${(hitRate * 100).toFixed(0)}% directionally correct`}>
+      <svg width={w} height={h} className="shrink-0">
+        {points.map((pt, i) => (
+          <circle key={i} cx={pt.x} cy={h / 2} r={3} fill={pt.correct ? "#34d399" : "#f87171"} opacity={0.9} />
+        ))}
+      </svg>
+      <span className={cn("num text-[10px] font-semibold", hitRate >= 0.55 ? "text-mint-400" : hitRate >= 0.45 ? "text-mist-300" : "text-rose-400")}>
+        {(hitRate * 100).toFixed(0)}% hit rate
+      </span>
+      <span className="text-[9px] text-mist-600">({realized.length} realized)</span>
+    </div>
+  );
+}
+
 export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: boolean }) {
   const [days, setDays] = useState(5);
   const { data, isLoading, isFetching, refetch } = usePredictions(symbol, enabled);
+  const { data: histData } = usePredictionHistory(symbol, days, enabled);
   const prediction = data?.items?.[String(days)];
 
   const modelRows = useMemo(() => {
@@ -296,39 +381,59 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
             )}
 
             {(prediction.drivers ?? []).length > 0 && (
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
-                    Key drivers
-                  </p>
-                  <InfoTip term="drivers" size={11} />
-                </div>
-                <div className="space-y-1.5">
-                  {prediction.drivers.slice(0, 5).map((driver) => {
-                    const positive = driver.impact >= 0;
-                    const width = Math.max(6, (Math.abs(driver.impact) / maxImpact) * 100);
-                    return (
-                      <div key={driver.feature} className="flex items-center gap-2">
-                        <span className="w-[118px] shrink-0 truncate text-[10.5px] text-mist-400">
-                          {featureLabel(driver.feature)}
-                        </span>
-                        <div className="flex h-1.5 flex-1 items-center rounded-full bg-white/[0.04]">
-                          <div
-                            className={cn(
-                              "h-full rounded-full",
-                              positive ? "bg-mint-400/70" : "bg-rose-400/70",
-                            )}
-                            style={{ width: `${width}%` }}
-                          />
+              <div className="space-y-3">
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
+                      Key drivers
+                    </p>
+                    <InfoTip term="drivers" size={11} />
+                  </div>
+                  <div className="space-y-1.5">
+                    {prediction.drivers.slice(0, 7).map((driver) => {
+                      const positive = driver.impact >= 0;
+                      const width = Math.max(6, (Math.abs(driver.impact) / maxImpact) * 100);
+                      const hasValue = driver.value !== undefined && driver.value !== null;
+                      return (
+                        <div key={driver.feature} className="flex items-center gap-2">
+                          <span className="w-[108px] shrink-0 truncate text-[10.5px] text-mist-400">
+                            {featureLabel(driver.feature)}
+                          </span>
+                          {hasValue && (
+                            <span className="shrink-0 rounded bg-white/[0.05] px-1 py-0.5 text-[8.5px] num text-mist-500">
+                              {typeof driver.value === "number" ? driver.value.toFixed(2) : String(driver.value)}
+                            </span>
+                          )}
+                          <div className="flex h-1.5 flex-1 items-center rounded-full bg-white/[0.04]">
+                            <div
+                              className={cn(
+                                "h-full rounded-full",
+                                positive ? "bg-mint-400/70" : "bg-rose-400/70",
+                              )}
+                              style={{ width: `${width}%` }}
+                            />
+                          </div>
+                          <span className="num w-14 text-right text-[9.5px] text-mist-500">
+                            {positive ? "+" : ""}
+                            {driver.impact.toFixed(4)}
+                          </span>
                         </div>
-                        <span className="num w-14 text-right text-[9.5px] text-mist-500">
-                          {positive ? "+" : ""}
-                          {driver.impact.toFixed(4)}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
+                <AttributionBar drivers={prediction.drivers} />
+              </div>
+            )}
+
+            {histData?.history && histData.history.length > 2 && (
+              <div className="border-t border-white/[0.05] pt-2.5">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-mist-500">
+                    Realized accuracy
+                  </p>
+                </div>
+                <AccuracySparkline history={histData.history} />
               </div>
             )}
 

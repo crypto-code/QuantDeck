@@ -64,6 +64,8 @@ FEATURE_COLUMNS = [
     "dow_cos",
     "month_sin",
     "month_cos",
+    "cal_opex_week",   # 1 if week of monthly options expiration (3rd Friday)
+    "cal_quarter_end", # 1 if last 5 trading days of a calendar quarter
 ]
 
 NEWS_FEATURES = [
@@ -83,6 +85,7 @@ EVENT_FLAGS = ["earnings", "rating", "ma", "legal", "guidance", "product", "macr
 MACRO_COLUMNS = [
     "macro_vix",  # VIX / 100
     "macro_vix_z60",
+    "macro_vix_pct",  # 252-day rolling percentile [0,1]
     "macro_dgs2",  # pct
     "macro_dgs10",  # pct
     "macro_curve",  # T10Y2Y, pct
@@ -100,6 +103,8 @@ FUNDAMENTAL_COLUMNS = [
     "fund_book_to_price",
     "fund_sales_to_price",
     "fund_accruals",
+    "fund_short_ratio",
+    "fund_short_pct_float",
 ]
 EARNINGS_COLUMNS = [
     "earn_days_since",  # trading days since last report / 63, capped at 2
@@ -316,6 +321,34 @@ def compute_features(
     out["dow_cos"] = np.cos(2 * np.pi * dow / 5)
     out["month_sin"] = np.sin(2 * np.pi * (month - 1) / 12)
     out["month_cos"] = np.cos(2 * np.pi * (month - 1) / 12)
+
+    # OpEx week: week containing the 3rd Friday of each month (US options expiration)
+    third_fridays = set()
+    for ts in dates:
+        year, m = ts.year, ts.month
+        # Find 3rd Friday of that month
+        first = pd.Timestamp(year=year, month=m, day=1)
+        days_to_friday = (4 - first.dayofweek) % 7  # 4 = Friday
+        third_fri = first + pd.Timedelta(days=days_to_friday + 14)
+        third_fridays.add(third_fri.date())
+    opex_flags = []
+    for ts in dates:
+        week_start = ts - pd.Timedelta(days=ts.dayofweek)  # Monday of that week
+        week_dates = {(week_start + pd.Timedelta(days=i)).date() for i in range(5)}
+        opex_flags.append(1.0 if week_dates & third_fridays else 0.0)
+    out["cal_opex_week"] = opex_flags
+
+    # Quarter-end: last 5 trading days of Q1/Q2/Q3/Q4 (Mar, Jun, Sep, Dec)
+    quarter_ends = [pd.Timestamp(year=y, month=m, day=1) + pd.offsets.MonthEnd(0)
+                    for y in range(dates.min().year - 1, dates.max().year + 2)
+                    for m in (3, 6, 9, 12)]
+    qe_flags = np.zeros(len(dates), dtype=float)
+    for qe in quarter_ends:
+        # Last 5 trading days of each quarter = 7 calendar days before quarter-end
+        window_start = qe - pd.Timedelta(days=7)
+        mask = (dates >= window_start) & (dates <= qe)
+        qe_flags[np.asarray(mask)] = 1.0
+    out["cal_quarter_end"] = qe_flags
 
     for horizon in HORIZONS:
         out[f"target_{horizon}"] = close.shift(-horizon) / close - 1

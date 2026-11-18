@@ -876,3 +876,114 @@ export interface WorkspaceItem {
   created_at: string | null;
   updated_at: string | null;
 }
+
+export interface SimEquityPoint {
+  date: string;
+  datetime?: string;
+  portfolio_value_usd: number;
+  cash_usd: number;
+  benchmark_value_usd: number;
+  symbol_prices?: Record<string, number>;
+}
+
+export interface SimTrade {
+  date: string;
+  datetime?: string;
+  symbol: string;
+  action: "buy" | "sell";
+  shares: number;
+  price: number;
+  dollar_amount: number;
+  reason_top3: Array<{ feature: string; impact: number; value: number }>;
+}
+
+export interface SimPosition {
+  symbol: string;
+  shares: number;
+  current_price: number;
+  market_value_usd: number;
+  unrealized_pnl_usd: number;
+}
+
+export interface SimMetrics {
+  total_return_pct: number;
+  total_return_usd: number;
+  annualized_return: number;
+  sharpe: number;
+  max_drawdown: number;
+  win_rate: number;
+  n_trades: number;
+  n_days: number;
+}
+
+export interface SimBenchmark {
+  name: string;
+  total_return_pct: number;
+  total_return_usd: number;
+  sharpe: number;
+  max_drawdown: number;
+}
+
+export interface SimResult {
+  equity_curve: SimEquityPoint[];
+  trades: SimTrade[];
+  final_positions: SimPosition[];
+  metrics: SimMetrics;
+  benchmark: SimBenchmark;
+  agent_type?: "rl" | "rule_based";
+}
+
+export interface SimRun {
+  id: string;
+  status: "queued" | "running" | "done" | "error";
+  config: Record<string, unknown>;
+  progress_pct: number;
+  created_at: string | null;
+  completed_at: string | null;
+  error: string | null;
+  group_id?: string | null;
+  profile_label?: string | null;
+  generation?: number | null;
+  partial_equity_curve?: SimEquityPoint[];
+  latest_pnl_usd?: number;
+  metrics_summary: { total_return_pct: number | null; sharpe: number | null; max_drawdown: number | null } | null;
+  result?: SimResult;
+}
+
+export interface SimGroupRunSummary {
+  id: string;
+  label: string | null;
+  status: "queued" | "running" | "done" | "error";
+  progress_pct: number;
+  partial_equity_curve: SimEquityPoint[];
+  latest_pnl_usd: number;
+  sharpe: number | null;
+  error: string | null;
+  generation?: number | null;
+  result?: SimResult | null;
+}
+
+export interface SimGroupEvent {
+  runs: SimGroupRunSummary[];
+  best_sharpe: { label: string; sharpe: number } | null;
+  ga_active?: boolean;
+}
+
+export interface SimSSEEvent {
+  status: "queued" | "running" | "done" | "error";
+  progress_pct: number;
+  error: string | null;
+  partial_equity_curve: SimEquityPoint[];
+  partial_trades: SimTrade[];
+  latest_pnl_usd: number;
+  agent_type: "rl" | "rule_based" | null;
+}
+
+export interface PredictionHistoryPoint {
+  as_of: string;
+  expected_return: number;
+  q10: number | null;
+  q90: number | null;
+  realized_return: number | null;
+  drivers: Array<{ feature: string; impact: number; value: number }>;
+}

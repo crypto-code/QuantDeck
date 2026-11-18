@@ -77,6 +77,7 @@ def macro_features_on_obs_calendar(wide: pd.DataFrame) -> pd.DataFrame:
     mean60 = vix.rolling(60, min_periods=40).mean()
     std60 = vix.rolling(60, min_periods=40).std()
     out["macro_vix_z60"] = (vix - mean60) / std60.replace(0, np.nan)
+    out["macro_vix_pct"] = vix.rolling(252, min_periods=120).rank(pct=True)
     out["macro_dgs2"] = _col(filled, "DGS2")
     out["macro_dgs10"] = _col(filled, "DGS10")
     out["macro_curve"] = curve

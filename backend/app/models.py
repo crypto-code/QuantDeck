@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, JSON, String, Text, UniqueConstraint, Index
+from sqlalchemy import Column, DateTime, Integer, JSON, String, Text, UniqueConstraint, Index
 from sqlmodel import Field, SQLModel
 
 from app.utils import utcnow
@@ -381,4 +381,26 @@ class PredictionLog(SQLModel, table=True):
     close_at_pred: float | None = Field(default=None)
     realized_return: float | None = Field(default=None)
     realized_at: datetime | None = Field(default=None, sa_column=Column(DateTime))
+    drivers_json: list = Field(default_factory=list, sa_column=Column(JSON))
     created_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime))
+
+
+class SimulationRun(SQLModel, table=True):
+    """Persistent RL simulation run — created immediately, result_json filled on completion."""
+
+    __tablename__ = "simulation_runs"
+    __table_args__ = (Index("ix_simulation_runs_user_created", "user_id", "created_at"),)
+
+    id: str = Field(default_factory=_uuid, sa_column=Column(String(40), primary_key=True))
+    user_id: int = Field(foreign_key="users.id", index=True)
+    status: str = Field(default="queued", sa_column=Column(String(24), index=True))
+    config_json: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    result_json: dict | None = Field(default=None, sa_column=Column(JSON))
+    partial_json: dict | None = Field(default=None, sa_column=Column(JSON))
+    error: str | None = Field(default=None, sa_column=Column(Text))
+    progress_pct: float = Field(default=0.0)
+    group_id: str | None = Field(default=None, sa_column=Column(String(40), index=True))
+    profile_label: str | None = Field(default=None, sa_column=Column(String(32)))
+    generation: int | None = Field(default=None, sa_column=Column(Integer, nullable=True))
+    created_at: datetime = Field(default_factory=utcnow, sa_column=Column(DateTime, index=True))
+    completed_at: datetime | None = Field(default=None, sa_column=Column(DateTime))

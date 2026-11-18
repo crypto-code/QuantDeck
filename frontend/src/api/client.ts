@@ -140,6 +140,12 @@ export function qs(params: Record<string, string | number | boolean | undefined 
   return query ? `?${query}` : "";
 }
 
+/** Build an SSE URL with the JWT as a query param (EventSource can't send Authorization headers). */
+export function sseUrl(path: string): string {
+  const token = getToken();
+  return token ? `${path}?token=${encodeURIComponent(token)}` : path;
+}
+
 export function wsUrl(path: string, params: Record<string, string | undefined> = {}): string {
   const protocol = window.location.protocol === "https:" ? "wss" : "ws";
   const search = new URLSearchParams();

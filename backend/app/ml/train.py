@@ -16,6 +16,7 @@ from sqlalchemy import delete, select
 
 from app.config import settings
 from app.db import SessionLocal
+from app.ml import registry
 from app.ml.dataset import Panel, SequenceDataset, SplitBounds, TabularSet, build_panel
 from app.ml.device import configure_threads, pick_device
 from app.ml.evaluation import conformal_calibration, evaluation_report
@@ -190,7 +191,7 @@ def _train_torch(
             frac = (epoch + 1) / epochs
             value = progress_span[0] + frac * (progress_span[1] - progress_span[0])
             progress(value, f"{arch} epoch {epoch + 1}/{epochs} · val {val_loss:.4f}")
-        if bad_epochs >= 2:
+        if bad_epochs >= 5:
             break
 
     if best_state is not None:
@@ -489,12 +490,16 @@ def _train_ridge(
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("ridge", panel.horizon)
     dump(model, path / "model.joblib")
+    reg = model.named_steps.get("ridge")
+    importance = {}
+    if reg is not None and hasattr(reg, "coef_") and len(reg.coef_) == len(panel.feature_cols):
+        importance = {col: float(abs(c)) for col, c in zip(panel.feature_cols, reg.coef_)}
     _save_meta(
         "ridge",
         panel.horizon,
         panel,
         {"val": val_metrics, "test": test_metrics},
-        {"alpha": best_alpha, "target": target},
+        {"alpha": best_alpha, "target": target, "feature_importance": importance},
     )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
@@ -512,12 +517,12 @@ def _train_lightgbm(
     if len(train) < 200:
         raise ValueError("Not enough rows for lightgbm")
 
-    # Default hyperparams
+    # Default hyperparams — more regularised than the LightGBM defaults to improve OOS IC
     lgbm_params: dict[str, Any] = {
-        "num_leaves": 31,
-        "learning_rate": 0.03,
-        "min_child_samples": 60,
-        "reg_lambda": 1.0,
+        "num_leaves": 50,
+        "learning_rate": 0.015,
+        "min_child_samples": 80,
+        "reg_lambda": 3.0,
     }
 
     # Optuna tuning (best-effort)
@@ -530,7 +535,7 @@ def _train_lightgbm(
             log.debug("LightGBM Optuna tuning failed, using defaults: %s", exc)
 
     model = lgb.LGBMRegressor(
-        n_estimators=600,
+        n_estimators=1000,
         subsample=0.8,
         subsample_freq=1,
         colsample_bytree=0.8,
@@ -552,12 +557,14 @@ def _train_lightgbm(
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("lightgbm", panel.horizon)
     model.booster_.save_model(str(path / "model.txt"))
+    gain = model.booster_.feature_importance(importance_type="gain")
+    importance = {col: float(v) for col, v in zip(panel.feature_cols, gain)}
     _save_meta(
         "lightgbm",
         panel.horizon,
         panel,
         {"val": val_metrics, "test": test_metrics},
-        {"best_iteration": int(model.best_iteration_ or 0), "target": target},
+        {"best_iteration": int(model.best_iteration_ or 0), "target": target, "feature_importance": importance},
     )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
@@ -607,13 +614,49 @@ def _train_histgb(
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("histgb", panel.horizon)
     dump(model, path / "model.joblib")
+    importance = {}
+    if hasattr(model, "feature_importances_") and len(model.feature_importances_) == len(panel.feature_cols):
+        importance = {col: float(v) for col, v in zip(panel.feature_cols, model.feature_importances_)}
     _save_meta(
-        "histgb", panel.horizon, panel, {"val": val_metrics, "test": test_metrics}, {"target": target}
+        "histgb", panel.horizon, panel, {"val": val_metrics, "test": test_metrics},
+        {"target": target, "feature_importance": importance},
     )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
 
-def _train_extratrees(panel: Panel, target: str = "absolute") -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
+def _tune_extratrees(panel: Panel, target: str, n_trials: int = 10) -> dict:
+    """Tune ExtraTrees hyperparameters using Optuna. Returns best params dict."""
+    import optuna
+
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+
+    from sklearn.ensemble import ExtraTreesRegressor
+
+    train = TabularSet(panel, "train", target=target)
+    val = TabularSet(panel, "val", target=target)
+
+    def objective(trial: optuna.Trial) -> float:
+        params = {
+            "min_samples_leaf": trial.suggest_int("min_samples_leaf", 20, 100),
+            "max_features": trial.suggest_categorical("max_features", ["sqrt", 0.5, 0.7]),
+            "n_estimators": trial.suggest_int("n_estimators", 200, 500, step=100),
+        }
+        m = ExtraTreesRegressor(max_depth=None, n_jobs=1, random_state=42, **params)
+        m.fit(train.x, train.y, sample_weight=train.sample_weights)
+        pred = m.predict(val.x)
+        ic = float(_metrics(pred, val.y)["ic"])
+        return ic if np.isfinite(ic) else -1.0
+
+    study = optuna.create_study(direction="maximize")
+    study.optimize(objective, n_trials=n_trials, show_progress_bar=False)
+    return study.best_params
+
+
+def _train_extratrees(
+    panel: Panel,
+    target: str = "absolute",
+    tune_hyperparams: bool = False,
+) -> tuple[dict, dict, Path, np.ndarray, np.ndarray]:
     from joblib import dump
     from sklearn.ensemble import ExtraTreesRegressor
 
@@ -622,13 +665,26 @@ def _train_extratrees(panel: Panel, target: str = "absolute") -> tuple[dict, dic
     test = TabularSet(panel, "test", target=target)
     if len(train) < 200:
         raise ValueError("Not enough rows for extratrees")
+
+    et_params: dict[str, Any] = {
+        "min_samples_leaf": 50,
+        "max_features": 0.6,
+        "n_estimators": 300,
+    }
+
+    if tune_hyperparams:
+        try:
+            best = _tune_extratrees(panel, target, n_trials=10)
+            et_params.update(best)
+            log.info("ExtraTrees Optuna best params: %s", best)
+        except Exception as exc:
+            log.debug("ExtraTrees Optuna tuning failed, using defaults: %s", exc)
+
     model = ExtraTreesRegressor(
-        n_estimators=300,
         max_depth=None,
-        min_samples_leaf=50,
-        max_features=0.6,
         n_jobs=1,
         random_state=42,
+        **et_params,
     )
     model, val_pred, test_pred = _fit_predict(
         model, train, val, test, sample_weight=train.sample_weights
@@ -637,8 +693,12 @@ def _train_extratrees(panel: Panel, target: str = "absolute") -> tuple[dict, dic
     test_metrics = _metrics(test_pred, test.y)
     path = _model_dir("extratrees", panel.horizon)
     dump(model, path / "model.joblib")
+    importance = {}
+    if hasattr(model, "feature_importances_") and len(model.feature_importances_) == len(panel.feature_cols):
+        importance = {col: float(v) for col, v in zip(panel.feature_cols, model.feature_importances_)}
     _save_meta(
-        "extratrees", panel.horizon, panel, {"val": val_metrics, "test": test_metrics}, {"target": target}
+        "extratrees", panel.horizon, panel, {"val": val_metrics, "test": test_metrics},
+        {"target": target, "feature_importance": importance},
     )
     return val_metrics, test_metrics, path, val_pred, test_pred
 
@@ -1057,10 +1117,10 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
     lr = float(config.get("lr") or 3e-4)
     include_chronos = bool(config.get("include_chronos", preset != "fast"))
     include_torch = bool(config.get("include_torch", True))
-    tune_hyperparams = bool(config.get("tune_hyperparams", False))
-    target = str(config.get("target") or "absolute").lower()
+    tune_hyperparams = bool(config.get("tune_hyperparams", True))
+    target = str(config.get("target") or "rank").lower()
     if target not in {"absolute", "rank", "excess"}:
-        target = "absolute"
+        target = "rank"
     device = pick_device(config.get("device", "auto"))
     configure_threads(4)
 
@@ -1141,7 +1201,7 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                 try:
                     val_metrics, test_metrics, path, val_pred, test_pred = runner(
                         panel, target=target, tune_hyperparams=tune_hyperparams
-                    ) if arch in ("ridge", "lightgbm", "histgb") else runner(panel, target=target)
+                    )
                     results[arch] = {"val": val_metrics, "test": test_metrics}
                     artifacts[arch] = str(path)
                     val_preds[arch] = val_pred
@@ -1269,6 +1329,23 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                     coverage=0.8,
                 )
             ensemble["calibration"] = calibration
+
+            # Blended feature importance across ensemble members (weighted by arch weight)
+            blended_importance: dict[str, float] = {}
+            for arch, arch_weight in weights.items():
+                try:
+                    arch_meta = registry.arch_meta(arch, horizon) or {}
+                    arch_imp = arch_meta.get("feature_importance") or {}
+                    total_imp = sum(arch_imp.values()) or 1.0
+                    for col, imp in arch_imp.items():
+                        blended_importance[col] = blended_importance.get(col, 0.0) + (imp / total_imp) * float(arch_weight)
+                except Exception:
+                    pass
+            if blended_importance:
+                # Normalize and keep top-50 for the JSON
+                top50 = sorted(blended_importance.items(), key=lambda kv: kv[1], reverse=True)[:50]
+                ensemble["feature_importance"] = {k: round(v, 6) for k, v in top50}
+
             evaluation = evaluation_report(
                 blended,
                 absolute_test.y,

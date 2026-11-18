@@ -214,7 +214,11 @@ def pit_fundamentals_frame(facts: dict) -> pd.DataFrame:
     return frame
 
 
-def fundamental_feature_block(pit: pd.DataFrame | None, close: pd.Series) -> pd.DataFrame:
+def fundamental_feature_block(
+    pit: pd.DataFrame | None,
+    close: pd.Series,
+    snapshot: dict | None = None,
+) -> pd.DataFrame:
     """Map PIT fundamentals onto close's index. A filing on D is visible from the first row > D."""
     index = close.index
     if pit is None or pit.empty or len(index) == 0:
@@ -245,7 +249,12 @@ def fundamental_feature_block(pit: pd.DataFrame | None, close: pd.Series) -> pd.
     out = out.replace([np.inf, -np.inf], np.nan)
     out.loc[np.asarray(stale, dtype=bool)] = np.nan
     out.index = index
-    return out[FUNDAMENTAL_COLUMNS]
+    # Short interest from yfinance snapshot — static broadcast (changes weekly/monthly)
+    snap = snapshot or {}
+    for col, key in (("fund_short_ratio", "short_ratio"), ("fund_short_pct_float", "short_pct_float")):
+        v = snap.get(key)
+        out[col] = float(v) if v is not None else np.nan
+    return out[[c for c in FUNDAMENTAL_COLUMNS if c in out.columns]]
 
 
 # ----------------------------------------------------------------------------- disk cache / fetch
@@ -350,6 +359,25 @@ async def get_companyfacts(symbol: str, *, allow_network: bool = True) -> dict |
 
 
 _frame_cache: dict[str, tuple[float, pd.DataFrame]] = {}
+
+
+async def load_fundamental_snapshot(symbol: str, session) -> dict | None:
+    """Return the latest FundamentalSnapshot.payload_json for a symbol, or None."""
+    try:
+        from sqlalchemy import select
+        from app.models import FundamentalSnapshot
+        row = (
+            await session.execute(
+                select(FundamentalSnapshot)
+                .where(FundamentalSnapshot.symbol == canonical(symbol))
+                .order_by(FundamentalSnapshot.as_of.desc())
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        return dict(row.payload_json) if row and row.payload_json else None
+    except Exception as exc:
+        log.debug("FundamentalSnapshot load failed for %s: %s", symbol, exc)
+        return None
 
 
 async def load_pit_fundamentals(symbol: str, *, allow_network: bool = True) -> pd.DataFrame:

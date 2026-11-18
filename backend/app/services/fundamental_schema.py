@@ -56,6 +56,9 @@ NUMERIC_FIELDS = (
     "net_income",
     "total_equity",
     "fcf_yield",
+    "short_ratio",
+    "short_pct_float",
+    "shares_short",
 )
 
 FUNDAMENTAL_FIELDS = TEXT_FIELDS + INTEGER_FIELDS + NUMERIC_FIELDS
@@ -150,6 +153,9 @@ def normalize_yahoo_info(info: dict[str, Any]) -> dict[str, Any]:
         "net_income": _number(info, "net_income", "netIncomeToCommon", "netIncome"),
         "total_equity": _number(info, "total_equity", "totalStockholderEquity"),
         "fcf_yield": _number(info, "fcf_yield"),
+        "short_ratio": _number(info, "short_ratio", "shortRatio"),
+        "short_pct_float": _number(info, "short_pct_float", "shortPercentOfFloat"),
+        "shares_short": _number(info, "shares_short", "sharesShort"),
     }
 
 

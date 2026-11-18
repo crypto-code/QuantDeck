@@ -51,6 +51,7 @@ def assemble_raw(
     macro: pd.DataFrame | None = None,
     earnings: dict | None = None,
     fundamentals: pd.DataFrame | None = None,
+    snapshot: dict | None = None,
     include_extra: bool = True,
 ) -> pd.DataFrame:
     featured = compute_features(frame, spy_df=spy, signal_df=signal_frame)
@@ -66,7 +67,7 @@ def assemble_raw(
     if earnings:
         blocks.append(earnings_features.earnings_feature_block(earnings, featured.index))
     if fundamentals is not None and not fundamentals.empty:
-        blocks.append(pit_fundamentals.fundamental_feature_block(fundamentals, featured["close"]))
+        blocks.append(pit_fundamentals.fundamental_feature_block(fundamentals, featured["close"], snapshot=snapshot))
     for block in blocks:
         if block is None or block.empty or not len(block.columns):
             continue
@@ -116,6 +117,7 @@ def build_feature_frame(
     macro: pd.DataFrame | None = None,
     earnings: dict | None = None,
     fundamentals: pd.DataFrame | None = None,
+    snapshot: dict | None = None,
     sector_rel: pd.DataFrame | None = None,
     include_extra: bool = True,
 ) -> pd.DataFrame:
@@ -126,6 +128,7 @@ def build_feature_frame(
         macro=macro,
         earnings=earnings,
         fundamentals=fundamentals,
+        snapshot=snapshot,
         include_extra=include_extra,
     )
     if include_extra:
@@ -254,6 +257,11 @@ async def load_raw_feature_frame(
         if ("fundamentals" in groups or "sector" in groups)
         else None
     )
+    snapshot = (
+        await pit_fundamentals.load_fundamental_snapshot(symbol, session)
+        if "fundamentals" in groups
+        else None
+    )
     return assemble_raw(
         frame,
         spy,
@@ -261,6 +269,7 @@ async def load_raw_feature_frame(
         macro=macro,
         earnings=earnings,
         fundamentals=fundamentals,
+        snapshot=snapshot,
         include_extra=include_extra,
     )
 

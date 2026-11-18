@@ -34,6 +34,11 @@ SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=
 _COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("news_items", "available_at", "DATETIME"),
     ("portfolio_positions", "portfolio_id", "INTEGER"),
+    ("prediction_log", "drivers_json", "JSON"),
+    ("simulation_runs", "partial_json", "JSON"),
+    ("simulation_runs", "group_id", "TEXT"),
+    ("simulation_runs", "profile_label", "TEXT"),
+    ("simulation_runs", "generation", "INTEGER"),
 ]
 
 

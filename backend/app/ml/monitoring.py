@@ -226,6 +226,7 @@ async def log_prediction(
         price = _num(payload.get("expected_price"))
         if price is not None and 1 + expected > 0:
             close = price / (1 + expected)
+    drivers = [d for d in (payload.get("drivers") or []) if isinstance(d, dict)][:10]
     values = {
         "symbol": str(symbol).upper(),
         "horizon": int(horizon),
@@ -235,12 +236,13 @@ async def log_prediction(
         "q10": _num(quantiles.get("q10")),
         "q90": _num(quantiles.get("q90")),
         "close_at_pred": close,
+        "drivers_json": drivers,
         "created_at": utcnow(),
     }
     stmt = sqlite_insert(PredictionLog).values(**values)
     stmt = stmt.on_conflict_do_update(
         index_elements=["symbol", "horizon", "as_of"],
-        set_={k: values[k] for k in ("model_version", "expected_return", "q10", "q90", "close_at_pred", "created_at")},
+        set_={k: values[k] for k in ("model_version", "expected_return", "q10", "q90", "close_at_pred", "drivers_json", "created_at")},
     )
     await session.execute(stmt)
     if commit:

@@ -17,6 +17,7 @@ const SettingsPage   = lazy(() => import("@/pages/SettingsPage").then((m) => ({ 
 const PortfolioPage  = lazy(() => import("@/pages/PortfolioPage").then((m) => ({ default: m.PortfolioPage })));
 const MacroPage      = lazy(() => import("@/pages/MacroPage").then((m) => ({ default: m.MacroPage })));
 const CalendarPage   = lazy(() => import("@/pages/CalendarPage").then((m) => ({ default: m.CalendarPage })));
+const SimulatorPage  = lazy(() => import("@/pages/SimulatorPage").then((m) => ({ default: m.SimulatorPage })));
 
 function PageFallback() {
   return (
@@ -131,6 +132,12 @@ export default function App() {
           path="/calendar"
           element={
             <Page><CalendarPage /></Page>
+          }
+        />
+        <Route
+          path="/simulator"
+          element={
+            <Page><SimulatorPage /></Page>
           }
         />
       </Route>
