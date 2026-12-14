@@ -1,6 +1,6 @@
 <div>
   <h1>
-    <img src="logo.png" height=80px align="left"/>
+    <img src="logo.png" height=100px align="left"/>
     QuantDeck: AI Equity Research Terminal - Live Market Data, NLP Sentiment, Multi-Model Forecasting &amp; Trading Simulation
   </h1>
 </div>
