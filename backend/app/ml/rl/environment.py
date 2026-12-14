@@ -1,8 +1,8 @@
-"""TradingEnv — gymnasium.Env for portfolio allocation over a fixed budget.
+"""TradingEnv - gymnasium.Env for portfolio allocation over a fixed budget.
 
-Observation space: flat vector of (N×F ticker features, N portfolio weights, 3 market context).
+Observation space: flat vector of (NxF ticker features, N portfolio weights, 3 market context).
 Action space: continuous allocations in [0,1] (no-shorts) or [-1,1] (shorts enabled).
-Reward: portfolio_return - λ_cost × turnover - λ_dd × drawdown.
+Reward: portfolio_return - λ_cost x turnover - λ_dd x drawdown.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class TradingEnv(gym.Env):
     initial_capital : float
         Starting budget in dollars.
     allow_shorts : bool
-        If True, negative allocations are allowed (abs-sum ≤ 1.5).
+        If True, negative allocations are allowed (abs-sum <= 1.5).
     cost_bps : int
         Round-trip transaction cost in basis points (e.g. 10 = 0.10%).
     lambda_cost : float
@@ -49,7 +49,7 @@ class TradingEnv(gym.Env):
     lambda_dd : float
         Drawdown penalty weight.
     seq_len : int
-        Number of days in the LSTM observation sequence (not used here — data_loader handles).
+        Number of days in the LSTM observation sequence (not used here - data_loader handles).
     """
 
     metadata = {"render_modes": []}
@@ -76,7 +76,7 @@ class TradingEnv(gym.Env):
         self.cost_bps = cost_bps
         self.lambda_cost = lambda_cost
         self.lambda_dd = lambda_dd
-        # SyntheticPriceEngine for forecast mode; None → real historical data
+        # SyntheticPriceEngine for forecast mode; None -> real historical data
         self.forecast_engine = forecast_engine
 
         # In forecast mode, dates come from the engine's trading calendar;
@@ -88,7 +88,7 @@ class TradingEnv(gym.Env):
         if len(self.dates) < 2:
             raise ValueError(f"TradingEnv: fewer than 2 common trading days in [{start}, {end}]")
 
-        # Observation dim: N×F ticker features + N portfolio weights + 3 market context
+        # Observation dim: NxF ticker features + N portfolio weights + 3 market context
         self.obs_dim = self.n * self.feature_dim + self.n + 3
         # Action dim: N tickers + 1 cash slot
         self.action_dim = self.n + 1
@@ -190,7 +190,7 @@ class TradingEnv(gym.Env):
         date = self.dates[idx]
         obs = np.zeros(self.obs_dim, dtype=np.float32)
 
-        # Ticker feature blocks — forecast engine takes priority when active
+        # Ticker feature blocks - forecast engine takes priority when active
         for i, sym in enumerate(self.symbols):
             feat_start = i * self.feature_dim
             if self.forecast_engine is not None:
@@ -214,7 +214,7 @@ class TradingEnv(gym.Env):
         offset = self.n * self.feature_dim
         obs[offset: offset + self.n] = port_weights.astype(np.float32)
 
-        # Market context (3): VIX pct, yield curve, SPY 20-day return — from macro in features
+        # Market context (3): VIX pct, yield curve, SPY 20-day return - from macro in features
         # These are embedded in the ticker feature block already (macro_ columns); zeros are fine here.
         return obs
 
@@ -243,7 +243,7 @@ class TradingEnv(gym.Env):
         """Project raw action to valid allocation weights summing to 1."""
         a = np.array(action, dtype=np.float32)
         if self.allow_shorts:
-            # Clamp to [-1, 1], ensure abs-sum ≤ 1.5, preserve cash slot ≥ 0
+            # Clamp to [-1, 1], ensure abs-sum <= 1.5, preserve cash slot >= 0
             a = np.clip(a, -1.0, 1.0)
             a[-1] = max(0.0, a[-1])  # cash can't be negative
             abs_sum = np.sum(np.abs(a))

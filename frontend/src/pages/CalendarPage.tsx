@@ -6,7 +6,7 @@ import { fmtCompact } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { CalendarEvent } from "@/lib/types";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// --- Helpers ------------------------------------------------------------------
 function getWeekKey(dateStr: string) {
   const d = new Date(`${dateStr}T00:00:00`);
   // Monday of that week
@@ -18,7 +18,7 @@ function getWeekKey(dateStr: string) {
   fri.setDate(mon.getDate() + 4);
   return {
     key: mon.toISOString().slice(0, 10),
-    label: `${mon.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${fri.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
+    label: `${mon.toLocaleDateString("en-US", { month: "short", day: "numeric" })} - ${fri.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`,
   };
 }
 
@@ -42,7 +42,7 @@ function fmtDay(dateStr: string) {
   });
 }
 
-// ─── Event card ───────────────────────────────────────────────────────────────
+// --- Event card ---------------------------------------------------------------
 function EventCard({ event }: { event: CalendarEvent }) {
   return (
     <div className="panel-hover rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 transition">
@@ -74,7 +74,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
           <div className="num text-[11px] font-semibold text-mist-300">
             {event.eps_estimate !== null && event.eps_estimate !== undefined
               ? `$${event.eps_estimate.toFixed(2)}`
-              : "—"}
+              : "-"}
           </div>
         </div>
         <div className="rounded-lg bg-white/[0.03] px-2 py-1">
@@ -82,7 +82,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
           <div className="num text-[11px] font-semibold text-mist-300">
             {event.revenue_estimate !== null && event.revenue_estimate !== undefined
               ? `$${fmtCompact(event.revenue_estimate)}`
-              : "—"}
+              : "-"}
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@ function EventCard({ event }: { event: CalendarEvent }) {
   );
 }
 
-// ─── Main page ────────────────────────────────────────────────────────────────
+// --- Main page ----------------------------------------------------------------
 export function CalendarPage() {
   const [watchlistOnly, setWatchlistOnly] = useState(false);
   const { data, isLoading } = useEarningsCalendar(watchlistOnly);

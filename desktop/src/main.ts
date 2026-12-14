@@ -1,5 +1,5 @@
 /**
- * AlphaScope desktop entry: single instance → pick ports → spawn backend → open windows.
+ * QuantDeck desktop entry: single instance → pick ports → spawn backend → open windows.
  */
 import path from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, shell, Tray } from "electron";
@@ -16,7 +16,7 @@ const SPLASH_HTML = `<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;height:100%;background:#070b11;color:#c3cfdf;font:14px -apple-system,Segoe UI,sans-serif;
 display:flex;align-items:center;justify-content:center;flex-direction:column;-webkit-app-region:drag}
 b{color:#e6edf7;font-size:20px;margin-bottom:8px}</style></head>
-<body><b>AlphaScope</b><span>Starting local services…</span></body></html>`;
+<body><b>QuantDeck</b><span>Starting local services…</span></body></html>`;
 
 function showSplash(): void {
   splash = new BrowserWindow({
@@ -33,10 +33,10 @@ function closeSplash(): void {
 
 function updateTray(status: Record<ServiceName, string>): void {
   if (!tray) return;
-  tray.setToolTip(`AlphaScope — API: ${status.api}, ML worker: ${status.worker}`);
+  tray.setToolTip(`QuantDeck — API: ${status.api}, ML worker: ${status.worker}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: "Open AlphaScope", click: () => windows?.focusMain() },
+      { label: "Open QuantDeck", click: () => windows?.focusMain() },
       { type: "separator" },
       { label: `API: ${status.api}`, enabled: false },
       { label: `ML worker: ${status.worker}`, enabled: false },
@@ -67,7 +67,7 @@ function registerIpc(): void {
   });
   ipcMain.handle("notify", (_e, title: unknown, body: unknown) => {
     if (!Notification.isSupported()) return;
-    const n = new Notification({ title: String(title ?? "AlphaScope"), body: String(body ?? "") });
+    const n = new Notification({ title: String(title ?? "QuantDeck"), body: String(body ?? "") });
     n.on("click", () => windows?.focusMain());
     n.show();
   });
@@ -87,7 +87,7 @@ async function boot(): Promise<void> {
     const logs = path.join(app.getPath("userData"), "logs");
     const choice = await dialog.showMessageBox({
       type: "error",
-      title: "AlphaScope",
+      title: "QuantDeck",
       message: "The local API did not start.",
       detail: `Check the logs in ${logs}.`,
       buttons: ["Open logs", "Quit"],
@@ -105,7 +105,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", (_e, argv) => {
-    // `alphascope --ticker=AAPL` from a second launch opens a ticker window in the running app.
+    // `quantdeck --ticker=AAPL` from a second launch opens a ticker window in the running app.
     const arg = argv.find((a) => a.startsWith("--ticker="));
     const sym = arg ? normalizeSymbol(arg.slice("--ticker=".length)) : null;
     if (sym) windows?.openTicker(sym);
@@ -117,7 +117,7 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.whenReady().then(boot).catch((err) => {
-    dialog.showErrorBox("AlphaScope", String(err?.stack || err));
+    dialog.showErrorBox("QuantDeck", String(err?.stack || err));
     app.quit();
   });
 

@@ -29,7 +29,7 @@ export const useAuth = create<AuthStore>((set) => ({
     set({ user: null, status: "guest" });
   },
   bootstrap: async () => {
-    // No stored access token (e.g. a new desktop port → fresh localStorage, or a new
+    // No stored access token (e.g. a new desktop port -> fresh localStorage, or a new
     // window): the httpOnly refresh cookie may still be valid, so try it before going guest.
     if (!getToken() && !(await refreshToken(null))) {
       set({ status: "guest" });
@@ -53,7 +53,7 @@ export const useAuth = create<AuthStore>((set) => ({
   },
 }));
 
-// Another window logged out → drop this window's session too.
+// Another window logged out -> drop this window's session too.
 if (typeof window !== "undefined") {
   window.addEventListener("alphascope:logout-sync", () => {
     useAuth.setState({ user: null, status: "guest" });

@@ -122,7 +122,7 @@ export class WindowManager {
       minWidth: 960,
       minHeight: 600,
       backgroundColor: "#070b11",
-      title: "AlphaScope",
+      title: "QuantDeck",
       show: false,
       webPreferences: this.webPreferences(),
     });
@@ -178,7 +178,7 @@ export class WindowManager {
       minWidth: 640,
       minHeight: 480,
       backgroundColor: "#070b11",
-      title: `${sym} · AlphaScope`,
+      title: `${sym} · QuantDeck`,
       show: false,
       webPreferences: this.webPreferences(),
     });

@@ -607,7 +607,7 @@ def _efts_hit(hit: dict[str, Any]) -> dict[str, Any] | None:
     highlight = hit.get("highlight") or {}
     if isinstance(highlight, dict):
         fragments = [frag for values in highlight.values() for frag in (values or [])]
-        snippet = " … ".join(str(f) for f in fragments[:2]) or None
+        snippet = " ... ".join(str(f) for f in fragments[:2]) or None
     return {
         "form": str(source.get("form") or (root_forms[0] if root_forms else "")),
         "root_form": str(root_forms[0]) if root_forms else "",

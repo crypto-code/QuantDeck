@@ -67,7 +67,7 @@ export function NewsPage() {
             className="btn-primary h-9 px-3.5 py-0 text-xs"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refresh.isPending && "animate-spin")} />
-            {refresh.isPending ? "Scanning…" : "Scan news"}
+            {refresh.isPending ? "Scanning..." : "Scan news"}
           </button>
         </div>
       </div>
@@ -151,7 +151,7 @@ export function NewsPage() {
                 disabled={isFetching}
                 className="btn-ghost h-9 px-4 py-0 text-xs"
               >
-                {isFetching ? "Loading…" : "Load more"}
+                {isFetching ? "Loading..." : "Load more"}
               </button>
             )}
             {!data?.has_more && items.length > 0 && (

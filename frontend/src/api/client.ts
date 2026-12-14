@@ -158,7 +158,7 @@ export function wsUrl(path: string, params: Record<string, string | undefined> =
   return `${protocol}://${window.location.host}${path}${query ? `?${query}` : ""}`;
 }
 
-/** Authenticated file download (e.g. CSV exports) — plain <a href> can't send the bearer token. */
+/** Authenticated file download (e.g. CSV exports) - plain <a href> can't send the bearer token. */
 export async function downloadFile(path: string, fallbackName: string): Promise<void> {
   const sent = accessToken;
   const doFetch = () =>

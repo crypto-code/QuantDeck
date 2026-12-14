@@ -10,7 +10,7 @@ import pandas as pd
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 
-from app import models  # noqa: F401 — registers all tables
+from app import models  # noqa: F401 - registers all tables
 
 
 # ---------------------------------------------------------------------------
@@ -153,13 +153,13 @@ async def test_peers_with_sector(db_session):
 async def test_peers_rank_percentile(db_session):
     from app.services.peers import _percentile_rank
 
-    # value > all peers → rank 100
+    # value > all peers -> rank 100
     assert _percentile_rank(100.0, [10.0, 20.0, 30.0]) == 100
-    # value < all peers → rank 0
+    # value < all peers -> rank 0
     assert _percentile_rank(5.0, [10.0, 20.0, 30.0]) == 0
-    # None value → None
+    # None value -> None
     assert _percentile_rank(None, [10.0]) is None
-    # empty peers → None
+    # empty peers -> None
     assert _percentile_rank(10.0, []) is None
 
 

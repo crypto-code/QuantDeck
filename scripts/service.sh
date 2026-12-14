@@ -2,13 +2,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LABEL="com.alphascope.local"
+LABEL="com.quantdeck.local"
 DOMAIN="gui/$(id -u)"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG_DIR="$ROOT/logs"
 RUNNER="$ROOT/scripts/run-service.sh"
-API_PORT="${ALPHASCOPE_API_PORT:-8011}"
-WORKER_PORT="${ALPHASCOPE_WORKER_PORT:-8010}"
+API_PORT="${QUANTDECK_API_PORT:-8011}"
+WORKER_PORT="${QUANTDECK_WORKER_PORT:-8010}"
 UI_URL="http://127.0.0.1:$API_PORT"
 
 usage() {
@@ -16,7 +16,7 @@ usage() {
 Usage: ./scripts/service.sh <command>
 
 Commands:
-  install    Build the frontend, install the LaunchAgent and start AlphaScope
+  install    Build the frontend, install the LaunchAgent and start QuantDeck
   start      Start the installed service
   stop       Stop the service (plist stays installed)
   restart    Restart the service
@@ -40,7 +40,7 @@ import sys
 
 path, root, runner, log_dir = sys.argv[1:5]
 payload = {
-    "Label": "com.alphascope.local",
+    "Label": "com.quantdeck.local",
     "ProgramArguments": ["/bin/bash", runner],
     "WorkingDirectory": root,
     "RunAtLoad": True,
@@ -137,10 +137,10 @@ stop_service() {
       || lsof -ti tcp:$API_PORT -sTCP:LISTEN >/dev/null 2>&1; then
       echo "Stop requested, but a port is still closing." >&2
     else
-      echo "AlphaScope stopped."
+      echo "QuantDeck stopped."
     fi
   else
-    echo "AlphaScope is not loaded."
+    echo "QuantDeck is not loaded."
   fi
 }
 
@@ -149,7 +149,7 @@ restart_service() {
     echo "LaunchAgent not installed. Run: ./scripts/service.sh install" >&2
     exit 1
   fi
-  echo "Restarting AlphaScope..."
+  echo "Restarting QuantDeck..."
   reload_job
   wait_ready || true
   status_service

@@ -3,10 +3,10 @@
 Each article's 384-dim sentence-transformer embedding (all-MiniLM-L6-v2) is stored in
 NewsItem.embedding_json.  This module aggregates those vectors to a daily mean per ticker
 (grouped by available_at in ET timezone, respecting the point-in-time guard) and returns
-a date-indexed DataFrame with 384 raw columns (`emb_raw_0` … `emb_raw_383`).
+a date-indexed DataFrame with 384 raw columns (`emb_raw_0` ... `emb_raw_383`).
 
 The raw 384 columns are NOT added to EXTRA_FEATURE_GROUPS; instead, dataset.build_panel()
-fits a PCA(32) on the training slice and replaces them with `emb_pc0` … `emb_pc31` before
+fits a PCA(32) on the training slice and replaces them with `emb_pc0` ... `emb_pc31` before
 building the Panel.  predictor.py loads the fitted PCA from the artifact dir and applies
 the same transform at serving time.
 """

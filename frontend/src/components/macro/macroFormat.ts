@@ -30,24 +30,24 @@ function isNum(v: number | null | undefined): v is number {
   return v !== null && v !== undefined && Number.isFinite(v);
 }
 
-/** Level formatting: pct → "4.41%", usd → "$71.20", index → "104.32". */
+/** Level formatting: pct -> "4.41%", usd -> "$71.20", index -> "104.32". */
 export function fmtMacroValue(value: number | null | undefined, unit: string, digits = 2): string {
-  if (!isNum(value)) return "—";
+  if (!isNum(value)) return "-";
   const n = value.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
   if (unit === "pct") return `${n}%`;
   if (unit === "usd") return `$${n}`;
   return n;
 }
 
-/** Change formatting: pct → signed basis points, else signed level change. */
+/** Change formatting: pct -> signed basis points, else signed level change. */
 export function fmtMacroChange(change: number | null | undefined, unit: string): string {
-  if (!isNum(change)) return "—";
+  if (!isNum(change)) return "-";
   if (unit === "pct") {
     const bp = Math.round(change * 100);
-    return `${bp > 0 ? "+" : bp < 0 ? "−" : "±"}${Math.abs(bp)} bp`;
+    return `${bp > 0 ? "+" : bp < 0 ? "-" : "±"}${Math.abs(bp)} bp`;
   }
   const abs = Math.abs(change).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sign = change > 0 ? "+" : change < 0 ? "−" : "±";
+  const sign = change > 0 ? "+" : change < 0 ? "-" : "±";
   return `${sign}${unit === "usd" ? "$" : ""}${abs}`;
 }
 

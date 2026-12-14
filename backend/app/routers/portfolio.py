@@ -45,7 +45,7 @@ def _not_found(exc: Exception) -> HTTPException:
     return HTTPException(status_code=404, detail="Portfolio not found")
 
 
-# ── portfolios ───────────────────────────────────────────────────────────────
+# -- portfolios ---------------------------------------------------------------
 
 @router.get("/portfolios")
 async def list_portfolios(
@@ -166,7 +166,7 @@ class PositionUpdate(BaseModel):
     notes: str | None = None
 
 
-# ── positions (scoped to ?portfolio_id=, default = the user's first portfolio) ──
+# -- positions (scoped to ?portfolio_id=, default = the user's first portfolio) --
 
 @router.get("")
 async def list_positions(

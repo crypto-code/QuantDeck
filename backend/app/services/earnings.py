@@ -507,7 +507,7 @@ async def earnings_alerts_cycle(session: AsyncSession) -> int:
             if await _alert_exists(session, user_id, sym, "earnings:surprise", marker):
                 continue
             actual, estimate, surprise = reported.get("eps_actual"), reported.get("eps_estimate"), reported.get("surprise_pct")
-            parts = [f"{sym}: {marker} — EPS {actual:.2f}"]
+            parts = [f"{sym}: {marker} - EPS {actual:.2f}"]
             if isinstance(estimate, (int, float)):
                 parts.append(f" vs est {estimate:.2f}")
             if isinstance(surprise, (int, float)):

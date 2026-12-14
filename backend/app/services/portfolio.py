@@ -28,7 +28,7 @@ class PortfolioNotFound(LookupError):
     pass
 
 
-# ── portfolios ──────────────────────────────────────────────────────────────
+# -- portfolios --------------------------------------------------------------
 
 _DEFAULT_LOCKS: dict[int, asyncio.Lock] = {}
 
@@ -145,9 +145,9 @@ async def _daily_returns(session: AsyncSession, symbol: str, days: int = 260) ->
 async def _market_data(session: AsyncSession, symbols: list[str]) -> dict[str, dict[str, float | None]]:
     """price / beta / daily_vol per symbol, cached for _MARKET_TTL seconds.
 
-    price  — live quote hub (Finnhub → Alpaca → cached daily close)
-    beta   — fundamentals snapshot; falls back to 1y regression vs SPY on local bars
-    vol    — stdev of the last ~3 months of daily returns from local bars
+    price  - live quote hub (Finnhub -> Alpaca -> cached daily close)
+    beta   - fundamentals snapshot; falls back to 1y regression vs SPY on local bars
+    vol    - stdev of the last ~3 months of daily returns from local bars
     """
     out: dict[str, dict[str, float | None]] = {}
     missing = []
@@ -342,7 +342,7 @@ async def portfolio_summary(session: AsyncSession, user_id: int, portfolio_id: i
             beta_denom += mv
     portfolio_beta = (beta_weighted / beta_denom) if beta_denom > 0 else None
 
-    # 1-day 95% VaR (parametric, log-normal): 1.65 × daily_vol × market_value (portfolio level)
+    # 1-day 95% VaR (parametric, log-normal): 1.65 x daily_vol x market_value (portfolio level)
     # Use weighted portfolio vol (simplified: assume zero correlation)
     var_1d_95: float | None = None
     try:
@@ -385,7 +385,7 @@ async def portfolio_summary(session: AsyncSession, user_id: int, portfolio_id: i
     }
 
 
-# ── risk ─────────────────────────────────────────────────────────────────────
+# -- risk ---------------------------------------------------------------------
 
 async def _history_closes(session: AsyncSession, symbols: list[str], since: str = "2019-12-01") -> pd.DataFrame:
     rows = (
@@ -471,7 +471,7 @@ async def portfolio_risk(session: AsyncSession, user_id: int, portfolio_id: int 
     return out
 
 
-# ── imports ──────────────────────────────────────────────────────────────────
+# -- imports ------------------------------------------------------------------
 
 _CSV_ALIASES = {
     "symbol": {"symbol", "ticker", "sym", "instrument", "security"},
@@ -493,7 +493,7 @@ def _num(raw: str) -> float | None:
 
 
 def parse_positions_csv(text: str) -> dict:
-    """Parse a broker-style CSV → {rows: [{line, symbol, shares, cost_basis, notes}], errors: [{line, error}]}.
+    """Parse a broker-style CSV -> {rows: [{line, symbol, shares, cost_basis, notes}], errors: [{line, error}]}.
 
     Header names are matched case-insensitively against common aliases; symbol and shares are
     required, cost basis defaults to 0 when the column is absent.
@@ -503,7 +503,7 @@ def parse_positions_csv(text: str) -> dict:
 
     from app.services.symbols import canonical, is_valid_symbol
 
-    text = text.lstrip("﻿")
+    text = text.lstrip("")
     reader = csv.reader(io.StringIO(text))
     header = next(reader, None)
     if not header:

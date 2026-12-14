@@ -1,37 +1,40 @@
-# AlphaScope
+# <img src="logo.png" height="32" alt=""/> QuantDeck: AI Equity Research Terminal - Live Market Data, NLP Sentiment, Multi-Model Forecasting & Trading Simulation
 
-Local-first US equity research dashboard: watchlists with live quotes, staged data
-ingestion, news sentiment, technical signals, and multi-model return forecasts.
-Everything runs on one machine — FastAPI + SQLite on the backend, React + Vite on
-the frontend, and a separate ML worker process for model training and inference.
+Local-first AI equity research terminal: live quotes over WebSocket, news aggregation
+with FinBERT sentiment scoring, technical and fundamental analysis, an ensemble of
+Ridge, LightGBM, PatchTST, ModernTCN and Chronos-2 return forecasts, portfolio risk
+tracking, strategy simulation with RL and genetic-algorithm agents, and a large-cap
+screener. Everything runs on one machine - FastAPI + SQLite + a standalone scheduler
+on the backend, React + Vite on the frontend, and a dedicated ML worker for model
+training and inference.
 
 ## Features
 
-- **Accounts** — Argon2 passwords, short-lived JWT access tokens, rotating httpOnly
+- **Accounts** - Argon2 passwords, short-lived JWT access tokens, rotating httpOnly
   refresh cookies.
-- **Watchlist** — add any US ticker, reorder/favorite rows, per-symbol sparklines,
+- **Watchlist** - add any US ticker, reorder/favorite rows, per-symbol sparklines,
   live quotes over WebSocket, and a background sync pipeline with visible progress.
-- **Ticker workspace** — interactive price chart (1D/5D/1M/6M/1Y/5Y), technicals
+- **Ticker workspace** - interactive price chart (1D/5D/1M/6M/1Y/5Y), technicals
   (trend, RSI, MACD, ATR, Bollinger, stochastic), fundamentals, earnings, related
   news, a plain-language insight synthesis, and 1/5/10-session forecasts.
-- **Markets** — index overview, market clock, breadth, gainers/losers, and a
+- **Markets** - index overview, market clock, breadth, gainers/losers, and a
   searchable universe with sparklines.
-- **News** — aggregated headlines with FinBERT sentiment, read/unread state, and
+- **News** - aggregated headlines with FinBERT sentiment, read/unread state, and
   per-ticker filtering.
-- **Alerts** — rule-based alerts (price moves, RSI, sentiment shifts, volume,
+- **Alerts** - rule-based alerts (price moves, RSI, sentiment shifts, volume,
   predictions) delivered in-app through a WebSocket feed.
-- **Models** — ensemble of Ridge, LightGBM, PatchTST, ModernTCN, and optional
+- **Models** - ensemble of Ridge, LightGBM, PatchTST, ModernTCN, and optional
   Chronos-2. Training jobs run in the worker with live progress; predictions fall
   back to a baseline when a horizon is untrained or a model is unavailable.
 
 ## Architecture
 
 ```
-React (5173) ── proxy /api, /ws ──▶ FastAPI (8011) ──▶ SQLite (data/alphascope.db)
+React (5173) -- proxy /api, /ws --▶ FastAPI (8011) --▶ SQLite (data/quantdeck.db)
                                         │
-                                        ├─ APScheduler: news, bars, signals, insights,
+                                        |- APScheduler: news, bars, signals, insights,
                                         │  predictions, onboarding retries, weekly training
-                                        └─▶ ML worker (8010): training + inference on
+                                        |-▶ ML worker (8010): training + inference on
                                             PyTorch MPS (CPU fallback)
 ```
 
@@ -42,7 +45,7 @@ fundamentals, earnings). Models and caches live under `data/models/`.
 
 Adding a ticker enqueues a staged job:
 
-`profile → daily bars → intraday bars → news → sentiment → insights → prediction → ready`
+`profile -> daily bars -> intraday bars -> news -> sentiment -> insights -> prediction -> ready`
 
 Each symbol has its own asyncio lock, so duplicate add/sync requests are safe. The
 UI polls `/api/tickers/sync-status` and shows a ring/stepper until the symbol is
@@ -77,13 +80,13 @@ ALPACA_API_SECRET_KEY=...
 SECRET_KEY=...            # long random string; do not commit
 # ALPACA_FEED=iex
 # ENABLE_CHRONOS=true
-# ALPHASCOPE_SENTIMENT_MPS=1   # opt in to MPS sentiment (CPU default)
+# QUANTDECK_SENTIMENT_MPS=1   # opt in to MPS sentiment (CPU default)
 # FRED_API_KEY=...             # optional: richer macro release calendar (history works without it)
-# ALPACA_TRADING_BASE=...      # override; PK… keys use the paper trading API automatically
-# ALPHASCOPE_DATA_DIR=...      # move db, models and caches (desktop sets this to userData)
-# ALPHASCOPE_API_PORT=8011     # API port (Vite proxy and service scripts follow it)
+# ALPACA_TRADING_BASE=...      # override; PK... keys use the paper trading API automatically
+# QUANTDECK_DATA_DIR=...      # move db, models and caches (desktop sets this to userData)
+# QUANTDECK_API_PORT=8011     # API port (Vite proxy and service scripts follow it)
 # ML_WORKER_PORT=8010          # worker port
-# ALPHASCOPE_STATIC_DIR=...    # serve a different built frontend
+# QUANTDECK_STATIC_DIR=...    # serve a different built frontend
 ```
 
 If `SECRET_KEY` is unset, a key is generated once and persisted to `<data dir>/.secret_key`.
@@ -108,7 +111,7 @@ cd backend && .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8
 cd frontend && npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Logs: `/tmp/alphascope-api.log`, `/tmp/alphascope-ml.log` if started that way.
+Logs: `/tmp/quantdeck-api.log`, `/tmp/quantdeck-ml.log` if started that way.
 
 ## Run as a macOS service
 
@@ -121,7 +124,7 @@ Logs: `/tmp/alphascope-api.log`, `/tmp/alphascope-ml.log` if started that way.
 ./scripts/service.sh uninstall   # stop and remove the LaunchAgent
 ```
 
-The LaunchAgent is `~/Library/LaunchAgents/com.alphascope.local.plist` and keeps
+The LaunchAgent is `~/Library/LaunchAgents/com.quantdeck.local.plist` and keeps
 the API (`:8011`) and ML worker (`:8010`) alive. In service mode the API serves
 the built frontend at <http://127.0.0.1:8011>; Vite is only used for development.
 Logs live in `logs/`. Run `./scripts/service.sh build` after frontend changes,
@@ -156,7 +159,7 @@ Bars are returned as `{symbol, timeframe, bars, count}`; predictions as
 - Horizons are 1, 5, and 10 sessions; each has its own ensemble and fallback to a
   statistical baseline until that horizon is trained.
 - Estimators: Ridge, LightGBM, HistGradientBoosting, ExtraTrees, PatchTST, and
-  ModernTCN. Sequence models use a 64–128 day window and Metal when available.
+  ModernTCN. Sequence models use a 64-128 day window and Metal when available.
 - Ensembles are selected on validation IC across single-model, equal-weight,
   IC-weighted, inverse-RMSE, NNLS, and greedy candidates, then pruned below 1.5%.
   Holdout metrics and chronological slices are stored in
@@ -193,8 +196,8 @@ The shell starts the API and ML worker on free local ports (reused across launch
 restarts them if they crash, and shows status in the tray. Use the ticker page's
 "Open in new window" button for detached chromeless ticker windows; they share login
 and logout with the main window. Packaged builds keep data in the app's userData
-folder and read API keys from `<userData>/alphascope.env` (same keys as `.env`).
-Logs are in `<userData>/logs`. Builds are unsigned (macOS: right-click → Open the first time).
+folder and read API keys from `<userData>/quantdeck.env` (same keys as `.env`).
+Logs are in `<userData>/logs`. Builds are unsigned (macOS: right-click -> Open the first time).
 
 ## Development
 

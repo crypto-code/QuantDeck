@@ -60,12 +60,12 @@ function RowActions({ url, onSummarize }: { url: string; onSummarize: () => void
   );
 }
 
-// ── Summary drawer ───────────────────────────────────────────────────────────
+// -- Summary drawer -----------------------------------------------------------
 
 function summaryErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 400) return "This URL isn't allowed for summarization (only SEC EDGAR documents are supported).";
-    if (error.status === 502) return "Couldn't fetch the filing from SEC EDGAR. It may be too large or temporarily unavailable — try again shortly.";
+    if (error.status === 502) return "Couldn't fetch the filing from SEC EDGAR. It may be too large or temporarily unavailable - try again shortly.";
     return error.message;
   }
   return error instanceof Error ? error.message : "Summary failed.";
@@ -105,7 +105,7 @@ function SummaryDrawer({ target, onClose }: { target: SummaryTarget; onClose: ()
         </div>
 
         <p className="mb-3 rounded-md border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-[10px] text-mist-400">
-          Extractive summary — every sentence below is quoted verbatim from the filing; nothing is paraphrased or
+          Extractive summary - every sentence below is quoted verbatim from the filing; nothing is paraphrased or
           generated. Context may be missing, so check the source.
         </p>
 
@@ -114,7 +114,7 @@ function SummaryDrawer({ target, onClose }: { target: SummaryTarget; onClose: ()
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-[11px] text-mist-400">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                Fetching and reading the filing — large documents can take ~10 seconds…
+                Fetching and reading the filing - large documents can take ~10 seconds...
               </div>
               {[...Array(5)].map((_, i) => (
                 <Skeleton key={i} className="h-10 w-full" />
@@ -130,7 +130,7 @@ function SummaryDrawer({ target, onClose }: { target: SummaryTarget; onClose: ()
                   disabled={isFetching}
                   className="mt-2 rounded-md border border-rose-400/30 px-2 py-0.5 text-[10px] font-semibold hover:bg-rose-400/10 disabled:opacity-50"
                 >
-                  {isFetching ? "Retrying…" : "Retry"}
+                  {isFetching ? "Retrying..." : "Retry"}
                 </button>
               )}
             </div>
@@ -168,7 +168,7 @@ function SummaryDrawer({ target, onClose }: { target: SummaryTarget; onClose: ()
   );
 }
 
-// ── Panel ────────────────────────────────────────────────────────────────────
+// -- Panel --------------------------------------------------------------------
 
 export function FilingsPanel({ symbol }: { symbol: string }) {
   const [filter, setFilter] = useState<FormFilter>("All");
@@ -211,7 +211,7 @@ export function FilingsPanel({ symbol }: { symbol: string }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={allCompanies ? "Full-text search all EDGAR filings…" : `Full-text search ${symbol} filings…`}
+            placeholder={allCompanies ? "Full-text search all EDGAR filings..." : `Full-text search ${symbol} filings...`}
             className="input h-7 w-full py-0 pl-7 text-[11px]"
             aria-label="Full-text search filings"
           />
@@ -280,7 +280,7 @@ export function FilingsPanel({ symbol }: { symbol: string }) {
           </p>
         ) : hits.length === 0 ? (
           <p className="py-8 text-center text-xs text-mist-500">
-            No filings match “{debounced}”{allCompanies ? "" : ` for ${symbol}`}.
+            No filings match "{debounced}"{allCompanies ? "" : ` for ${symbol}`}.
             {!allCompanies && (
               <button type="button" onClick={() => setAllCompanies(true)} className="ml-1 text-sky-400 hover:underline">
                 Search all companies
@@ -316,7 +316,7 @@ export function FilingsPanel({ symbol }: { symbol: string }) {
                     onSummarize={() =>
                       setSummary({
                         url: hit.url,
-                        title: hit.company ? `${hit.company} — ${title}` : title,
+                        title: hit.company ? `${hit.company} - ${title}` : title,
                         form: hit.form,
                         filed: hit.filed,
                       })
@@ -366,7 +366,7 @@ export function FilingsPanel({ symbol }: { symbol: string }) {
                   onSummarize={() =>
                     setSummary({
                       url: filing.url,
-                      title: `${symbol} — ${filing.description || `${filing.form} filing`}`,
+                      title: `${symbol} - ${filing.description || `${filing.form} filing`}`,
                       form: filing.form,
                       filed: filing.filingDate,
                     })

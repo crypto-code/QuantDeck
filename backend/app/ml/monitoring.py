@@ -156,7 +156,7 @@ def check_all_horizons(horizons: list[int] | None = None) -> list[dict]:
     return results
 
 
-# ── live monitoring ──────────────────────────────────────────────────────────
+# -- live monitoring ----------------------------------------------------------
 
 _NY = ZoneInfo("America/New_York")
 HORIZONS = (1, 5, 10)
@@ -477,7 +477,7 @@ def decide_retrain(
     """``checks`` are monitoring_cycle results, newest first.
 
     Retrain when any horizon's IC lower bound has been < 0 for ``consecutive`` checks in a
-    row, or the latest PSI exceeds ``psi_threshold`` — unless a retrain started within the
+    row, or the latest PSI exceeds ``psi_threshold`` - unless a retrain started within the
     cooldown window.
     """
     now = now or utcnow()

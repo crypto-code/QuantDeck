@@ -120,12 +120,25 @@ async def bars_endpoint(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     symbol = canonical(symbol)
+
+    if refresh:
+        if timeframe == "1d":
+            await bars.ensure_daily_bars(session, symbol, years=20, force=True)
+        else:
+            await bars.ensure_intraday_bars(session, symbol, timeframe, days=30, force=True)
+        rows = await bars.read_bars(session, symbol, timeframe, limit=limit)
+        return {"symbol": symbol, "timeframe": timeframe, "bars": rows, "count": len(rows)}
+
+    rows = await bars.read_bars(session, symbol, timeframe, limit=limit)
+    if rows:
+        bars.schedule_refresh(symbol, timeframe)
+        return {"symbol": symbol, "timeframe": timeframe, "bars": rows, "count": len(rows)}
+
+    # Cold start: fetch inline then read
     if timeframe == "1d":
-        await bars.ensure_daily_bars(session, symbol, years=20 if not refresh else 20, force=refresh)
+        await bars.ensure_daily_bars(session, symbol, years=20, force=False)
     else:
-        await bars.ensure_intraday_bars(
-            session, symbol, timeframe, days=30, force=refresh
-        )
+        await bars.ensure_intraday_bars(session, symbol, timeframe, days=30, force=False)
     rows = await bars.read_bars(session, symbol, timeframe, limit=limit)
     return {"symbol": symbol, "timeframe": timeframe, "bars": rows, "count": len(rows)}
 
@@ -139,7 +152,6 @@ async def technicals_endpoint(
     frame = await bars.load_daily_frame(session, symbol, years=4)
     if frame.empty:
         raise HTTPException(status_code=404, detail="No price history")
-    spy = await bars.load_daily_frame(session, "SPY", years=4)
     return {"symbol": symbol, "technicals": technicals(frame)}
 
 

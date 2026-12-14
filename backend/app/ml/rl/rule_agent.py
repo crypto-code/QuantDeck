@@ -1,4 +1,4 @@
-"""MomentumAgent — rule-based fallback for when no SAC agent is trained.
+"""MomentumAgent - rule-based fallback for when no SAC agent is trained.
 
 Implements the same interface as SACAgent (select_action / reset_history) so it
 can be used in simulate.py without other structural changes.

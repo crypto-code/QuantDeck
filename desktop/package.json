@@ -1,8 +1,8 @@
 {
-  "name": "alphascope-desktop",
-  "productName": "AlphaScope",
+  "name": "quantdeck-desktop",
+  "productName": "QuantDeck",
   "version": "0.1.0",
-  "description": "AlphaScope desktop shell: spawns the local API + ML worker and hosts the web UI.",
+  "description": "QuantDeck desktop shell: spawns the local API + ML worker and hosts the web UI.",
   "main": "dist/main.js",
   "private": true,
   "scripts": {

@@ -49,7 +49,7 @@ export function errorMessage(err: unknown): string {
 
 /**
  * Selected portfolio, persisted in localStorage. Falls back to the first portfolio when the
- * stored one no longer exists. While the list loads, the stored id (or undefined → server default) is used.
+ * stored one no longer exists. While the list loads, the stored id (or undefined -> server default) is used.
  */
 export function useSelectedPortfolio() {
   const { data, isLoading } = usePortfolios();
@@ -212,7 +212,7 @@ export function PortfolioSwitcher({
             disabled={isLoading || portfolios.length === 0}
             onChange={(e) => onSelect(e.target.value ? Number(e.target.value) : null)}
           >
-            {portfolios.length === 0 && <option value="">{isLoading ? "Loading…" : "Default"}</option>}
+            {portfolios.length === 0 && <option value="">{isLoading ? "Loading..." : "Default"}</option>}
             {portfolios.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name} ({p.positions ?? 0})

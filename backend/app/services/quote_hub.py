@@ -30,6 +30,7 @@ class QuoteHub:
         self._ws = None
         self._send_lock = asyncio.Lock()
         self._tasks: list[asyncio.Task] = []
+        self._seed_tasks: dict[str, asyncio.Task] = {}
         self._started = False
         self._connected = False
         self._persist_at: dict[str, float] = {}

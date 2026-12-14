@@ -55,7 +55,7 @@ def _fetch_ownership_sync(symbol: str) -> dict:
         "as_of": iso(utcnow()),
     }
 
-    # Major holders — yfinance >=0.2.40 returns a single "Value" column indexed by camelCase keys
+    # Major holders - yfinance >=0.2.40 returns a single "Value" column indexed by camelCase keys
     try:
         mh = ticker.major_holders
         if mh is not None and not mh.empty:

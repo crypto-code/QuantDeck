@@ -114,7 +114,7 @@ function SeriesChart({ s, months }: { s: MacroSeries; months: number }) {
       )}
       {withYear && data.length >= 2 && (
         <div className="mt-1 text-[9.5px] text-mist-600">
-          {shortDate(data[0].date, true)} – {shortDate(data[data.length - 1].date, true)}
+          {shortDate(data[0].date, true)} - {shortDate(data[data.length - 1].date, true)}
         </div>
       )}
     </div>

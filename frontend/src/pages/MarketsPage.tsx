@@ -96,7 +96,7 @@ export function MarketsPage() {
             <div>
               <div className="text-[11px] font-semibold text-mist-200">{index.name}</div>
               <div className="num mt-1 text-base font-semibold text-mist-100">
-                {index.quote?.price ? fmtPrice(index.quote.price) : "—"}
+                {index.quote?.price ? fmtPrice(index.quote.price) : "-"}
               </div>
               <div className={cn("num text-[10px]", changeColor(index.quote?.change_pct))}>
                 {fmtPct(index.quote?.change_pct)}

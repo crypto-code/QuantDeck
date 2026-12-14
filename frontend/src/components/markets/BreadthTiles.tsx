@@ -101,7 +101,7 @@ export function BreadthTiles() {
     return <div className="panel px-4 py-3 text-xs text-mist-500">Market breadth is unavailable right now.</div>;
   }
 
-  const fmtShare = (v: number | null) => (v == null ? "—" : `${v.toFixed(1)}%`);
+  const fmtShare = (v: number | null) => (v == null ? "-" : `${v.toFixed(1)}%`);
   const net = data.advancers - data.decliners;
 
   return (
@@ -184,7 +184,7 @@ export function BreadthTiles() {
             current:
               data.new_highs_52w != null && data.new_lows_52w != null
                 ? `${data.new_highs_52w} new 52-week highs vs ${data.new_lows_52w} new lows${
-                    data.new_lows_52w > data.new_highs_52w ? ": more lows than highs — an internal divergence." : "."
+                    data.new_lows_52w > data.new_highs_52w ? ": more lows than highs - an internal divergence." : "."
                   }`
                 : undefined,
           }}

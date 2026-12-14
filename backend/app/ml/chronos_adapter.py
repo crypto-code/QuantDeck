@@ -21,7 +21,7 @@ def available() -> bool:
         return False
     if _pipeline is not None:
         return True
-    return bool(os.environ.get("ALPHASCOPE_CHRONOS_READY"))
+    return bool(os.environ.get("QUANTDECK_CHRONOS_READY"))
 
 
 def load_pipeline(force_download: bool = False):
@@ -47,7 +47,7 @@ def load_pipeline(force_download: bool = False):
                 device_map=device,
                 torch_dtype=dtype,
             )
-            os.environ["ALPHASCOPE_CHRONOS_READY"] = "1"
+            os.environ["QUANTDECK_CHRONOS_READY"] = "1"
             log.info("Chronos ready")
         except Exception as exc:  # pragma: no cover
             log.warning("Chronos load failed: %s", exc)

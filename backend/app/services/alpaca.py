@@ -15,7 +15,7 @@ PAPER_TRADING_BASE = "https://paper-api.alpaca.markets"
 
 
 def trading_base() -> str:
-    """Paper keys (PK…) are rejected by the live trading host with 401."""
+    """Paper keys (PK...) are rejected by the live trading host with 401."""
     if settings.alpaca_trading_base:
         return settings.alpaca_trading_base.rstrip("/")
     return PAPER_TRADING_BASE if settings.alpaca_api_key_id.startswith("PK") else TRADING_BASE

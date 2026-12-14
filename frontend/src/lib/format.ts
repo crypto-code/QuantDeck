@@ -1,7 +1,7 @@
 import { formatDistanceToNowStrict, parseISO } from "date-fns";
 
 export function fmtPrice(value?: number | null, digits?: number): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return "—";
+  if (value === undefined || value === null || Number.isNaN(value)) return "-";
   const abs = Math.abs(value);
   const d = digits ?? (abs >= 1000 ? 2 : abs >= 1 ? 2 : 4);
   return value.toLocaleString("en-US", {
@@ -11,19 +11,19 @@ export function fmtPrice(value?: number | null, digits?: number): string {
 }
 
 export function fmtPct(value?: number | null, digits = 2): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return "—";
+  if (value === undefined || value === null || Number.isNaN(value)) return "-";
   const sign = value > 0 ? "+" : "";
   return `${sign}${value.toFixed(digits)}%`;
 }
 
 export function fmtSigned(value?: number | null, digits = 2): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return "—";
+  if (value === undefined || value === null || Number.isNaN(value)) return "-";
   const sign = value > 0 ? "+" : "";
   return `${sign}${fmtPrice(value, digits)}`;
 }
 
 export function fmtCompact(value?: number | null): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return "—";
+  if (value === undefined || value === null || Number.isNaN(value)) return "-";
   const abs = Math.abs(value);
   if (abs >= 1e12) return `${(value / 1e12).toFixed(2)}T`;
   if (abs >= 1e9) return `${(value / 1e9).toFixed(2)}B`;
@@ -33,7 +33,7 @@ export function fmtCompact(value?: number | null): string {
 }
 
 export function fmtPctValue(value?: number | null, digits = 1): string {
-  if (value === undefined || value === null || Number.isNaN(value)) return "—";
+  if (value === undefined || value === null || Number.isNaN(value)) return "-";
   return `${(value * 100).toFixed(digits)}%`;
 }
 
@@ -50,26 +50,26 @@ export function changeBg(value?: number | null): string {
 }
 
 export function timeAgo(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   try {
     return formatDistanceToNowStrict(parseISO(value), { addSuffix: true });
   } catch {
-    return "—";
+    return "-";
   }
 }
 
 export function fmtDate(value?: string | null, opts: Intl.DateTimeFormatOptions = {}): string {
-  if (!value) return "—";
+  if (!value) return "-";
   try {
     const date = value.length <= 10 ? new Date(`${value}T00:00:00`) : parseISO(value);
     return date.toLocaleDateString("en-US", { month: "short", day: "numeric", ...opts });
   } catch {
-    return "—";
+    return "-";
   }
 }
 
 export function fmtDateTime(value?: string | null): string {
-  if (!value) return "—";
+  if (!value) return "-";
   try {
     return parseISO(value).toLocaleString("en-US", {
       month: "short",
@@ -78,7 +78,7 @@ export function fmtDateTime(value?: string | null): string {
       minute: "2-digit",
     });
   } catch {
-    return "—";
+    return "-";
   }
 }
 

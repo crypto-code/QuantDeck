@@ -19,38 +19,38 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "AlphaScope"
+    app_name: str = "QuantDeck"
     environment: str = "development"
     log_level: str = "INFO"
-    # Empty → generated once and persisted to <data_dir>/.secret_key so sessions survive restarts.
+    # Empty -> generated once and persisted to <data_dir>/.secret_key so sessions survive restarts.
     secret_key: str = ""
     access_token_minutes: int = 60
     refresh_token_days: int = 30
     # data_dir drives database_url / model_dir / cache_dir unless those are set explicitly.
-    data_dir: Path = Field(default=DATA_DIR, validation_alias=AliasChoices("ALPHASCOPE_DATA_DIR", "DATA_DIR"))
+    data_dir: Path = Field(default=DATA_DIR, validation_alias=AliasChoices("QUANTDECK_DATA_DIR", "DATA_DIR"))
     database_url: str = ""
     model_dir: Path | None = None
     cache_dir: Path | None = None
     # Built SPA served by the API (desktop builds point this at the bundled copy).
     static_dir: Path = Field(
         default=ROOT_DIR / "frontend" / "dist",
-        validation_alias=AliasChoices("ALPHASCOPE_STATIC_DIR", "STATIC_DIR"),
+        validation_alias=AliasChoices("QUANTDECK_STATIC_DIR", "STATIC_DIR"),
     )
-    api_host: str = Field(default="127.0.0.1", validation_alias=AliasChoices("ALPHASCOPE_API_HOST", "API_HOST"))
-    api_port: int = Field(default=8011, validation_alias=AliasChoices("ALPHASCOPE_API_PORT", "API_PORT"))
+    api_host: str = Field(default="127.0.0.1", validation_alias=AliasChoices("QUANTDECK_API_HOST", "API_HOST"))
+    api_port: int = Field(default=8011, validation_alias=AliasChoices("QUANTDECK_API_PORT", "API_PORT"))
 
     finnhub_api_key: str = ""
     alpaca_api_key_id: str = ""
     alpaca_api_secret_key: str = ""
     alpaca_feed: str = "iex"
-    # Trading API base (clock/assets). Empty = auto: paper-api for PK… keys, live otherwise.
+    # Trading API base (clock/assets). Empty = auto: paper-api for PK... keys, live otherwise.
     alpaca_trading_base: str = ""
     fred_api_key: str = ""  # optional; FRED CSV downloads work without it
-    sec_user_agent: str = "AlphaScope/0.1 (local research; contact: alphascope@example.com)"
+    sec_user_agent: str = "QuantDeck/0.1 (local research; contact: quantdeck@example.com)"
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    ml_worker_port: int = Field(default=8010, validation_alias=AliasChoices("ALPHASCOPE_WORKER_PORT", "ML_WORKER_PORT"))
+    ml_worker_port: int = Field(default=8010, validation_alias=AliasChoices("QUANTDECK_WORKER_PORT", "ML_WORKER_PORT"))
     ml_worker_url: str = ""  # derived from ml_worker_port when empty
     enable_scheduler: bool = True
     enable_chronos: bool = True
@@ -96,7 +96,7 @@ class Settings(BaseSettings):
     def _derive_paths(self) -> "Settings":
         self.data_dir = Path(self.data_dir).expanduser()
         if not self.database_url:
-            self.database_url = f"sqlite+aiosqlite:///{self.data_dir / 'alphascope.db'}"
+            self.database_url = f"sqlite+aiosqlite:///{self.data_dir / 'quantdeck.db'}"
         if self.model_dir is None:
             self.model_dir = self.data_dir / "models"
         if self.cache_dir is None:

@@ -29,7 +29,7 @@ export const INK = {
 /** Diverging pair for signed magnitudes (returns, correlation): red = negative, blue = positive. */
 export const DIVERGING = {
   neg: "#e66767", // red pole  (losses / negative correlation)
-  mid: "#263447", // neutral gray-navy midpoint (≈ 0)
+  mid: "#263447", // neutral gray-navy midpoint (~= 0)
   pos: "#3987e5", // blue pole (gains / positive correlation)
 } as const;
 
@@ -53,7 +53,7 @@ function mix(a: string, b: string, t: number): string {
 }
 
 /**
- * Diverging fill for value v in [-limit, limit] → red … midpoint … blue.
+ * Diverging fill for value v in [-limit, limit] -> red ... midpoint ... blue.
  * Null/NaN returns the midpoint so missing cells never read as a signal.
  */
 export function divergingColor(v: number | null | undefined, limit = 1): string {

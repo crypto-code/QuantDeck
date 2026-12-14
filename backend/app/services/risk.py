@@ -25,8 +25,8 @@ except Exception:  # pragma: no cover
 MIN_LW_ROWS = 30
 
 HISTORICAL_WINDOWS: list[tuple[str, str, str]] = [
-    ("COVID crash (2020-02-19→2020-03-23)", "2020-02-19", "2020-03-23"),
-    ("2022 bear (2022-01-03→2022-10-12)", "2022-01-03", "2022-10-12"),
+    ("COVID crash (2020-02-19->2020-03-23)", "2020-02-19", "2020-03-23"),
+    ("2022 bear (2022-01-03->2022-10-12)", "2022-01-03", "2022-10-12"),
 ]
 _WINDOW_TOLERANCE_DAYS = 7
 
@@ -376,7 +376,7 @@ def scenarios(weights_dollar: Any, betas: Mapping[str, float | None] | None,
                 if spy is not None:
                     parts.append(f"SPY {spy:+.1%}")
                 if proxied:
-                    parts.append(f"beta×SPY proxy for {', '.join(proxied)}")
+                    parts.append(f"betaxSPY proxy for {', '.join(proxied)}")
                 if skipped:
                     parts.append(f"skipped (no history) {', '.join(skipped)}")
                 out.append(_scenario(name, "historical", pnl, gross, "; ".join(parts)))

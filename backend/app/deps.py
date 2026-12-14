@@ -32,7 +32,7 @@ async def get_current_user_sse(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     session: AsyncSession = Depends(get_session),
 ) -> User:
-    """Auth for SSE endpoints — accepts token as query param (EventSource can't set headers)."""
+    """Auth for SSE endpoints - accepts token as query param (EventSource can't set headers)."""
     raw = (credentials.credentials if credentials else None) or token
     if not raw:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")

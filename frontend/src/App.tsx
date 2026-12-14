@@ -6,7 +6,7 @@ import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { useAuth } from "@/store/auth";
 
-// Heavy routes lazy-loaded — not part of the initial bundle
+// Heavy routes lazy-loaded - not part of the initial bundle
 const TickerPage     = lazy(() => import("@/pages/TickerPage").then((m) => ({ default: m.TickerPage })));
 const MarketsPage    = lazy(() => import("@/pages/MarketsPage").then((m) => ({ default: m.MarketsPage })));
 const NewsPage       = lazy(() => import("@/pages/NewsPage").then((m) => ({ default: m.NewsPage })));
@@ -22,7 +22,7 @@ const SimulatorPage  = lazy(() => import("@/pages/SimulatorPage").then((m) => ({
 function PageFallback() {
   return (
     <div className="flex h-48 items-center justify-center text-mist-500 text-sm">
-      Loading…
+      Loading...
     </div>
   );
 }
@@ -70,7 +70,7 @@ export default function App() {
           </RequireAuth>
         }
       >
-        {/* Dashboard is critical — eagerly loaded */}
+        {/* Dashboard is critical - eagerly loaded */}
         <Route path="/" element={<Page><DashboardPage /></Page>} />
 
         {/* All other routes are code-split */}

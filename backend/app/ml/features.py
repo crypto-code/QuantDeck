@@ -128,7 +128,7 @@ EXTRA_FEATURE_COLUMNS = [column for columns in EXTRA_FEATURE_GROUPS.values() for
 MISSING_SUFFIX = "_missing"
 EXTRA_FLAG_COLUMNS = [f"{column}{MISSING_SUFFIX}" for column in EXTRA_FEATURE_COLUMNS]
 
-# Embedding PCA block — added to feature_cols only when use_embedding_features=True.
+# Embedding PCA block - added to feature_cols only when use_embedding_features=True.
 # Raw 384-dim embeddings (emb_raw_*) are intermediate and never stored in the final Panel;
 # they are PCA-reduced to EMB_PCA_COMPONENTS dimensions before Panel creation.
 EMB_RAW_DIM = 384

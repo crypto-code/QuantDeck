@@ -174,7 +174,7 @@ def _instant_as_of(points: dict[tuple, dict], asof: date) -> float | None:
 def pit_fundamentals_frame(facts: dict) -> pd.DataFrame:
     """Companyfacts JSON -> event frame indexed by filed date.
 
-    Columns: revenue_ttm, revenue_ttm_prev, ni_ttm, cfo_ttm, equity, assets, shares — each the
+    Columns: revenue_ttm, revenue_ttm_prev, ni_ttm, cfo_ttm, equity, assets, shares - each the
     value as known at the end of that filed date (usable from the next session).
     """
     if not facts:
@@ -249,7 +249,7 @@ def fundamental_feature_block(
     out = out.replace([np.inf, -np.inf], np.nan)
     out.loc[np.asarray(stale, dtype=bool)] = np.nan
     out.index = index
-    # Short interest from yfinance snapshot — static broadcast (changes weekly/monthly)
+    # Short interest from yfinance snapshot - static broadcast (changes weekly/monthly)
     snap = snapshot or {}
     for col, key in (("fund_short_ratio", "short_ratio"), ("fund_short_pct_float", "short_pct_float")):
         v = snap.get(key)

@@ -37,7 +37,7 @@ export function SentimentChip({
         <InfoTip
           term="sentiment"
           size={9}
-          current={`Score ${score.toFixed(3)}: ${positive ? "positive tone" : negative ? "negative tone" : "neutral"} (scale −1 to +1).`}
+          current={`Score ${score.toFixed(3)}: ${positive ? "positive tone" : negative ? "negative tone" : "neutral"} (scale -1 to +1).`}
           className="ml-0.5"
         />
       )}

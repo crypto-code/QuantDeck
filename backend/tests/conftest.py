@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 from sqlalchemy.pool import StaticPool
 from sqlmodel import SQLModel
 
-from app import models  # noqa: F401 — registers all tables
+from app import models  # noqa: F401 - registers all tables
 
 
 @pytest.fixture()

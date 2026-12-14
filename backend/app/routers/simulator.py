@@ -1,4 +1,4 @@
-"""Simulator API — RL portfolio simulation endpoints.
+"""Simulator API - RL portfolio simulation endpoints.
 
 POST   /api/simulator/run                   Start a background simulation (single or population)
 GET    /api/simulator/runs                  List all simulation runs for the user
@@ -35,7 +35,7 @@ from app.utils import iso, utcnow
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/simulator", tags=["simulator"])
 
-# In-memory live progress store — keyed by run_id.
+# In-memory live progress store - keyed by run_id.
 # Written by worker threads (GIL protects simple dict ops); read by SSE coroutines.
 _LIVE: dict[str, dict] = {}
 
@@ -71,9 +71,105 @@ class RunRequest(BaseModel):
     genetic_algorithm: bool = Field(default=False, description="Run genetic algorithm optimization")
 
 
+class InitialPosition(BaseModel):
+    symbol: str
+    shares: float = 0.0
+    cost_basis: float | None = None
+
+
+def _result_score(run) -> tuple[str, float] | None:
+    if getattr(run, "status", None) != "done":
+        return None
+    result = getattr(run, "result_json", None) or {}
+    ga = result.get("ga") or {}
+    fitness = ga.get("fitness")
+    if fitness is not None:
+        return ("fitness", float(fitness))
+    metrics = result.get("metrics") or {}
+    sharpe = metrics.get("sharpe")
+    if sharpe is not None:
+        return ("sharpe", float(sharpe))
+    total_return = metrics.get("total_return_pct")
+    if total_return is not None:
+        return ("return", float(total_return))
+    return None
+
+
+def _winner_from_rows(rows) -> dict | None:
+    scored = [(sc, r) for r in rows if (sc := _result_score(r)) is not None]
+    if not scored:
+        return None
+    for basis in ("fitness", "sharpe", "return"):
+        candidates = [(sc, r) for sc, r in scored if sc[0] == basis]
+        if not candidates:
+            continue
+        (_, score), winner = max(candidates, key=lambda x: x[0][1])
+        result = getattr(winner, "result_json", None) or {}
+        ga = result.get("ga") or {}
+        return {
+            "runId": winner.id,
+            "selectionBasis": basis,
+            "score": score,
+            "generation": getattr(winner, "generation", None),
+            "genome": ga.get("genome"),
+        }
+    return None
+
+
+def _clean_initial_positions(positions: list[dict], source: str, cash: float) -> dict:
+    seen: dict[str, dict] = {}
+    for p in positions:
+        sym = str(p.get("symbol", "")).upper()
+        if not sym:
+            continue
+        shares = round(float(p.get("shares") or 0), 4)
+        cost_basis = p.get("cost_basis")
+        if sym in seen:
+            existing = seen[sym]
+            new_shares = round(existing["shares"] + shares, 4)
+            existing["shares"] = new_shares
+            if cost_basis is not None:
+                existing["cost_basis"] = cost_basis
+        else:
+            seen[sym] = {"symbol": sym, "shares": shares, "cost_basis": cost_basis}
+    result_positions = list(seen.values())
+    return {
+        "source": source,
+        "cash": float(cash),
+        "positions": result_positions,
+        "symbols": [p["symbol"] for p in result_positions],
+    }
+
+
+async def _resolve_initial_state(
+    session,
+    user_id: int,
+    source: str,
+    cash: float,
+    initial_positions: list[InitialPosition] | None = None,
+) -> dict:
+    if initial_positions is not None:
+        positions = [
+            {
+                "symbol": p.symbol.upper(),
+                "shares": float(p.shares),
+                "cost_basis": float(p.cost_basis) if p.cost_basis is not None else None,
+            }
+            for p in initial_positions
+        ]
+        return {
+            "source": source,
+            "cash": float(cash),
+            "positions": positions,
+            "symbols": [p["symbol"] for p in positions],
+        }
+    return {"source": source, "cash": float(cash), "positions": [], "symbols": []}
+
+
 def _run_summary(run: SimulationRun) -> dict:
     result = run.result_json or {}
-    metrics = result.get("metrics", {})
+    metrics = result.get("metrics") or {}
+    ga = result.get("ga") or {}
     partial = run.partial_json or {}
     return {
         "id": run.id,
@@ -87,6 +183,9 @@ def _run_summary(run: SimulationRun) -> dict:
         "profile_label": run.profile_label,
         "label": run.profile_label,
         "generation": run.generation,
+        "sharpe": metrics.get("sharpe"),
+        "fitness": ga.get("fitness"),
+        "result_ready": run.status == "done" and bool(result),
         "partial_equity_curve": partial.get("equity_curve", []),
         "latest_pnl_usd": partial.get("latest_pnl_usd", 0),
         "metrics_summary": {
@@ -342,14 +441,14 @@ async def _run_simulation_async(run_id: str, config: dict) -> dict:
     # GA individuals: use small step delay so the SSE can show per-individual progress
     is_ga_run = bool(config.get("generation"))
     if is_ga_run:
-        animate_delay_s = 0.04  # ~22 steps × 40ms ≈ 0.9s animation per individual
+        animate_delay_s = 0.04  # ~22 steps x 40ms ~= 0.9s animation per individual
     else:
         _start_d = __import__("datetime").date.fromisoformat(start)
         _end_d = __import__("datetime").date.fromisoformat(end)
         _n_estimate = max(22, int((_end_d - _start_d).days * 5 / 7))
         animate_delay_s = max(0.02, min(0.10, 5.0 / _n_estimate))
 
-    # Resolve simulation mode: "auto" → "forecast" if start is within 7 days of today
+    # Resolve simulation mode: "auto" -> "forecast" if start is within 7 days of today
     raw_mode = str(config.get("mode") or "auto").lower()
     if raw_mode == "auto":
         from datetime import date as _date
@@ -361,7 +460,7 @@ async def _run_simulation_async(run_id: str, config: dict) -> dict:
     model_dir = await asyncio.to_thread(registry.artifact_root)
     rl_dir = model_dir / "rl"
 
-    # Find agent checkpoint — if none exists, pass a sentinel path so the
+    # Find agent checkpoint - if none exists, pass a sentinel path so the
     # MomentumAgent fallback kicks in inside run_simulation().
     if model_version:
         agent_path = rl_dir / f"agent_v{model_version}.pt"
@@ -397,7 +496,7 @@ async def _run_simulation_async(run_id: str, config: dict) -> dict:
         raise ValueError("No feature data available for watchlist symbols.")
 
     feature_cols_available = [c for c in feature_cols if any(c in f.columns for f in frames.values())]
-    # In forecast mode the future dates have no historical rows — load recent history instead
+    # In forecast mode the future dates have no historical rows - load recent history instead
     # so that the SyntheticPriceEngine can seed from real data.
     if sim_mode == "forecast":
         from datetime import date as _date2
@@ -554,15 +653,17 @@ async def get_group(
         s["result"] = r.result_json
         summaries.append(s)
 
-    # Determine best Sharpe among completed runs
     best = None
     for r in rows:
         if r.result_json and r.status == "done":
-            sharpe = r.result_json.get("metrics", {}).get("sharpe", 0)
+            sharpe = (r.result_json.get("metrics") or {}).get("sharpe", 0)
             if best is None or sharpe > best["sharpe"]:
                 best = {"label": r.profile_label, "sharpe": sharpe}
 
-    return {"runs": summaries, "best_sharpe": best}
+    all_done = all(r.status in ("done", "error") for r in rows)
+    winner = _winner_from_rows([r for r in rows if r.status == "done"])
+
+    return {"runs": summaries, "best_sharpe": best, "winner": winner, "all_done": all_done}
 
 
 @router.get("/group/{group_id}/stream")

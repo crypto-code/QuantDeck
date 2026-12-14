@@ -14,7 +14,7 @@ const SOLVED_TITLE =
 const UNUSUAL_TITLE = "Unusual: vol/OI > 1.5 or volume z>3";
 
 function IVCell({ iv, solved }: { iv: number | null; solved?: boolean }) {
-  if (iv == null || iv <= 0) return <span className="num text-mist-600">—</span>;
+  if (iv == null || iv <= 0) return <span className="num text-mist-600">-</span>;
   const pct = (iv * 100).toFixed(1);
   const tone =
     iv > 0.6
@@ -35,7 +35,7 @@ function IVCell({ iv, solved }: { iv: number | null; solved?: boolean }) {
 }
 
 function fmtGreek(v: number | null | undefined, digits: number): string {
-  if (v == null || !Number.isFinite(v)) return "—";
+  if (v == null || !Number.isFinite(v)) return "-";
   return v.toFixed(digits);
 }
 
@@ -119,7 +119,7 @@ function ContractRow({
 }
 
 function fmtRatePct(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return "—";
+  if (v == null || !Number.isFinite(v)) return "-";
   return `${(v * 100).toFixed(2)}%`;
 }
 

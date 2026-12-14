@@ -25,7 +25,7 @@ def fold_nnls_weights(
 ) -> list[dict[str, float]]:
     """One normalized NNLS weight vector per OOF fold.
 
-    ``oof`` maps model name → (pred, actual, fold_id). Rows of the same fold are aligned
+    ``oof`` maps model name -> (pred, actual, fold_id). Rows of the same fold are aligned
     across models (they come from the same TabularSet), so a fold is used only for models
     whose fold slice has the same length as the reference actuals.
     """
@@ -70,7 +70,7 @@ def _cap_and_renormalize(weights: dict[str, float], max_w: float, max_iter: int 
     active = {k: v for k, v in weights.items() if v > 0}
     if not active:
         return {}
-    if len(active) * max_w < 1.0 - 1e-12:  # cap infeasible → equal weights
+    if len(active) * max_w < 1.0 - 1e-12:  # cap infeasible -> equal weights
         return {k: 1.0 / len(active) for k in active}
     current = {k: v / sum(active.values()) for k, v in active.items()}
     for _ in range(max_iter):
@@ -97,7 +97,7 @@ def shrink_and_cap(
     """Shrink mean fold weights toward equal, drop tiny weights, cap large ones.
 
     λ = clip(mean_i std_f(w_if) / mean_i mean_f(w_if), 0, 1): 0 when every fold agrees,
-    → 1 when weights swing as much as their own size. With a single fold there is no
+    -> 1 when weights swing as much as their own size. With a single fold there is no
     stability evidence, so λ defaults to 0.5.
     """
     names = sorted({name for weights in fold_weights for name in weights})

@@ -69,10 +69,10 @@ export function QuoteCard({
         <div className="mt-3.5 flex items-end justify-between gap-2">
           <div>
             <div className="num text-xl font-semibold tracking-tight text-mist-100">
-              {live?.price ? `$${fmtPrice(live.price)}` : "—"}
+              {live?.price ? `$${fmtPrice(live.price)}` : "-"}
             </div>
             <div className={cn("num mt-0.5 text-[11px] font-medium", changeColor(change))}>
-              {live ? `${change && change > 0 ? "+" : ""}${fmtPrice(live.change)}` : "—"}
+              {live ? `${change && change > 0 ? "+" : ""}${fmtPrice(live.change)}` : "-"}
               <span className="ml-1.5">{fmtPct(change)}</span>
             </div>
           </div>

@@ -1,10 +1,10 @@
-"""SyntheticPriceEngine — generate future price paths from H1 ensemble predictions.
+"""SyntheticPriceEngine - generate future price paths from H1 ensemble predictions.
 
 For forecast mode: prices are simulated by chaining the ensemble's H1 expected return
 as drift plus calibrated historical-volatility noise, so the RL agent sees a plausible
 forward scenario rather than a replay of historical data.
 
-price[t+1] = price[t] × (1 + H1_forecast[t] + ε[t])
+price[t+1] = price[t] x (1 + H1_forecast[t] + ε[t])
 ε[t] ~ N(0, σ_hist)   where σ_hist = 60-day realised daily vol
 """
 from __future__ import annotations
@@ -23,11 +23,11 @@ SEED = 42           # reproducible noise for a given simulation run
 
 
 def _next_trading_days(start: str, n: int) -> list[str]:
-    """Return the next n business days (Mon–Fri) starting from start (inclusive)."""
+    """Return the next n business days (Mon-Fri) starting from start (inclusive)."""
     days: list[str] = []
     current = date.fromisoformat(start)
     while len(days) < n:
-        if current.weekday() < 5:  # Mon=0 … Fri=4
+        if current.weekday() < 5:  # Mon=0 ... Fri=4
             days.append(current.isoformat())
         current += timedelta(days=1)
     return days
@@ -166,7 +166,7 @@ class SyntheticPriceEngine:
             self._features[sym] = sd.features[-1].copy()
 
         log.info(
-            "SyntheticPriceEngine ready: %d symbols × %d days [%s → %s]",
+            "SyntheticPriceEngine ready: %d symbols x %d days [%s -> %s]",
             len(dataset.symbols), n_days, start, end,
         )
 

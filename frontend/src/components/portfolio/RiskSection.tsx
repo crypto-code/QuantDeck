@@ -41,13 +41,13 @@ const TABS: [Tab, string][] = [
   ["scenarios", "Scenarios"],
 ];
 
-const usd = (v: number | null | undefined) => (v != null && Number.isFinite(v) ? `$${fmtCompact(v)}` : "—");
+const usd = (v: number | null | undefined) => (v != null && Number.isFinite(v) ? `$${fmtCompact(v)}` : "-");
 const signedUsd = (v: number | null | undefined) =>
-  v != null && Number.isFinite(v) ? `${v >= 0 ? "+" : "-"}$${fmtCompact(Math.abs(v))}` : "—";
-/** fraction → signed percent string */
-const fracPct = (v: number | null | undefined, d = 2) => (v != null && Number.isFinite(v) ? fmtPct(v * 100, d) : "—");
+  v != null && Number.isFinite(v) ? `${v >= 0 ? "+" : "-"}$${fmtCompact(Math.abs(v))}` : "-";
+/** fraction -> signed percent string */
+const fracPct = (v: number | null | undefined, d = 2) => (v != null && Number.isFinite(v) ? fmtPct(v * 100, d) : "-");
 
-// ─── VaR / ES tiles ──────────────────────────────────────────────────────────
+// --- VaR / ES tiles ----------------------------------------------------------
 function RiskTile({ label, value, sub, info }: { label: string; value: string; sub?: string; info?: InfoTipProps }) {
   return (
     <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
@@ -104,7 +104,7 @@ function VarPanel({ risk }: { risk: PortfolioRisk }) {
             />
           </div>
           <div className="text-[10px] text-mist-500">
-            σ ({horizon}) {usd(p.sigma)} · {risk.n_obs ?? "—"} obs
+            σ ({horizon}) {usd(p.sigma)} · {risk.n_obs ?? "-"} obs
           </div>
         </div>
         <div className="space-y-2">
@@ -123,7 +123,7 @@ function VarPanel({ risk }: { risk: PortfolioRisk }) {
               info={{ term: "es", body: "Historical expected shortfall: the average loss on the worst 5% of days in the sample." }}
             />
           </div>
-          <div className="text-[10px] text-mist-500">{h.n_obs ?? risk.n_obs ?? "—"} obs</div>
+          <div className="text-[10px] text-mist-500">{h.n_obs ?? risk.n_obs ?? "-"} obs</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-4 border-t border-white/[0.04] pt-2 text-[11px] text-mist-400">
@@ -149,7 +149,7 @@ function VarPanel({ risk }: { risk: PortfolioRisk }) {
   );
 }
 
-// ─── Correlation heatmap ─────────────────────────────────────────────────────
+// --- Correlation heatmap -----------------------------------------------------
 function CorrelationHeatmap({ risk }: { risk: PortfolioRisk }) {
   const symbols = risk.correlation?.symbols ?? [];
   const matrix = risk.correlation?.matrix ?? [];
@@ -218,7 +218,7 @@ function CorrelationHeatmap({ risk }: { risk: PortfolioRisk }) {
                       color: inkOn(v, 1),
                     }}
                   >
-                    {showLabels ? (v != null ? v.toFixed(2) : "—") : ""}
+                    {showLabels ? (v != null ? v.toFixed(2) : "-") : ""}
                   </div>
                 );
               })}
@@ -228,7 +228,7 @@ function CorrelationHeatmap({ risk }: { risk: PortfolioRisk }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Hover readout — value leads, pair follows */}
+        {/* Hover readout - value leads, pair follows */}
         <div className="min-h-[34px] rounded-lg border border-white/[0.08] bg-ink-950/90 px-3 py-1.5 text-[11px]">
           {hover ? (
             <>
@@ -236,7 +236,7 @@ function CorrelationHeatmap({ risk }: { risk: PortfolioRisk }) {
                 {hv != null ? hv.toFixed(3) : "n/a"}
               </span>
               <span className="ml-2 font-mono" style={{ color: INK.muted }}>
-                {symbols[hover.i]} × {symbols[hover.j]}
+                {symbols[hover.i]} x {symbols[hover.j]}
               </span>
             </>
           ) : (
@@ -245,7 +245,7 @@ function CorrelationHeatmap({ risk }: { risk: PortfolioRisk }) {
         </div>
         {/* Scale legend */}
         <div className="flex items-center gap-2 text-[10px]" style={{ color: INK.muted }}>
-          <span className="num">−1</span>
+          <span className="num">-1</span>
           <div
             className="h-2 w-40 rounded-full"
             style={{
@@ -265,7 +265,7 @@ function Row({ children }: { children: React.ReactNode }) {
   return <div className="contents">{children}</div>;
 }
 
-// ─── Drawdown ────────────────────────────────────────────────────────────────
+// --- Drawdown ----------------------------------------------------------------
 function DrawdownTooltip({
   active,
   payload,
@@ -367,7 +367,7 @@ function DrawdownChart({ risk }: { risk: PortfolioRisk }) {
   );
 }
 
-// ─── Attribution ─────────────────────────────────────────────────────────────
+// --- Attribution -------------------------------------------------------------
 function RiskAttrTooltip({
   active,
   payload,
@@ -463,7 +463,7 @@ function AttributionPanel({ risk }: { risk: PortfolioRisk }) {
                   <tr key={r.symbol}>
                     <td className="py-1.5 pr-3 font-mono font-semibold text-mist-100">{r.symbol}</td>
                     <td className="num px-3 py-1.5 text-right text-mist-400">
-                      {r.weight != null ? `${(r.weight * 100).toFixed(1)}%` : "—"}
+                      {r.weight != null ? `${(r.weight * 100).toFixed(1)}%` : "-"}
                     </td>
                     <td className={cn("num px-3 py-1.5 text-right", changeColor(r.return))}>{fracPct(r.return)}</td>
                     <td className={cn("num py-1.5 pl-3 text-right", changeColor(r.contribution))}>
@@ -490,7 +490,7 @@ function AttributionPanel({ risk }: { risk: PortfolioRisk }) {
   );
 }
 
-// ─── Scenarios ───────────────────────────────────────────────────────────────
+// --- Scenarios ---------------------------------------------------------------
 function ScenariosTable({ risk }: { risk: PortfolioRisk }) {
   const rows = risk.scenarios ?? [];
   if (rows.length === 0) return <p className="py-6 text-center text-xs text-mist-500">No scenarios available.</p>;
@@ -525,7 +525,7 @@ function ScenariosTable({ risk }: { risk: PortfolioRisk }) {
   );
 }
 
-// ─── Section ─────────────────────────────────────────────────────────────────
+// --- Section -----------------------------------------------------------------
 /** Risk analytics; the request only fires once the section scrolls into view. */
 export function RiskSection({ portfolioId }: { portfolioId: number | null }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -565,7 +565,7 @@ export function RiskSection({ portfolioId }: { portfolioId: number | null }) {
             size={12}
           />
           {risk?.as_of && <span className="text-[10px] text-mist-500">as of {fmtDate(risk.as_of, { year: "numeric" })}</span>}
-          {isFetching && !isLoading && <span className="text-[10px] text-mist-500">updating…</span>}
+          {isFetching && !isLoading && <span className="text-[10px] text-mist-500">updating...</span>}
         </div>
         <div role="tablist" className="flex gap-1 overflow-x-auto">
           {TABS.map(([t, label]) => (

@@ -267,7 +267,7 @@ async def predict(
 async def model_monitoring(session: AsyncSession = Depends(get_session)) -> dict:
     """Rolling IC and degradation status per horizon.
 
-    ``source`` is "live" once ≥30 logged predictions have realized (PredictionLog), otherwise
+    ``source`` is "live" once >=30 logged predictions have realized (PredictionLog), otherwise
     "backtest" (test-slice stats from the ensemble json). Extra fields: n, ic_lower, coverage, psi.
     """
     from app.ml.monitoring import monitoring_report

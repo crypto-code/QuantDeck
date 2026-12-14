@@ -42,14 +42,14 @@ function SubHeader({ children, note, info }: { children: ReactNode; note?: React
 }
 
 function fmtEps(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return "—";
+  if (v == null || !Number.isFinite(v)) return "-";
   return fmtPrice(v, 2);
 }
 
 /**
  * One label for the fiscal period: "Q3 FY25" passes through, an ISO period end becomes "Sep 2025".
  * Older yfinance rows only carry the report date; companies report after the quarter closes,
- * so those use the last calendar quarter end before the report (Oct 30 report → "Sep 2025").
+ * so those use the last calendar quarter end before the report (Oct 30 report -> "Sep 2025").
  */
 export function periodLabel(quarter: string | null | undefined, reportDate: string): string {
   if (quarter && !/^\d{4}-\d{2}-\d{2}/.test(quarter)) return quarter;
@@ -72,7 +72,7 @@ function daysUntil(date: string): number | null {
   return Math.round((d.getTime() - today.getTime()) / 86_400_000);
 }
 
-// ── Chart: EPS actual vs estimate ────────────────────────────────────────────
+// -- Chart: EPS actual vs estimate --------------------------------------------
 
 type EpsPoint = {
   label: string;
@@ -175,10 +175,10 @@ function EpsChart({ points }: { points: EpsPoint[] }) {
   );
 }
 
-// ── Surprise list ────────────────────────────────────────────────────────────
+// -- Surprise list ------------------------------------------------------------
 
 function SurpriseBadge({ pct }: { pct: number | null }) {
-  if (pct == null || !Number.isFinite(pct)) return <span className="text-[10px] text-mist-600">—</span>;
+  if (pct == null || !Number.isFinite(pct)) return <span className="text-[10px] text-mist-600">-</span>;
   if (Math.abs(pct) < 0.5) {
     return (
       <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-mist-300">
@@ -201,10 +201,10 @@ function SurpriseBadge({ pct }: { pct: number | null }) {
   );
 }
 
-// ── Change arrow for EPS trend ───────────────────────────────────────────────
+// -- Change arrow for EPS trend -----------------------------------------------
 
 function TrendCell({ current, past }: { current: number | null; past: number | null }) {
-  if (past == null) return <span className="text-mist-600">—</span>;
+  if (past == null) return <span className="text-mist-600">-</span>;
   const diff = current != null ? current - past : null;
   const pct = diff != null && past !== 0 ? (diff / Math.abs(past)) * 100 : null;
   return (
@@ -225,7 +225,7 @@ function TrendCell({ current, past }: { current: number | null; past: number | n
   );
 }
 
-// ── Revision history small multiples ─────────────────────────────────────────
+// -- Revision history small multiples -----------------------------------------
 
 function MiniLine({
   title,
@@ -288,7 +288,7 @@ function MiniLine({
   );
 }
 
-// ── Panel ────────────────────────────────────────────────────────────────────
+// -- Panel --------------------------------------------------------------------
 
 export function EarningsPanel({ symbol }: { symbol: string }) {
   const { data, isLoading, isError, error } = useEarningsDetail(symbol);
@@ -418,7 +418,7 @@ export function EarningsPanel({ symbol }: { symbol: string }) {
           {history.length > 0 && (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
               <div>
-                <SubHeader note="EPS per share, oldest → newest" info={{ term: "eps_surprise", current: surpriseRead }}>
+                <SubHeader note="EPS per share, oldest -> newest" info={{ term: "eps_surprise", current: surpriseRead }}>
                   EPS: actual vs estimate
                 </SubHeader>
                 {hasChartData ? (
@@ -458,7 +458,7 @@ export function EarningsPanel({ symbol }: { symbol: string }) {
                     <tr className="border-b border-white/[0.06] text-[9px] uppercase tracking-[0.12em] text-mist-500">
                       <th className="px-2 py-2 font-medium">Period</th>
                       <th className="px-2 py-2 text-right font-medium">EPS avg</th>
-                      <th className="px-2 py-2 text-right font-medium">Low – High</th>
+                      <th className="px-2 py-2 text-right font-medium">Low - High</th>
                       <th className="px-2 py-2 text-right font-medium">Year ago</th>
                       <th className="px-2 py-2 text-right font-medium">EPS growth</th>
                       <th className="px-2 py-2 text-right font-medium">Revenue avg</th>
@@ -474,7 +474,7 @@ export function EarningsPanel({ symbol }: { symbol: string }) {
                           <td className="px-2 py-2 text-mist-200">{PERIOD_LABEL[p]}</td>
                           <td className="num px-2 py-2 text-right font-semibold text-mist-100">{fmtEps(e.eps_avg)}</td>
                           <td className="num px-2 py-2 text-right text-mist-400">
-                            {fmtEps(e.eps_low)} – {fmtEps(e.eps_high)}
+                            {fmtEps(e.eps_low)} - {fmtEps(e.eps_high)}
                           </td>
                           <td className="num px-2 py-2 text-right text-mist-400">{fmtEps(e.eps_year_ago)}</td>
                           <td className={cn("num px-2 py-2 text-right", growthTone(e.growth))}>
@@ -484,16 +484,16 @@ export function EarningsPanel({ symbol }: { symbol: string }) {
                             className="num px-2 py-2 text-right text-mist-300"
                             title={
                               e.revenue_low != null || e.revenue_high != null
-                                ? `Range ${fmtCompact(e.revenue_low)} – ${fmtCompact(e.revenue_high)}`
+                                ? `Range ${fmtCompact(e.revenue_low)} - ${fmtCompact(e.revenue_high)}`
                                 : undefined
                             }
                           >
-                            {e.revenue_avg != null ? `$${fmtCompact(e.revenue_avg)}` : "—"}
+                            {e.revenue_avg != null ? `$${fmtCompact(e.revenue_avg)}` : "-"}
                           </td>
                           <td className={cn("num px-2 py-2 text-right", growthTone(e.revenue_growth))}>
                             {signedFrac(e.revenue_growth)}
                           </td>
-                          <td className="num px-2 py-2 text-right text-mist-500">{e.n_analysts ?? "—"}</td>
+                          <td className="num px-2 py-2 text-right text-mist-500">{e.n_analysts ?? "-"}</td>
                         </tr>
                       );
                     })}
@@ -590,7 +590,7 @@ export function EarningsPanel({ symbol }: { symbol: string }) {
               </div>
             ) : (
               <p className="rounded-lg border border-dashed border-white/[0.07] px-3 py-4 text-center text-[10.5px] text-mist-500">
-                Estimate history builds up daily — {revHistory.length === 1 ? "1 snapshot so far" : "no snapshots yet"}.
+                Estimate history builds up daily - {revHistory.length === 1 ? "1 snapshot so far" : "no snapshots yet"}.
               </p>
             )}
           </div>
@@ -601,7 +601,7 @@ export function EarningsPanel({ symbol }: { symbol: string }) {
 }
 
 function signedFrac(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return "—";
+  if (v == null || !Number.isFinite(v)) return "-";
   return `${v > 0 ? "+" : ""}${fmtPctValue(v, 1)}`;
 }
 
@@ -611,7 +611,7 @@ function growthTone(v: number | null | undefined): string {
 }
 
 function RevCell({ n, dir }: { n: number | null; dir: "up" | "down" }) {
-  if (n == null) return <td className="num px-2 py-2 text-right text-mist-600">—</td>;
+  if (n == null) return <td className="num px-2 py-2 text-right text-mist-600">-</td>;
   const Icon = dir === "up" ? ArrowUp : ArrowDown;
   return (
     <td className="px-2 py-2 text-right">

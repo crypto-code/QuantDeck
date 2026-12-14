@@ -40,7 +40,7 @@ export function SavedScreens({
       { name: trimmed, filters },
       {
         onSuccess: (saved) => {
-          toast.success(`Saved “${saved.name}”`);
+          toast.success(`Saved "${saved.name}"`);
           onCurrentChange(saved.id);
           setNaming(false);
           setName("");
@@ -55,7 +55,7 @@ export function SavedScreens({
     save.mutate(
       { id: current.id, name: current.name, filters },
       {
-        onSuccess: () => toast.success(`Updated “${current.name}”`),
+        onSuccess: () => toast.success(`Updated "${current.name}"`),
         onError: (err) => toast.error("Could not update screen", { description: errorDetail(err) }),
       },
     );
@@ -70,7 +70,7 @@ export function SavedScreens({
     }
     del.mutate(current.id, {
       onSuccess: () => {
-        toast.success(`Deleted “${current.name}”`);
+        toast.success(`Deleted "${current.name}"`);
         onCurrentChange(null);
         setConfirmDelete(false);
       },
@@ -124,7 +124,7 @@ export function SavedScreens({
           aria-label="Saved screens"
         >
           <option value="" className="bg-ink-900">
-            {screens.length ? "Saved screens…" : "No saved screens"}
+            {screens.length ? "Saved screens..." : "No saved screens"}
           </option>
           {screens.map((s) => (
             <option key={s.id} value={s.id} className="bg-ink-900">
@@ -145,14 +145,14 @@ export function SavedScreens({
       </button>
       {current && (
         <>
-          <button onClick={update} disabled={save.isPending} className={smallBtn} title={`Overwrite “${current.name}” with current filters`}>
+          <button onClick={update} disabled={save.isPending} className={smallBtn} title={`Overwrite "${current.name}" with current filters`}>
             Update
           </button>
           <button
             onClick={remove}
             disabled={del.isPending}
             className={cn(smallBtn, confirmDelete && "border-rose-400/40 text-rose-400")}
-            title={`Delete “${current.name}”`}
+            title={`Delete "${current.name}"`}
           >
             <Trash2 className="h-3.5 w-3.5" />
             {confirmDelete ? "Confirm" : null}

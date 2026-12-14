@@ -173,10 +173,10 @@ export function TickerPage() {
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
                   <span className="num text-2xl font-semibold tracking-tight text-mist-100">
-                    {live?.price ? `$${fmtPrice(live.price)}` : "—"}
+                    {live?.price ? `$${fmtPrice(live.price)}` : "-"}
                   </span>
                   <span className={cn("num flex items-center gap-1 text-xs font-semibold", changeColor(change))}>
-                    {live ? `${(live.change ?? 0) > 0 ? "+" : ""}${fmtPrice(live.change)}` : "—"}
+                    {live ? `${(live.change ?? 0) > 0 ? "+" : ""}${fmtPrice(live.change)}` : "-"}
                     <span
                       className={cn(
                         "rounded-md px-1.5 py-0.5",
@@ -238,7 +238,7 @@ export function TickerPage() {
               onClick={() => {
                 addWatchlist.mutate(
                   { symbol },
-                  { onSuccess: () => toast.success(`${symbol} added — syncing in background`) },
+                  { onSuccess: () => toast.success(`${symbol} added - syncing in background`) },
                 );
                 triggerSync();
               }}
@@ -345,19 +345,19 @@ export function TickerPage() {
             </div>
             <div className="flex flex-wrap items-center gap-4 border-t border-white/[0.06] px-4 py-2.5 text-[10px] text-mist-500">
               <span>
-                O <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.open) : "—"}</span>
+                O <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.open) : "-"}</span>
               </span>
               <span>
-                H <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.high) : "—"}</span>
+                H <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.high) : "-"}</span>
               </span>
               <span>
-                L <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.low) : "—"}</span>
+                L <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.low) : "-"}</span>
               </span>
               <span>
-                C <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.close) : "—"}</span>
+                C <span className="num text-mist-300">{lastBar ? fmtPrice(lastBar.close) : "-"}</span>
               </span>
               <span>
-                Vol <span className="num text-mist-300">{lastBar ? fmtCompact(lastBar.volume) : "—"}</span>
+                Vol <span className="num text-mist-300">{lastBar ? fmtCompact(lastBar.volume) : "-"}</span>
               </span>
               <span className="ml-auto flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint-400" />

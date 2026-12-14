@@ -3,7 +3,7 @@
 Timing rules:
 * A report dated D (often after the close) affects features from the first session AFTER D.
 * `earn_days_to_next` uses the date of the next report. For history that is the actual next
-  report date, admitted only within 30 calendar days ahead — the assumption being that companies
+  report date, admitted only within 30 calendar days ahead - the assumption being that companies
   confirm report dates roughly a month in advance, so the date was public by then. At serve time
   (after the last reported row) the scheduled next date from yfinance is used under the same
   30-day rule, so training and serving share one definition.

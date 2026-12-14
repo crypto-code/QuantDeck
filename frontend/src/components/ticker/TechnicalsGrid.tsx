@@ -72,7 +72,7 @@ export function TechnicalsGrid({ symbol, enabled = true }: { symbol: string; ena
   const sma50 = Number(technicals.sma_50 || 0);
   const sma200 = Number(technicals.sma_200 || 0);
   const atrPct = Number(technicals.atr_pct || 0);
-  const trend = String(technicals.trend || "—");
+  const trend = String(technicals.trend || "-");
   const fromHigh = Number(technicals.pct_from_high || 0);
   const fromLow = Number(technicals.pct_from_low || 0);
   const volumeZ = Number(technicals.volume_z || 0);
@@ -116,7 +116,7 @@ export function TechnicalsGrid({ symbol, enabled = true }: { symbol: string; ena
             ? "Golden cross"
             : technicals.death_cross
               ? "Death cross"
-              : `SMA50 ${dist(sma50)?.toFixed(1) ?? "—"}% away`
+              : `SMA50 ${dist(sma50)?.toFixed(1) ?? "-"}% away`
         }
         tone={trend === "up" ? "mint" : trend === "down" ? "rose" : "neutral"}
         info={{
@@ -142,15 +142,15 @@ export function TechnicalsGrid({ symbol, enabled = true }: { symbol: string; ena
       />
       <Tile
         label="vs SMA 20"
-        value={dist(sma20) !== null ? fmtPct(dist(sma20)!) : "—"}
-        sub={sma20 ? `$${fmtPrice(sma20)}` : "—"}
+        value={dist(sma20) !== null ? fmtPct(dist(sma20)!) : "-"}
+        sub={sma20 ? `$${fmtPrice(sma20)}` : "-"}
         tone={(dist(sma20) ?? 0) >= 0 ? "mint" : "rose"}
         info={{ term: "sma", current: smaRead(d20, 20) }}
       />
       <Tile
         label="vs SMA 200"
-        value={dist(sma200) !== null ? fmtPct(dist(sma200)!) : "—"}
-        sub={sma200 ? `$${fmtPrice(sma200)}` : "—"}
+        value={dist(sma200) !== null ? fmtPct(dist(sma200)!) : "-"}
+        sub={sma200 ? `$${fmtPrice(sma200)}` : "-"}
         tone={(dist(sma200) ?? 0) >= 0 ? "mint" : "rose"}
         info={{
           term: "sma",

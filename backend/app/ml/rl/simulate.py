@@ -19,7 +19,7 @@ log = logging.getLogger(__name__)
 
 
 def _random_market_time(date: str) -> str:
-    """Return a datetime string with a random time in market hours (09:30–15:59)."""
+    """Return a datetime string with a random time in market hours (09:30-15:59)."""
     hour = random.randint(9, 15)
     minute = random.randint(30 if hour == 9 else 0, 59)
     second = random.randint(0, 59)
@@ -44,8 +44,8 @@ def run_simulation(
     """Step through the env with the trained agent and collect the full result payload.
 
     mode:
-      "backtest"  — uses real historical closes from the dataset (original behaviour).
-      "forecast"  — generates a synthetic future price path by chaining H1 ML predictions.
+      "backtest"  - uses real historical closes from the dataset (original behaviour).
+      "forecast"  - generates a synthetic future price path by chaining H1 ML predictions.
                     When a SyntheticPriceEngine is available it is passed to TradingEnv;
                     otherwise falls back to backtest mode with a warning.
     """
@@ -63,14 +63,14 @@ def run_simulation(
             )
             log.info("Forecast mode: synthetic price engine initialised for %d symbols", len(dataset.symbols))
         except Exception as exc:
-            log.warning("Forecast engine unavailable (%s) — falling back to backtest mode", exc)
+            log.warning("Forecast engine unavailable (%s) - falling back to backtest mode", exc)
             forecast_engine = None
 
     agent_type = "rl"
     try:
         agent = SACAgent.load(agent_path, device=device)
     except Exception as exc:
-        log.warning("SAC agent not available (%s) — using momentum fallback", exc)
+        log.warning("SAC agent not available (%s) - using momentum fallback", exc)
         from app.ml.rl.rule_agent import MomentumAgent
         agent = MomentumAgent(
             n_tickers=len(dataset.symbols),
@@ -174,7 +174,7 @@ def run_simulation(
         sh = final_shares.get(sym, 0.0)
         price = final_prices.get(sym, 0.0)
         market_val = sh * price
-        # Cost basis approximation: initial capital × weight (rough)
+        # Cost basis approximation: initial capital x weight (rough)
         cost = sh * price  # simplified; would need average cost tracking for exact
         pnl = market_val - cost  # 0 if we just bought at current
         final_positions.append({

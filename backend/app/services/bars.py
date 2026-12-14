@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -10,6 +11,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db import SessionLocal
 from app.models import Bar
 from app.services import alpaca, yfinance_client
 from app.services.cache import cache
@@ -18,6 +20,31 @@ from app.utils import iso
 
 log = logging.getLogger(__name__)
 ET = ZoneInfo("America/New_York")
+
+_refresh_tasks: dict[tuple[str, str, bool], asyncio.Task] = {}
+
+
+def schedule_refresh(symbol: str, timeframe: str = "1d", force: bool = False) -> None:
+    key = (symbol, timeframe, force)
+    if key in _refresh_tasks and not _refresh_tasks[key].done():
+        return
+
+    async def _do() -> None:
+        import app.services.bars as _m
+        try:
+            async with _m.SessionLocal() as s:
+                if timeframe == "1d":
+                    await _m.ensure_daily_bars(s, symbol, years=20, force=force)
+                else:
+                    await _m.ensure_intraday_bars(s, symbol, timeframe, days=30, force=force)
+        except Exception as exc:
+            log.debug("Background bar refresh failed for %s/%s: %s", symbol, timeframe, exc)
+        finally:
+            _refresh_tasks.pop(key, None)
+
+    task = asyncio.create_task(_do())
+    _refresh_tasks[key] = task
+    task.add_done_callback(lambda _t: _refresh_tasks.pop(key, None))
 
 TIMEFRAME_MINUTES = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "1d": 1440}
 

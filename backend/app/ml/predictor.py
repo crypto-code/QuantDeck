@@ -128,7 +128,7 @@ def _shap_tree(model: object, vector: np.ndarray) -> np.ndarray | None:
 
 
 def _shap_gradient(entry: dict, matrix: np.ndarray) -> np.ndarray | None:
-    """Return per-feature gradient saliency for PatchTST / ModernTCN (input × grad)."""
+    """Return per-feature gradient saliency for PatchTST / ModernTCN (input x grad)."""
     try:
         import torch
         model = entry["model"]
@@ -141,7 +141,7 @@ def _shap_gradient(entry: dict, matrix: np.ndarray) -> np.ndarray | None:
         with registry.TORCH_LOCK:
             out = model(seq)
         out.sum().backward()
-        # grad shape: (1, window, n_features) → mean(|input × grad|) over time axis
+        # grad shape: (1, window, n_features) -> mean(|input x grad|) over time axis
         saliency = (seq.grad.abs() * seq.abs()).squeeze(0).mean(dim=0)
         return saliency.detach().cpu().numpy().astype(np.float64)
     except Exception as exc:
@@ -161,7 +161,7 @@ def _drivers(
     ens_weights = weights or artifacts.get("weights") or {}
     total_w = sum(float(ens_weights.get(a, 0.0)) for a in models) or 1.0
 
-    # accumulate weighted contributions: feature_name → weighted_shap_sum
+    # accumulate weighted contributions: feature_name -> weighted_shap_sum
     contributions: dict[str, float] = {}
 
     def _add(arch: str, shap_vec: np.ndarray | None, cols: list[str]) -> None:
@@ -171,7 +171,7 @@ def _drivers(
         for col, v in zip(cols, shap_vec):
             contributions[col] = contributions.get(col, 0.0) + float(v) * w
 
-    # Ridge: coefficient × scaled value
+    # Ridge: coefficient x scaled value
     ridge = models.get("ridge")
     if ridge is not None:
         try:
@@ -213,7 +213,7 @@ def _drivers(
         except Exception as exc:
             log.debug("%s SHAP drivers failed: %s", arch, exc)
 
-    # PatchTST / ModernTCN: gradient × input saliency
+    # PatchTST / ModernTCN: gradient x input saliency
     for arch in ("patchtst", "moderntcn"):
         entry = models.get(arch)
         if entry is None:

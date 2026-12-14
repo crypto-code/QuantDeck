@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the unsigned desktop app: SPA → PyInstaller backend → Electron package.
+# Build the unsigned desktop app: SPA -> PyInstaller backend -> Electron package.
 # Usage: scripts/build-desktop.sh [mac|win]   (default: current platform)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,4 +16,4 @@ PY="$ROOT/backend/.venv/bin/python"
 
 echo "==> electron ($TARGET)"
 (cd "$ROOT/desktop" && npm install && npm run "dist:$TARGET")
-echo "Done → desktop/release/"
+echo "Done -> desktop/release/"

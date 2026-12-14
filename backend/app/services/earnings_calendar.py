@@ -98,7 +98,7 @@ def _fetch_calendar_for_symbol(symbol: str, today: datetime, cutoff: datetime) -
 
 
 _SYMBOL_TTL = 6 * 3600  # per-symbol result (including "no event") cache
-_EMPTY_TTL = 300  # an all-empty result usually means yfinance was throttled — retry soon
+_EMPTY_TTL = 300  # an all-empty result usually means yfinance was throttled - retry soon
 _WORKERS = 8
 _symbol_cache: dict[str, tuple[dict | None, float]] = {}
 _inflight: dict[str, asyncio.Future] = {}
@@ -170,7 +170,7 @@ async def _load_symbols(symbols: list[str]) -> dict[str, dict | None]:
 
 
 async def get_earnings_calendar(symbols: list[str], names: dict[str, str] | None = None) -> dict:
-    """Upcoming earnings (next 60 days) for ``symbols``; ``names`` maps symbol → company name."""
+    """Upcoming earnings (next 60 days) for ``symbols``; ``names`` maps symbol -> company name."""
     names = names or {}
     by_symbol = await _load_symbols(symbols)
     today = datetime.now(timezone.utc).replace(tzinfo=None).date().isoformat()

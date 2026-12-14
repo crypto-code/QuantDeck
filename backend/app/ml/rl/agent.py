@@ -42,7 +42,7 @@ class LSTMEncoder(nn.Module):
     def forward(self, seq: torch.Tensor) -> torch.Tensor:
         # seq: (B, T, obs_dim)
         _, (h, _) = self.lstm(seq)
-        return h[-1]  # (B, LSTM_HIDDEN) — last layer hidden state
+        return h[-1]  # (B, LSTM_HIDDEN) - last layer hidden state
 
 
 class Actor(nn.Module):
@@ -70,7 +70,7 @@ class Actor(nn.Module):
         std = log_std.exp()
         dist = torch.distributions.Normal(mu, std)
         z = dist.rsample()
-        # tanh squash → maps to (-1, 1)
+        # tanh squash -> maps to (-1, 1)
         action_raw = torch.tanh(z)
         log_prob = dist.log_prob(z) - torch.log(1 - action_raw.pow(2) + 1e-6)
         log_prob = log_prob.sum(-1, keepdim=True)
@@ -79,7 +79,7 @@ class Actor(nn.Module):
             action = (action_raw + 1.0) / 2.0
         else:
             action = action_raw
-        # Ensure cash slot ≥ 0
+        # Ensure cash slot >= 0
         action = torch.cat([action[:, :-1], action[:, -1:].abs()], dim=-1)
         # Normalize to sum to 1 (simplex projection)
         action = action / (action.sum(dim=-1, keepdim=True) + 1e-8)

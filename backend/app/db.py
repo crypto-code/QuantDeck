@@ -30,7 +30,7 @@ def _set_sqlite_pragma(dbapi_connection, _connection_record):
 SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 
 
-# (table, column, SQL type/default) — appended as models gain columns.
+# (table, column, SQL type/default) - appended as models gain columns.
 _COLUMN_MIGRATIONS: list[tuple[str, str, str]] = [
     ("news_items", "available_at", "DATETIME"),
     ("portfolio_positions", "portfolio_id", "INTEGER"),
@@ -60,7 +60,7 @@ async def init_db() -> None:
         await conn.execute(
             text("CREATE INDEX IF NOT EXISTS ix_news_items_available_at ON news_items (available_at)")
         )
-        # Partial index covering only non-GDELT news by recency — the hot query path
+        # Partial index covering only non-GDELT news by recency - the hot query path
         await conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_news_items_human_pub "

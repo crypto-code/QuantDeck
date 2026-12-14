@@ -4,11 +4,11 @@ import { fmtCompact, fmtDate, fmtPct, fmtPctValue, fmtPrice, fmtSigned } from ".
 describe("format utils", () => {
   it("renders an em dash for missing values", () => {
     for (const fn of [fmtPrice, fmtPct, fmtSigned, fmtCompact, fmtPctValue]) {
-      expect(fn(null)).toBe("—");
-      expect(fn(undefined)).toBe("—");
-      expect(fn(Number.NaN)).toBe("—");
+      expect(fn(null)).toBe("-");
+      expect(fn(undefined)).toBe("-");
+      expect(fn(Number.NaN)).toBe("-");
     }
-    expect(fmtDate(null)).toBe("—");
+    expect(fmtDate(null)).toBe("-");
   });
 
   it("formats prices with adaptive precision", () => {

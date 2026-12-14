@@ -64,7 +64,7 @@ const TROUBLESHOOTING = [
   },
   {
     problem: "Dashboard prices are stale",
-    fix: "Quotes stream over /ws/quotes and also poll every 20–30s. Confirm the API is healthy and the quote hub has market keys.",
+    fix: "Quotes stream over /ws/quotes and also poll every 20-30s. Confirm the API is healthy and the quote hub has market keys.",
   },
   {
     problem: "Port already in use",
@@ -119,7 +119,7 @@ export function GuidesPage() {
               },
               {
                 title: "Watch onboarding progress",
-                body: "The sync ring on a ticker card tracks stages: bars → fundamentals → news → signals → prediction. Forecasts appear once the prediction stage completes.",
+                body: "The sync ring on a ticker card tracks stages: bars -> fundamentals -> news -> signals -> prediction. Forecasts appear once the prediction stage completes.",
               },
               {
                 title: "Read the ticker page",
@@ -127,7 +127,7 @@ export function GuidesPage() {
               },
               {
                 title: "Train better models",
-                body: "Open Models → Train ensemble. A fast run refreshes the core universe; standard and deep runs use more symbols, epochs, and sequence depth.",
+                body: "Open Models -> Train ensemble. A fast run refreshes the core universe; standard and deep runs use more symbols, epochs, and sequence depth.",
               },
             ].map((step, index) => (
               <li key={step.title} className="flex gap-3">

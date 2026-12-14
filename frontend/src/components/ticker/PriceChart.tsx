@@ -159,7 +159,7 @@ export function PriceChart({
         <div className="absolute inset-0 grid place-items-center rounded-xl bg-ink-950/40 backdrop-blur-[2px]">
           <div className="flex items-center gap-2 text-[11px] text-mist-400">
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/15 border-t-mint-400" />
-            Loading candles…
+            Loading candles...
           </div>
         </div>
       )}

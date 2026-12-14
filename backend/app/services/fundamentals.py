@@ -5,6 +5,30 @@ import logging
 from datetime import date, timedelta
 from typing import Any
 
+from app.db import SessionLocal
+
+_refresh_tasks: dict[str, asyncio.Task] = {}
+
+
+def _schedule_refresh(symbol: str) -> None:
+    if symbol in _refresh_tasks and not _refresh_tasks[symbol].done():
+        return
+
+    async def _do() -> None:
+        import app.services.fundamentals as _m
+        try:
+            async with _m.SessionLocal() as s:
+                await _m.get_fundamentals(s, symbol, refresh=True)
+        except Exception as exc:
+            import logging as _log
+            _log.getLogger(__name__).debug("Background fundamentals refresh failed for %s: %s", symbol, exc)
+        finally:
+            _refresh_tasks.pop(symbol, None)
+
+    task = asyncio.create_task(_do())
+    _refresh_tasks[symbol] = task
+    task.add_done_callback(lambda _t: _refresh_tasks.pop(symbol, None))
+
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -276,8 +300,18 @@ async def get_fundamentals(
     symbol = canonical(symbol)
     now = utcnow()
     snapshot = await session.get(FundamentalSnapshot, symbol)
-    if snapshot and not refresh and _fresh(snapshot, now):
-        return _snapshot_response(snapshot, stale=False)
+
+    if snapshot and not refresh:
+        if _fresh(snapshot, now):
+            return _snapshot_response(snapshot, stale=False)
+        # Stale: return immediately and schedule background refresh
+        _schedule_refresh(symbol)
+        return _snapshot_response(snapshot, stale=True)
+
+    if snapshot is None and not refresh:
+        # No data yet: return empty loading placeholder and schedule fetch
+        _schedule_refresh(symbol)
+        return _empty_response(symbol, error="loading")
 
     payload, earnings, sources, errors, alias = await _fetch_live(session, symbol, refresh)
 

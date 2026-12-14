@@ -55,7 +55,7 @@ async def seed_assets(session: AsyncSession, force: bool = False) -> int:
             continue
 
     if payload:
-        # SQLite caps bound parameters per statement (5 columns × 10k assets overflows it).
+        # SQLite caps bound parameters per statement (5 columns x 10k assets overflows it).
         for i in range(0, len(payload), 500):
             stmt = sqlite_insert(Ticker).values(payload[i : i + 500])
             stmt = stmt.on_conflict_do_update(
@@ -89,7 +89,7 @@ async def seed_assets(session: AsyncSession, force: bool = False) -> int:
     return len(payload)
 
 
-# yfinance exchange codes → display names used elsewhere in the app.
+# yfinance exchange codes -> display names used elsewhere in the app.
 _EXCHANGE_CODES = {
     "NMS": "NASDAQ", "NGM": "NASDAQ", "NCM": "NASDAQ", "NAS": "NASDAQ", "NASDAQ": "NASDAQ",
     "NYQ": "NYSE", "NYS": "NYSE", "NYSE": "NYSE",

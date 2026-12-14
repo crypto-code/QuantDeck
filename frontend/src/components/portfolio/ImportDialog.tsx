@@ -30,7 +30,7 @@ function detailErrors(err: unknown): LineError[] {
 
 function friendlyError(err: unknown, tab: Tab): string {
   if (tab === "alpaca" && err instanceof ApiError && err.status === 502) {
-    return `Alpaca paper account unavailable — check the API keys in settings and try again. (${errorMessage(err)})`;
+    return `Alpaca paper account unavailable - check the API keys in settings and try again. (${errorMessage(err)})`;
   }
   return errorMessage(err);
 }
@@ -73,9 +73,9 @@ function PreviewTable({ result }: { result: ImportResult }) {
                 <tr key={`${r.line}-${r.symbol}-${i}`}>
                   <td className="num px-3 py-1.5 text-mist-500">{r.line}</td>
                   <td className="px-3 py-1.5 font-mono font-semibold text-mist-100">{r.symbol}</td>
-                  <td className="num px-3 py-1.5 text-right text-mist-300">{r.shares ?? "—"}</td>
+                  <td className="num px-3 py-1.5 text-right text-mist-300">{r.shares ?? "-"}</td>
                   <td className="num px-3 py-1.5 text-right text-mist-300">
-                    {r.cost_basis != null ? `$${fmtPrice(r.cost_basis)}` : "—"}
+                    {r.cost_basis != null ? `$${fmtPrice(r.cost_basis)}` : "-"}
                   </td>
                   <td className="max-w-[160px] truncate px-3 py-1.5 text-mist-500">{r.notes || ""}</td>
                 </tr>
@@ -93,7 +93,7 @@ function ErrorList({ errors }: { errors: LineError[] }) {
     <ul className="max-h-[120px] space-y-1 overflow-auto rounded-xl border border-rose-400/20 bg-rose-400/[0.05] px-3 py-2 text-[11px]">
       {errors.map((e, i) => (
         <li key={i} className="flex gap-2 text-rose-300">
-          <span className="num shrink-0 text-rose-400/70">{e.line ? `Line ${e.line}` : "—"}</span>
+          <span className="num shrink-0 text-rose-400/70">{e.line ? `Line ${e.line}` : "-"}</span>
           <span>{e.error}</span>
         </li>
       ))}
@@ -156,7 +156,7 @@ export function ImportDialog({
         }
         const n = res?.count ?? res?.rows?.length ?? 0;
         toast.success(`Imported ${n} position${n === 1 ? "" : "s"}`, {
-          description: `${tab === "csv" ? "CSV" : "Alpaca paper"} → ${portfolioName ?? "portfolio"}${res?.replace ? " (replaced existing)" : ""}`,
+          description: `${tab === "csv" ? "CSV" : "Alpaca paper"} -> ${portfolioName ?? "portfolio"}${res?.replace ? " (replaced existing)" : ""}`,
         });
         onClose();
       },
@@ -289,7 +289,7 @@ export function ImportDialog({
             Cancel
           </button>
           <button onClick={() => run(true)} disabled={!canPreview} className="btn-ghost h-8 px-3 py-0 text-xs">
-            {pending && !preview ? "Loading…" : "Preview"}
+            {pending && !preview ? "Loading..." : "Preview"}
           </button>
           <button
             onClick={() => run(false)}
@@ -298,7 +298,7 @@ export function ImportDialog({
             title={preview ? undefined : "Preview first"}
           >
             <Upload className="h-3.5 w-3.5" />
-            {pending && preview ? "Importing…" : `Import${preview ? ` ${preview.rows?.length ?? 0}` : ""}`}
+            {pending && preview ? "Importing..." : `Import${preview ? ` ${preview.rows?.length ?? 0}` : ""}`}
           </button>
         </div>
       </div>

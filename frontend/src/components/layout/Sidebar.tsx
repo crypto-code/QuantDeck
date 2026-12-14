@@ -181,7 +181,7 @@ export function MobileNav() {
           Add
         </button>
       </div>
-      {/* Secondary row — Models, Guides, Portfolio, Calendar, Settings */}
+      {/* Secondary row - Models, Guides, Portfolio, Calendar, Settings */}
       <div className="flex items-center justify-center gap-0.5 border-t border-white/[0.05] px-2 pb-1 pt-0.5">
         {NAV_ITEMS.slice(4).map(({ to, label, icon: Icon, end }) => (
           <NavLink

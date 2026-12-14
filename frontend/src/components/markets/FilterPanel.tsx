@@ -40,7 +40,7 @@ import { FILTER_GROUPS, parseInput, type BandDraft, type ScreenDraft } from "./s
 
 function unitFor(meta: ScreenField): string {
   if (meta.kind === "pct") return "%";
-  if (meta.kind === "ratio") return "×";
+  if (meta.kind === "ratio") return "x";
   if (meta.kind === "money") return "$";
   return "";
 }

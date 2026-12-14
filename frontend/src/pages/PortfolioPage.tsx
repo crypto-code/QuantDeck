@@ -36,7 +36,7 @@ import type { PortfolioPosition } from "@/lib/types";
 const MINT = "#5EF2C0";
 const ROSE = "#F87171";
 
-// ─── Summary tile ────────────────────────────────────────────────────────────
+// --- Summary tile ------------------------------------------------------------
 function SummaryTile({
   label,
   value,
@@ -64,7 +64,7 @@ function SummaryTile({
   );
 }
 
-// ─── Position form modal ──────────────────────────────────────────────────────
+// --- Position form modal ------------------------------------------------------
 interface PositionFormProps {
   initial?: PortfolioPosition;
   portfolioId: number | null;
@@ -176,7 +176,7 @@ function PositionModal({ initial, portfolioId, onClose }: PositionFormProps) {
             <textarea
               className="input w-full resize-none"
               rows={2}
-              placeholder="Optional notes…"
+              placeholder="Optional notes..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
@@ -184,7 +184,7 @@ function PositionModal({ initial, portfolioId, onClose }: PositionFormProps) {
 
           <div className="flex gap-2 pt-1">
             <button type="submit" disabled={isPending} className="btn-primary flex-1 py-2 text-xs">
-              {isPending ? "Saving…" : isEdit ? "Save changes" : "Add position"}
+              {isPending ? "Saving..." : isEdit ? "Save changes" : "Add position"}
             </button>
             <button type="button" onClick={onClose} className="btn-ghost py-2 text-xs">
               Cancel
@@ -196,7 +196,7 @@ function PositionModal({ initial, portfolioId, onClose }: PositionFormProps) {
   );
 }
 
-// ─── Custom chart tooltip ─────────────────────────────────────────────────────
+// --- Custom chart tooltip -----------------------------------------------------
 function PnlTooltip({ active, payload }: { active?: boolean; payload?: { payload: { symbol: string; pnl: number; pnl_pct: number | null } }[] }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
@@ -210,7 +210,7 @@ function PnlTooltip({ active, payload }: { active?: boolean; payload?: { payload
   );
 }
 
-// ─── Main page ────────────────────────────────────────────────────────────────
+// --- Main page ----------------------------------------------------------------
 export function PortfolioPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editTarget, setEditTarget] = useState<PortfolioPosition | undefined>(undefined);
@@ -226,7 +226,7 @@ export function PortfolioPage() {
   const { data: summary, isLoading: sumLoading } = usePortfolioSummary(selectedId);
   const deletePosition = useDeletePosition();
 
-  // Copy before sorting — sorting the react-query cache array in place corrupts it.
+  // Copy before sorting - sorting the react-query cache array in place corrupts it.
   const positions = [...(portfolioData?.positions ?? [])].sort(
     (a, b) => (b.weight_pct ?? 0) - (a.weight_pct ?? 0),
   );
@@ -313,7 +313,7 @@ export function PortfolioPage() {
             />
             <SummaryTile
               label="1-Day VaR (95%)"
-              value={summary.var_1d_95 != null ? `$${fmtCompact(Math.abs(summary.var_1d_95))}` : "—"}
+              value={summary.var_1d_95 != null ? `$${fmtCompact(Math.abs(summary.var_1d_95))}` : "-"}
               sub="95% confidence"
               valueClass="text-amber-400"
               info={{
@@ -326,7 +326,7 @@ export function PortfolioPage() {
             />
             <SummaryTile
               label="Portfolio beta"
-              value={summary.portfolio_beta != null ? summary.portfolio_beta.toFixed(2) : "—"}
+              value={summary.portfolio_beta != null ? summary.portfolio_beta.toFixed(2) : "-"}
               sub={`${summary.positions} position${summary.positions === 1 ? "" : "s"}`}
               info={{
                 term: "portfolio_beta",
@@ -430,10 +430,10 @@ export function PortfolioPage() {
                     ${fmtPrice(pos.cost_basis)}
                   </td>
                   <td className="num px-3 py-2.5 text-right text-mist-300">
-                    {pos.current_price != null ? `$${fmtPrice(pos.current_price)}` : "—"}
+                    {pos.current_price != null ? `$${fmtPrice(pos.current_price)}` : "-"}
                   </td>
                   <td className="num px-3 py-2.5 text-right text-mist-300">
-                    {pos.market_value != null ? `$${fmtCompact(pos.market_value)}` : "—"}
+                    {pos.market_value != null ? `$${fmtCompact(pos.market_value)}` : "-"}
                   </td>
                   <td
                     className={cn(
@@ -447,7 +447,7 @@ export function PortfolioPage() {
                   >
                     {pos.pnl_dollar != null
                       ? `${pos.pnl_dollar >= 0 ? "+" : "-"}$${fmtCompact(Math.abs(pos.pnl_dollar))}`
-                      : "—"}
+                      : "-"}
                   </td>
                   <td
                     className={cn(
@@ -462,7 +462,7 @@ export function PortfolioPage() {
                     {fmtPct(pos.pnl_pct, 2)}
                   </td>
                   <td className="num px-3 py-2.5 text-right text-mist-400">
-                    {pos.weight_pct != null ? `${pos.weight_pct.toFixed(1)}%` : "—"}
+                    {pos.weight_pct != null ? `${pos.weight_pct.toFixed(1)}%` : "-"}
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     <div className="flex items-center justify-end gap-1">

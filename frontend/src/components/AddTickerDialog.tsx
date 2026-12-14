@@ -119,7 +119,7 @@ export function AddTickerDialog() {
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && results[0]) begin(results[0].symbol);
                     }}
-                    placeholder="Ticker or company name (AAPL, Nvidia…)"
+                    placeholder="Ticker or company name (AAPL, Nvidia...)"
                     className="input h-11 pl-10"
                   />
                 </div>
@@ -237,7 +237,7 @@ export function AddTickerDialog() {
                         <button
                           onClick={() => {
                             api.post(`/api/tickers/${symbol}/sync`).catch(() => {});
-                            toast.message("Retrying sync…");
+                            toast.message("Retrying sync...");
                           }}
                           className="btn-ghost mt-4 h-9 w-fit px-3.5 py-0 text-xs"
                         >
@@ -253,7 +253,7 @@ export function AddTickerDialog() {
                 {!ready && !failed && (
                   <div className="mt-4 flex items-center justify-between rounded-xl border border-white/[0.06] bg-ink-950/40 px-3.5 py-2.5">
                     <p className="text-[11px] text-mist-500">
-                      This runs in the background — you can keep browsing.
+                      This runs in the background - you can keep browsing.
                     </p>
                     <button onClick={closeAdd} className="text-[11px] font-semibold text-mint-300 hover:text-mint-400">
                       Minimize

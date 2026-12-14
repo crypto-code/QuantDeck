@@ -1,7 +1,7 @@
-"""API ↔ frontend contract tests.
+"""API <-> frontend contract tests.
 
 Each SPEC mirrors an interface in frontend/src/lib/types.ts. If a backend response drops,
-renames or retypes a key the UI reads, these fail — this is the class of bug that left
+renames or retypes a key the UI reads, these fail - this is the class of bug that left
 the Portfolio page blank (`summary.beta` vs `portfolio_beta`) and Filings/Calendar/Model
 health empty (`items` vs `filings`/`events`/`horizons`).
 
@@ -44,7 +44,7 @@ def check(value, spec, path="$"):
     assert ok, f"{path}: expected {[t.__name__ for t in allowed]}, got {type(value).__name__} ({value!r})"
 
 
-# ── specs (mirror frontend/src/lib/types.ts) ──────────────────────────────────
+# -- specs (mirror frontend/src/lib/types.ts) ----------------------------------
 
 PORTFOLIO_POSITION = {
     "id": int, "symbol": str, "shares": NUM, "cost_basis": NUM, "cost_total": NUM,
@@ -122,7 +122,7 @@ MONITORING = {
 }
 
 
-# ── fixtures ─────────────────────────────────────────────────────────────────
+# -- fixtures -----------------------------------------------------------------
 
 @pytest.fixture()
 async def seeded(session_factory):
@@ -138,7 +138,7 @@ async def seeded(session_factory):
         await s.commit()
 
 
-# ── tests ────────────────────────────────────────────────────────────────────
+# -- tests --------------------------------------------------------------------
 
 async def test_portfolio_contract(client):
     r = await client.get("/api/portfolio")
@@ -193,7 +193,7 @@ async def test_peers_contract(client, seeded):
     assert [p["symbol"] for p in subject] == ["AAPL"]
     assert subject[0]["name"] == "Apple Inc."  # snapshot name, not the symbol placeholder
     for v in body["ranks"].values():
-        assert v is None or 0 <= v <= 100  # already a percentile — UI must not scale it
+        assert v is None or 0 <= v <= 100  # already a percentile - UI must not scale it
 
 
 async def test_ownership_contract(client):

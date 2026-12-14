@@ -49,7 +49,7 @@ BOILERPLATE_PATTERNS = [
     r"https?://",
 ]
 _BOILER_RE = re.compile("|".join(BOILERPLATE_PATTERNS), re.IGNORECASE)
-_PAGE_RE = re.compile(r"^\s*(page\s*)?[-–]?\s*\d{1,3}\s*[-–]?\s*$|^\s*[ivxlc]{1,6}\s*$", re.IGNORECASE)
+_PAGE_RE = re.compile(r"^\s*(page\s*)?[--]?\s*\d{1,3}\s*[--]?\s*$|^\s*[ivxlc]{1,6}\s*$", re.IGNORECASE)
 _SENT_SPLIT_RE = re.compile(r"(?<=[.!?])[\"')\]]?\s+(?=[\"'(\[]?[A-Z0-9])")
 _ABBREV_RE = re.compile(r"\b(Inc|Corp|Co|Ltd|No|Nos|U\.S|Mr|Ms|Dr|vs|etc|approx|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.", re.IGNORECASE)
 
@@ -116,7 +116,7 @@ def clean_lines(text: str) -> list[str]:
         line = re.sub(r"\s+", " ", raw).strip()
         if not line or _PAGE_RE.match(line):
             continue
-        if re.search(r"\.{4,}|…{2,}", line):  # TOC dot leaders
+        if re.search(r"\.{4,}|...{2,}", line):  # TOC dot leaders
             continue
         if line.count("|") >= 2:  # running page headers/footers ("Acme | 2025 Form 10-K | 8")
             continue
@@ -217,7 +217,7 @@ def _select(ranked: list[tuple[int, float, str]], n: int) -> list[str]:
 
 
 def summarize_text(text: str, n: int = 8) -> list[str]:
-    """Pure extractive summary of plain text (or HTML) — top-n sentences in original order."""
+    """Pure extractive summary of plain text (or HTML) - top-n sentences in original order."""
     if "<" in text and re.search(r"<\s*(html|body|div|p|span|br|table)\b", text, re.IGNORECASE):
         text = html_to_text(text)
     ranked, _ = rank_sentences(text)

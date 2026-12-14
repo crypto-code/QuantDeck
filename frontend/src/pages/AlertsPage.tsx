@@ -119,7 +119,7 @@ export function AlertsPage() {
             <EmptyState
               icon={<BellRing className="h-4 w-4" />}
               title={filter === "unread" ? "No unread alerts" : "No alerts yet"}
-              description="Run a news scan or wait for the scheduler — triggered headlines appear here with severity and symbol context."
+              description="Run a news scan or wait for the scheduler - triggered headlines appear here with severity and symbol context."
             />
           )}
           {alerts.map((alert, index) => (
@@ -206,7 +206,7 @@ export function AlertsPage() {
                   <option value="">All tracked symbols</option>
                   {(watchlist?.items ?? []).map((item) => (
                     <option key={item.symbol} value={item.symbol}>
-                      {item.symbol} — {item.name}
+                      {item.symbol} - {item.name}
                     </option>
                   ))}
                 </select>

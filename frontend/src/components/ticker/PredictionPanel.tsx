@@ -445,7 +445,7 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
                     <InfoTip term="val_ic" size={10} current={describeIc(validation?.ic)} />
                   </div>
                   <div className="num text-[11px] font-semibold text-mist-200">
-                    {validation?.ic !== undefined ? validation.ic.toFixed(4) : "—"}
+                    {validation?.ic !== undefined ? validation.ic.toFixed(4) : "-"}
                   </div>
                 </div>
                 <div>
@@ -459,13 +459,13 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
                       (test?.ic ?? 0) >= 0 ? "text-mint-300" : "text-rose-300",
                     )}
                   >
-                    {test?.ic !== undefined ? test.ic.toFixed(4) : "—"}
+                    {test?.ic !== undefined ? test.ic.toFixed(4) : "-"}
                   </div>
                 </div>
                 <div className="col-span-2 text-[9px] leading-relaxed text-mist-600">
                   Selected by {prediction.ensemble?.selection ?? "validation"} · best torch:{" "}
-                  {prediction.ensemble?.preferred_torch ?? "—"} · hit rate{" "}
-                  {test?.hit !== undefined ? `${(test.hit * 100).toFixed(1)}%` : "—"}
+                  {prediction.ensemble?.preferred_torch ?? "-"} · hit rate{" "}
+                  {test?.hit !== undefined ? `${(test.hit * 100).toFixed(1)}%` : "-"}
                   <InfoTip
                     term="hit_rate"
                     size={10}
@@ -483,11 +483,11 @@ export function PredictionPanel({ symbol, enabled }: { symbol: string; enabled: 
                       <span
                         key={`${slice.from}-${slice.to}`}
                         className="chip px-1.5 py-0 text-[8.5px] text-mist-500"
-                        title={`${slice.from} → ${slice.to}`}
+                        title={`${slice.from} -> ${slice.to}`}
                       >
                         {slice.from.slice(0, 4)} ·{" "}
                         <span className={cn((slice.ic ?? 0) >= 0 ? "text-mint-400" : "text-rose-400")}>
-                          IC {slice.ic !== undefined ? slice.ic.toFixed(2) : "—"}
+                          IC {slice.ic !== undefined ? slice.ic.toFixed(2) : "-"}
                         </span>
                       </span>
                     ))}

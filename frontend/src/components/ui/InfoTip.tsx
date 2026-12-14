@@ -22,7 +22,7 @@ export interface InfoTipProps {
   title?: string;
   /** Replaces the glossary "what it is" text. */
   body?: ReactNode;
-  /** Interpretation of the value currently on screen, e.g. "0.031 → weak but usable edge". */
+  /** Interpretation of the value currently on screen, e.g. "0.031 -> weak but usable edge". */
   current?: ReactNode;
   className?: string;
   /** Icon size in px (default 12). */

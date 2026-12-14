@@ -25,7 +25,7 @@ from app.utils import iso, utcnow
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-COOKIE = "alphascope_refresh"
+COOKIE = "quantdeck_refresh"
 COOKIE_PATH = "/api/auth"
 
 

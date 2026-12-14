@@ -1,4 +1,4 @@
-"""FRED macro series (free `fredgraph.csv` endpoint — no API key needed) + release calendar.
+"""FRED macro series (free `fredgraph.csv` endpoint - no API key needed) + release calendar.
 
 Observations are persisted to `MacroObservation` so history survives restarts and the ML
 macro features can read them point-in-time.
@@ -33,7 +33,7 @@ SERIES: dict[str, dict[str, str]] = {
     "DGS2": {"label": "2Y Treasury", "unit": "pct", "group": "rates"},
     "DGS10": {"label": "10Y Treasury", "unit": "pct", "group": "rates"},
     "DGS30": {"label": "30Y Treasury", "unit": "pct", "group": "rates"},
-    "T10Y2Y": {"label": "10Y–2Y spread", "unit": "pct", "group": "rates"},
+    "T10Y2Y": {"label": "10Y-2Y spread", "unit": "pct", "group": "rates"},
     "BAMLH0A0HYM2": {"label": "HY OAS", "unit": "pct", "group": "credit"},
     "DTWEXBGS": {"label": "Broad USD index", "unit": "index", "group": "fx"},
     "DCOILWTICO": {"label": "WTI crude", "unit": "usd", "group": "commodities"},
@@ -48,7 +48,7 @@ FOMC_DATES = [
 
 
 def parse_fred_csv(text: str, series_id: str) -> list[tuple[str, float | None]]:
-    """Parse fredgraph.csv → [(YYYY-MM-DD, value|None)]. Missing values are '.' or ''."""
+    """Parse fredgraph.csv -> [(YYYY-MM-DD, value|None)]. Missing values are '.' or ''."""
     out: list[tuple[str, float | None]] = []
     reader = csv.reader(io.StringIO(text))
     header = next(reader, None)
@@ -76,7 +76,7 @@ async def refresh_series(session: AsyncSession, series: list[str] | None = None,
     """Fetch each series (incrementally after the first load) and upsert observations."""
     series = series or list(SERIES)
     counts: dict[str, int] = {}
-    async with httpx.AsyncClient(timeout=30, headers={"User-Agent": "AlphaScope/1.0"}) as client:
+    async with httpx.AsyncClient(timeout=30, headers={"User-Agent": "QuantDeck/1.0"}) as client:
         full_start = date.today() - timedelta(days=365 * years)
         for sid in series:
             first, last = (
@@ -169,7 +169,7 @@ async def macro_history(session: AsyncSession, series: list[str] | None = None, 
     }
 
 
-# ── release calendar ─────────────────────────────────────────────────────────
+# -- release calendar ---------------------------------------------------------
 
 def _first_weekday(year: int, month: int, weekday: int) -> date:
     d = date(year, month, 1)
@@ -203,7 +203,7 @@ def static_releases(start: date, end: date) -> list[dict[str, Any]]:
     return sorted(events, key=lambda e: e["date"])
 
 
-_RELEASE_IDS = {  # FRED release ids → display
+_RELEASE_IDS = {  # FRED release ids -> display
     50: ("Employment Situation (NFP)", "jobs"),
     10: ("CPI", "inflation"),
     46: ("PPI", "inflation"),
@@ -264,7 +264,7 @@ async def release_calendar(days: int = 45) -> dict[str, Any]:
 
 
 async def latest_values(session: AsyncSession, as_of: datetime | None = None) -> dict[str, float]:
-    """Latest observation per series (strictly before `as_of` date, if given) — for ML features."""
+    """Latest observation per series (strictly before `as_of` date, if given) - for ML features."""
     out: dict[str, float] = {}
     cutoff = as_of.date().isoformat() if as_of else None
     for sid in SERIES:

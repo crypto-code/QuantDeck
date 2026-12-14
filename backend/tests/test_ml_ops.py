@@ -45,7 +45,7 @@ def _make_version(name: str, horizon: int = 5, test_ic: float = 0.05) -> str:
     return name
 
 
-# ── ensemble weights ─────────────────────────────────────────────────────────
+# -- ensemble weights ---------------------------------------------------------
 
 def test_shrink_and_cap_invariants():
     folds = [
@@ -74,7 +74,7 @@ def test_shrink_cap_infeasible_and_single_model():
     out = shrink_and_cap([{"ridge": 1.0}, {"ridge": 1.0}])
     assert out["weights"] == {"ridge": 1.0}
     out = shrink_and_cap([{"a": 0.97, "b": 0.03}, {"a": 0.99, "b": 0.01}], max_w=0.5, min_w=0.05)
-    # b falls below min_w after shrinkage-or-not; a alone cannot respect the cap → equal over kept
+    # b falls below min_w after shrinkage-or-not; a alone cannot respect the cap -> equal over kept
     assert sum(out["weights"].values()) == pytest.approx(1.0)
 
 
@@ -107,7 +107,7 @@ def test_select_ensemble_records_stacking():
         "lightgbm": (yo + rng.normal(scale=0.7, size=300), yo, folds),
     }
     result = _select_ensemble(preds, preds, y, y, oof_preds=oof)
-    # Two similar models: stacking can't beat equal by the required margin → equal is kept.
+    # Two similar models: stacking can't beat equal by the required margin -> equal is kept.
     assert result["selection"] == "equal"
     assert result["score_source"] == "oof+val"
     assert result["candidates"]["equal"]["score"]["n"] == 500
@@ -159,7 +159,7 @@ def test_select_ensemble_weighted_blend_is_shrunk_toward_equal():
     assert sel["score"]["ic"] - result["candidates"]["equal"]["score"]["ic"] >= 0.01
 
 
-# ── purged OOF ───────────────────────────────────────────────────────────────
+# -- purged OOF ---------------------------------------------------------------
 
 def test_oof_purge_leaves_horizon_gap(monkeypatch):
     from app.ml import train
@@ -196,7 +196,7 @@ def test_oof_purge_leaves_horizon_gap(monkeypatch):
         assert min(val_t) - (max(train_t) + horizon) > horizon
 
 
-# ── versioning / registry ────────────────────────────────────────────────────
+# -- versioning / registry ----------------------------------------------------
 
 def test_manifest_checksum_mismatch_falls_back(model_dir):
     (model_dir / "ensemble_h5.json").write_text(json.dumps({**_ensemble(5, 0.01), "version": "flat"}))
@@ -207,13 +207,13 @@ def test_manifest_checksum_mismatch_falls_back(model_dir):
     assert registry.artifact_root().name == "20300102000000-bbbbbbb"
     assert registry.ensemble_meta(5)["version"] == "20300102000000-bbbbbbb"
 
-    # corrupt the current version → previous is used
+    # corrupt the current version -> previous is used
     (versioning.version_root("20300102000000-bbbbbbb") / "ridge" / "h5" / "model.joblib").write_bytes(b"tampered")
     registry.clear_cache()
     assert registry.active_version() == "20300101000000-aaaaaaa"
     assert any("checksum mismatch" in p for p in registry.root_problems())
 
-    # corrupt the previous too → legacy flat layout
+    # corrupt the previous too -> legacy flat layout
     (versioning.version_root("20300101000000-aaaaaaa") / "ridge" / "h5" / "meta.json").write_text("{}")
     registry.clear_cache()
     assert registry.artifact_root() == model_dir
@@ -347,7 +347,7 @@ def test_psi_detects_shift():
     assert same < 0.05 and shifted > 0.25
 
 
-# ── live monitoring ──────────────────────────────────────────────────────────
+# -- live monitoring ----------------------------------------------------------
 
 def _payload(expected: float, as_of: str = "2030-01-02T20:00:00Z", version: str = "ensemble-v1") -> dict:
     return {
@@ -364,7 +364,7 @@ async def test_prediction_log_upsert_and_realized_fill(session_factory):
 
     async with session_factory() as session:
         assert await monitoring.log_prediction(session, "AAA", 5, _payload(0.01))
-        assert await monitoring.log_prediction(session, "AAA", 5, _payload(0.02))  # same day → update
+        assert await monitoring.log_prediction(session, "AAA", 5, _payload(0.02))  # same day -> update
         assert not await monitoring.log_prediction(session, "AAA", 5, {**_payload(0.01), "model_version": "baseline"})
         assert await monitoring.log_prediction(session, "AAA", 1, _payload(0.01))
         rows = list((await session.execute(select(PredictionLog).order_by(PredictionLog.horizon))).scalars())
@@ -446,7 +446,7 @@ async def test_versions_and_rollback_endpoints_offline_worker(client, model_dir,
     assert r.status_code == 400
 
 
-# ── retrain decisions ────────────────────────────────────────────────────────
+# -- retrain decisions --------------------------------------------------------
 
 def _check(breach: bool, psi: float | None = None, at: datetime | None = None) -> dict:
     return {

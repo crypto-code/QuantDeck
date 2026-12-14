@@ -230,7 +230,7 @@ async def build_panel(
     """Build the training panel.
 
     extra_features: add macro / PIT fundamentals / earnings / sector-relative blocks (plus
-    `_missing` flags) via app.ml.feature_pipeline — the same code the predictor uses.
+    `_missing` flags) via app.ml.feature_pipeline - the same code the predictor uses.
     prefetch: warm the fundamentals/earnings disk caches first (bounded, rate-limited network);
     with warm caches nothing here touches the network. With prefetch=False only cached data is used.
     """
@@ -393,7 +393,7 @@ async def build_panel(
     fitted_pca = None
     emb_raw_indices = [feature_cols.index(c) for c in embedding_features.EMB_RAW_COLS if c in feature_cols]
     if emb_raw_indices and settings.use_embedding_features:
-        from sklearn.decomposition import PCA  # lazy import — only needed when flag is on
+        from sklearn.decomposition import PCA  # lazy import - only needed when flag is on
 
         emb_idx = np.array(emb_raw_indices)
         # Collect training rows of emb_raw columns (NaN rows excluded)
@@ -446,10 +446,10 @@ async def build_panel(
                     np.delete(std, emb_idx),
                     np.ones(EMB_PCA_COMPONENTS + 1, dtype=np.float32),
                 ])
-                log.info("PCA embedding block: %d → %d dims, explained_var=%.3f",
+                log.info("PCA embedding block: %d -> %d dims, explained_var=%.3f",
                          EMB_RAW_DIM, EMB_PCA_COMPONENTS, float(fitted_pca.explained_variance_ratio_.sum()))
             else:
-                log.info("Embedding coverage %.1f%% below threshold %.0f%% — dropping embedding block",
+                log.info("Embedding coverage %.1f%% below threshold %.0f%% - dropping embedding block",
                          coverage * 100, MIN_EMBEDDING_COVERAGE * 100)
                 # Drop emb_raw columns from feature_cols and arrays
                 keep = [i for i in range(len(feature_cols)) if feature_cols[i] not in embedding_features.EMB_RAW_COLS]
@@ -458,14 +458,14 @@ async def build_panel(
                 mean = mean[keep]
                 std = std[keep]
         else:
-            # No embeddings in training data — drop columns
+            # No embeddings in training data - drop columns
             keep = [i for i in range(len(feature_cols)) if feature_cols[i] not in embedding_features.EMB_RAW_COLS]
             feature_cols = [feature_cols[i] for i in keep]
             normalized = [arr[:, keep] for arr in normalized]
             mean = mean[keep]
             std = std[keep]
     elif emb_raw_indices:
-        # Embedding columns present but flag is off — strip them out
+        # Embedding columns present but flag is off - strip them out
         keep = [i for i in range(len(feature_cols)) if feature_cols[i] not in embedding_features.EMB_RAW_COLS]
         feature_cols = [feature_cols[i] for i in keep]
         normalized = [arr[:, keep] for arr in normalized]

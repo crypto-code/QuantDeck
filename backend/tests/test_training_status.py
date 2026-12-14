@@ -11,7 +11,7 @@ from app.ml.eta import estimate_eta
 from app.utils import utcnow
 
 
-# ── ETA ──────────────────────────────────────────────────────────────────────
+# -- ETA ----------------------------------------------------------------------
 
 def test_eta_nothing_to_go_on():
     assert estimate_eta(1, 10, [])["eta_seconds"] is None
@@ -41,7 +41,7 @@ def test_eta_never_negative_when_overrunning():
     assert out["eta_seconds"] >= 0
 
 
-# ── API ──────────────────────────────────────────────────────────────────────
+# -- API ----------------------------------------------------------------------
 
 async def _add_job(session_factory, **fields) -> str:
     async with session_factory() as session:

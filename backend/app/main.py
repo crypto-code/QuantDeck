@@ -26,7 +26,7 @@ logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
     format="%(asctime)s %(levelname)s %(name)s :: %(message)s",
 )
-log = logging.getLogger("alphascope")
+log = logging.getLogger("quantdeck")
 
 
 async def _bootstrap() -> None:
@@ -54,7 +54,7 @@ async def lifespan(app: FastAPI):
             scheduler = start_scheduler()
         except Exception as exc:  # pragma: no cover
             log.warning("Scheduler failed to start: %s", exc)
-    log.info("AlphaScope API ready on %s", settings.environment)
+    log.info("QuantDeck API ready on %s", settings.environment)
     yield
     if scheduler is not None:
         scheduler.shutdown(wait=False)
@@ -65,7 +65,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="AlphaScope API",
+    title="QuantDeck API",
     version="0.1.0",
     description="Local-first US equity research dashboard with predictive modeling.",
     lifespan=lifespan,
@@ -79,7 +79,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-if os.environ.get("ALPHASCOPE_DESKTOP") == "1":
+if os.environ.get("QUANTDECK_DESKTOP") == "1":
     # Desktop shell loads the SPA from this origin; lock down what the page may load/connect to.
     _CSP = (
         "default-src 'self'; script-src 'self'; "

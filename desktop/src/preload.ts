@@ -1,5 +1,5 @@
 /**
- * Minimal, typed bridge exposed to the web UI as `window.alphascope`.
+ * Minimal, typed bridge exposed to the web UI as `window.quantdeck`.
  * Runs sandboxed with contextIsolation: only these whitelisted IPC calls cross over.
  */
 import { contextBridge, ipcRenderer } from "electron";
@@ -13,4 +13,4 @@ const api = {
   version: (): Promise<string> => ipcRenderer.invoke("app-version"),
 };
 
-contextBridge.exposeInMainWorld("alphascope", api);
+contextBridge.exposeInMainWorld("quantdeck", api);

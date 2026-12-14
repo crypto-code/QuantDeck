@@ -23,7 +23,7 @@ function Th({ children, info, left }: { children: string; info?: InfoTipProps; l
 }
 
 function fmt1(v: number | null | undefined) {
-  if (v === null || v === undefined) return "—";
+  if (v === null || v === undefined) return "-";
   return v.toFixed(1);
 }
 
@@ -89,7 +89,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
     if (own == null || med == null || !Number.isFinite(own)) return undefined;
     return `${symbol} ${label} ${format(own)} vs peer median ${format(med)}.`;
   };
-  const x1 = (v: number) => `${v.toFixed(1)}×`;
+  const x1 = (v: number) => `${v.toFixed(1)}x`;
   const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
   const rankRead = [
     ranks["pe_ttm"] != null ? `P/E is higher than ${Math.round(ranks["pe_ttm"] as number)}% of peers.` : null,
@@ -107,7 +107,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
     <div className="overflow-x-auto">
       <div className="mb-3 flex flex-wrap items-center gap-2 px-1">
         <span className="text-[10px] text-mist-500">
-          Sector: <span className="font-semibold text-mist-300">{data.sector || "—"}</span>
+          Sector: <span className="font-semibold text-mist-300">{data.sector || "-"}</span>
         </span>
         <span className="text-mist-600">·</span>
         <span className="text-[10px] text-mist-500">{peers.filter((p) => !p.is_subject).length} peers</span>
@@ -116,7 +116,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
           <InfoTip
             term="peer_rank"
             size={10}
-            body="Share of sector peers with a lower value on the metric (0–100). For P/E a high percentile means more expensive than peers; for growth and margin a high percentile is better."
+            body="Share of sector peers with a lower value on the metric (0-100). For P/E a high percentile means more expensive than peers; for growth and margin a high percentile is better."
             current={rankRead || undefined}
           />
           :
@@ -179,7 +179,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
                   </div>
                 </td>
                 <td className="num px-2 py-2.5 text-right text-mist-300">
-                  {peer.market_cap ? `$${fmtCompact(peer.market_cap)}` : "—"}
+                  {peer.market_cap ? `$${fmtCompact(peer.market_cap)}` : "-"}
                 </td>
                 <td className="num px-2 py-2.5 text-right text-mist-300">
                   {fmt1(peer.pe_ttm)}
@@ -201,7 +201,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
                   >
                     {peer.revenue_growth !== null && peer.revenue_growth !== undefined
                       ? fmtPct(peer.revenue_growth * 100, 1)
-                      : "—"}
+                      : "-"}
                   </span>
                   {isTarget && ranks["revenue_growth"] != null && (
                     <RankBadge pct={ranks["revenue_growth"] as number} />
@@ -219,7 +219,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
                   >
                     {peer.profit_margin !== null && peer.profit_margin !== undefined
                       ? fmtPct(peer.profit_margin * 100, 1)
-                      : "—"}
+                      : "-"}
                   </span>
                   {isTarget && ranks["profit_margin"] != null && (
                     <RankBadge pct={ranks["profit_margin"] as number} />
@@ -228,7 +228,7 @@ export function PeersPanel({ symbol }: { symbol: string }) {
                 <td className="num px-2 py-2.5 text-right text-mist-300">
                   {peer.roe !== null && peer.roe !== undefined
                     ? fmtPct(peer.roe * 100, 1)
-                    : "—"}
+                    : "-"}
                 </td>
                 <td className="num px-2 py-2.5 text-right text-mist-300">{fmt1(peer.beta)}</td>
               </tr>

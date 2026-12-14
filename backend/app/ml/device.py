@@ -46,7 +46,7 @@ def device_report() -> dict:
         )
         info["cuda"] = bool(torch.cuda.is_available())
         info["threads"] = torch.get_num_threads()
-        info["device"] = pick_device(os.environ.get("ALPHASCOPE_DEVICE", "auto"))
+        info["device"] = pick_device(os.environ.get("QUANTDECK_DEVICE", "auto"))
     except Exception as exc:  # pragma: no cover
         info["error"] = str(exc)
     return info

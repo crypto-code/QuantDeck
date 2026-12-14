@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache
@@ -155,6 +156,9 @@ def _local_state() -> dict[str, Any]:
     }
 
 
+_state_lock = asyncio.Lock()
+
+
 async def get_market_state(force: bool = False) -> dict[str, Any]:
     key = "market:state"
     if not force:
@@ -162,29 +166,39 @@ async def get_market_state(force: bool = False) -> dict[str, Any]:
         if cached is not None:
             return cached
 
-    state = await asyncio_safe_local_state()
-    clock = await alpaca.get_clock()
-    if clock:
-        try:
-            state["is_open"] = bool(clock.get("is_open"))
-            state["next_open"] = clock.get("next_open")
-            state["next_close"] = clock.get("next_close")
-            state["source"] = "alpaca"
-            if clock.get("is_open") and state["status"] not in ("pre", "after"):
-                state["status"] = "open"
-                state["session"] = "regular"
-                state["label"] = "Market Open"
-                next_close = clock.get("next_close")
-                if next_close:
-                    close_dt = datetime.fromisoformat(next_close.replace("Z", "+00:00"))
-                    state["seconds_to_close"] = max(
-                        0, int((close_dt - datetime.now(UTC)).total_seconds())
-                    )
-        except Exception as exc:  # pragma: no cover
-            log.debug("Unable to merge Alpaca clock: %s", exc)
+    async with _state_lock:
+        # Re-check under lock before hitting the provider
+        if not force:
+            cached = cache.get(key)
+            if cached is not None:
+                return cached
 
-    cache.set(key, state, ttl=15)
-    return state
+        state = await asyncio_safe_local_state()
+        try:
+            clock = await asyncio.wait_for(alpaca.get_clock(), timeout=3.0)
+        except Exception:
+            clock = None
+        if clock:
+            try:
+                state["is_open"] = bool(clock.get("is_open"))
+                state["next_open"] = clock.get("next_open")
+                state["next_close"] = clock.get("next_close")
+                state["source"] = "alpaca"
+                if clock.get("is_open") and state["status"] not in ("pre", "after"):
+                    state["status"] = "open"
+                    state["session"] = "regular"
+                    state["label"] = "Market Open"
+                    next_close = clock.get("next_close")
+                    if next_close:
+                        close_dt = datetime.fromisoformat(next_close.replace("Z", "+00:00"))
+                        state["seconds_to_close"] = max(
+                            0, int((close_dt - datetime.now(UTC)).total_seconds())
+                        )
+            except Exception as exc:  # pragma: no cover
+                log.debug("Unable to merge Alpaca clock: %s", exc)
+
+        cache.set(key, state, ttl=15)
+        return state
 
 
 async def asyncio_safe_local_state() -> dict[str, Any]:

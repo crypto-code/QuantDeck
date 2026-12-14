@@ -245,7 +245,7 @@ export function Screener({
               const v = e.target.value;
               onDraftChange((d) => ({ ...d, search: v }));
             }}
-            placeholder="Symbol or name…"
+            placeholder="Symbol or name..."
             className="input h-8 w-40 py-0 pl-8 pr-2.5 text-[11px]"
             aria-label="Search symbol or name"
           />
@@ -330,7 +330,7 @@ export function Screener({
               className="rounded-full border border-mint-400/40 bg-mint-400/10 px-2.5 py-0.5 text-[10.5px] text-mint-300 transition hover:border-mint-400/60"
               title="Remove sector filter"
             >
-              {s} ×
+              {s} x
             </button>
           ))}
         </div>
@@ -355,7 +355,7 @@ export function Screener({
       {(errorText || live.invalid.length > 0 || fieldsError) && (
         <div className="border-b border-white/[0.06] px-4 py-2 text-[11px] text-rose-400" role="alert">
           {fieldsError && <div>Could not load screener fields.</div>}
-          {live.invalid.length > 0 && <div>Not a number: {live.invalid.join(", ")} — those filters are ignored.</div>}
+          {live.invalid.length > 0 && <div>Not a number: {live.invalid.join(", ")} - those filters are ignored.</div>}
           {errorText && <div>Screen failed: {errorText}</div>}
         </div>
       )}

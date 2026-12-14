@@ -81,7 +81,7 @@ export function Topbar() {
             onChange={(event) => setQuery(event.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setTimeout(() => setFocused(false), 160)}
-            placeholder="Search tickers, companies…"
+            placeholder="Search tickers, companies..."
             className="input h-10 pl-10 pr-16"
           />
           {query ? (
@@ -106,7 +106,7 @@ export function Topbar() {
               >
                 {results.length === 0 && (
                   <div className="px-3 py-4 text-center text-xs text-mist-500">
-                    {isFetching ? "Searching…" : "No matches yet"}
+                    {isFetching ? "Searching..." : "No matches yet"}
                   </div>
                 )}
                 {results.map((item) => (
@@ -138,7 +138,7 @@ export function Topbar() {
                     className="mt-1 flex w-full items-center gap-2 rounded-lg border border-mint-400/20 bg-mint-400/[0.07] px-2.5 py-2 text-left text-xs font-semibold text-mint-300 transition hover:bg-mint-400/10"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    Add “{query.trim().toUpperCase()}” to watchlist
+                    Add "{query.trim().toUpperCase()}" to watchlist
                   </button>
                 )}
               </motion.div>

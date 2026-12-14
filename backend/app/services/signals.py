@@ -12,6 +12,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.models import NewsItem, NewsSymbolMap, TickerEmbeddingAnchor, TickerSignalDaily
 from app.services.market_clock import news_available_at
 from app.services.sentiment import engine
@@ -199,7 +200,7 @@ async def score_pending(session: AsyncSession, limit: int = 80) -> list[str]:
 
     await session.commit()
     for symbol in affected:
-        await update_ticker_signals(session, symbol)
+        await update_ticker_signals(session, symbol, days=settings.news_signal_lookback_days)
         await update_ticker_anchors(session, symbol)
     return sorted(affected)
 
@@ -222,10 +223,12 @@ async def update_ticker_anchors(session: AsyncSession, symbol: str) -> bool:
                 NewsItem.published_at >= cutoff,
                 NewsItem.embedding_json.is_not(None),
                 ~sa_exists(
-                    select(NewsSymbolMap.news_id).where(
+                    select(NewsSymbolMap.news_id)
+                    .where(
                         NewsSymbolMap.news_id == NewsItem.id,
                         NewsSymbolMap.symbol != symbol,
                     )
+                    .correlate(NewsItem)
                 ),
             )
             .limit(60)
@@ -272,8 +275,6 @@ def _et_date(dt: datetime):
 async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 180) -> int:
     symbol = canonical(symbol)
     cutoff = datetime.utcnow() - timedelta(days=days)
-    await session.execute(delete(TickerSignalDaily).where(TickerSignalDaily.symbol == symbol))
-    await session.commit()
     rows = (
         await session.execute(
             select(
@@ -349,7 +350,7 @@ async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 
         if not cosyms:
             return 1.0  # single-ticker article: full weight
         emb = article_embs.get(news_id)
-        # If we have embedding + anchor for this symbol and ≥1 co-sym, use softmax over cosine sims
+        # If we have embedding + anchor for this symbol and >=1 co-sym, use softmax over cosine sims
         if emb and own_anchor:
             all_syms = [symbol] + cosyms
             all_anchors = [own_anchor] + [anchors.get(s) for s in cosyms]
@@ -374,7 +375,7 @@ async def update_ticker_signals(session: AsyncSession, symbol: str, days: int = 
             }
         )
     df = pd.DataFrame(records)
-    # Weighted mean sentiment: Σ(weight × sentiment) / Σ(weight)
+    # Weighted mean sentiment: Σ(weight x sentiment) / Σ(weight)
     grouped = df.groupby("date").apply(
         lambda g: pd.Series(
             {

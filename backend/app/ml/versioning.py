@@ -37,7 +37,7 @@ IC_TOLERANCE = 0.005
 QUANTILES = tuple(round(q / 10, 1) for q in range(1, 10))  # deciles
 
 
-# ── paths ────────────────────────────────────────────────────────────────────
+# -- paths --------------------------------------------------------------------
 
 def versions_dir() -> Path:
     return settings.model_dir / "versions"
@@ -77,7 +77,7 @@ def git_sha() -> str | None:
         return None
 
 
-# ── checksums / manifest ─────────────────────────────────────────────────────
+# -- checksums / manifest -----------------------------------------------------
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
@@ -138,7 +138,7 @@ def verify(version: str) -> tuple[bool, list[str]]:
     return not problems, problems
 
 
-# ── current pointer ──────────────────────────────────────────────────────────
+# -- current pointer ----------------------------------------------------------
 
 def _atomic_write(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -210,7 +210,7 @@ def rollback(version: str | None = None) -> dict[str, Any]:
 
 
 def resolve() -> tuple[Path, str, list[str]]:
-    """Pick the artifact root: current → previous → legacy flat layout.
+    """Pick the artifact root: current -> previous -> legacy flat layout.
 
     Returns (root, version, problems) where problems explains any fallback.
     """
@@ -230,7 +230,7 @@ def resolve() -> tuple[Path, str, list[str]]:
     return settings.model_dir, LEGACY, problems
 
 
-# ── listing / pruning ────────────────────────────────────────────────────────
+# -- listing / pruning --------------------------------------------------------
 
 def _version_dirs() -> list[Path]:
     base = versions_dir()
@@ -299,7 +299,7 @@ def copy_forward(src_root: Path, dst_root: Path, horizons: list[int]) -> list[in
     return copied
 
 
-# ── promotion gate ───────────────────────────────────────────────────────────
+# -- promotion gate -----------------------------------------------------------
 
 def _test_ic(ensemble: dict[str, Any] | None) -> float | None:
     if not ensemble:
@@ -392,7 +392,7 @@ def drop_horizon(root: Path, horizon: int) -> None:
             shutil.rmtree(target, ignore_errors=True)
 
 
-# ── feature drift ────────────────────────────────────────────────────────────
+# -- feature drift ------------------------------------------------------------
 
 def feature_quantiles(values: np.ndarray, cols: list[str], max_rows: int = 200_000) -> dict[str, Any]:
     """Decile edges and the training share of rows in each resulting bin (ties collapse

@@ -80,7 +80,7 @@ def _fingerprint(panel: Panel, arch: str, horizon: int) -> str:
     return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:16]
 
 
-# Artifact root of the training run in progress (a versions/<id> dir); None → flat model_dir.
+# Artifact root of the training run in progress (a versions/<id> dir); None -> flat model_dir.
 _RUN_ROOT: Path | None = None
 
 
@@ -517,7 +517,7 @@ def _train_lightgbm(
     if len(train) < 200:
         raise ValueError("Not enough rows for lightgbm")
 
-    # Default hyperparams — more regularised than the LightGBM defaults to improve OOS IC
+    # Default hyperparams - more regularised than the LightGBM defaults to improve OOS IC
     lgbm_params: dict[str, Any] = {
         "num_leaves": 50,
         "learning_rate": 0.015,
@@ -890,7 +890,7 @@ def _select_ensemble(
         running = running + clean_val[best_name]
     add("greedy", {name: float(count) for name, count in counts.items()})
 
-    # OOF stacking: per-fold NNLS → shrink toward equal by fold instability → drop/cap.
+    # OOF stacking: per-fold NNLS -> shrink toward equal by fold instability -> drop/cap.
     stacking: dict[str, Any] | None = None
     if oof_preds:
         try:
@@ -953,7 +953,7 @@ def _select_ensemble(
             torch_archs, key=lambda name: float(_metrics(clean_val[name], yv)["ic"])
         )
 
-    # Baselines on the same test rows: a random walk (zero forecast → no ranking skill) and
+    # Baselines on the same test rows: a random walk (zero forecast -> no ranking skill) and
     # the equal-weight blend of every candidate model. Used by the promotion gate.
     baselines = {
         "random_walk": {
@@ -1174,7 +1174,7 @@ async def run_training(job_id: str, config: dict[str, Any]) -> dict[str, Any]:
                 pca_path = _artifact_root() / f"pca_h{horizon}.joblib"
                 pca_path.parent.mkdir(parents=True, exist_ok=True)
                 _jdump(panel.pca, pca_path)
-                log.info("Saved PCA artifact → %s", pca_path)
+                log.info("Saved PCA artifact -> %s", pca_path)
             if not manifest_features:
                 manifest_features = _feature_profile(panel)
             summary["horizons"][horizon] = {

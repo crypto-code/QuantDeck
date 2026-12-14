@@ -12,7 +12,7 @@ export interface GlossaryEntry {
 }
 
 const G = {
-  // ── Model & forecasting ─────────────────────────────────────────────────
+  // -- Model & forecasting -------------------------------------------------
   forecast: {
     title: "Model forecast",
     what: "The ensemble's expected return over the horizon, with a likely range. It blends several models trained on price, fundamentals, macro and earnings features.",
@@ -21,7 +21,7 @@ const G = {
   },
   forecast_interval: {
     title: "Forecast range",
-    what: "The band the realized return is expected to fall in most of the time (lower–upper quantiles).",
+    what: "The band the realized return is expected to fall in most of the time (lower-upper quantiles).",
     read: "Narrow = more confident. If the range straddles zero, the sign of the forecast is uncertain.",
   },
   horizon: {
@@ -32,7 +32,7 @@ const G = {
   ic: {
     title: "Information coefficient (IC)",
     what: "Rank correlation between what the model predicted and what actually happened, across stocks.",
-    read: "0 = no skill. 0.02–0.05 is typical for useful daily equity models; above 0.05 is strong; negative means the model is pointing the wrong way.",
+    read: "0 = no skill. 0.02-0.05 is typical for useful daily equity models; above 0.05 is strong; negative means the model is pointing the wrong way.",
     caveat: "Small numbers are normal: the edge comes from applying it consistently across many names.",
   },
   ic_lower: {
@@ -43,7 +43,7 @@ const G = {
   hit_rate: {
     title: "Hit rate",
     what: "Share of predictions whose direction (up/down) matched the realized move.",
-    read: "50% is a coin flip. 52–55% is a meaningful edge over many trades.",
+    read: "50% is a coin flip. 52-55% is a meaningful edge over many trades.",
   },
   coverage: {
     title: "Interval coverage",
@@ -53,7 +53,7 @@ const G = {
   psi: {
     title: "Feature drift (PSI)",
     what: "Population Stability Index: how different today's inputs look from the data the model was trained on.",
-    read: "< 0.1 stable · 0.1–0.25 moderate drift, watch · > 0.25 large drift, retrain recommended (done automatically).",
+    read: "< 0.1 stable · 0.1-0.25 moderate drift, watch · > 0.25 large drift, retrain recommended (done automatically).",
   },
   monitoring: {
     title: "Live monitoring",
@@ -101,11 +101,11 @@ const G = {
     read: "\"Busy\" during training is normal; forecasts already cached keep working.",
   },
 
-  // ── Technicals ─────────────────────────────────────────────────────────
+  // -- Technicals ---------------------------------------------------------
   rsi: {
     title: "RSI (14)",
-    what: "Relative Strength Index: momentum of recent gains vs losses over 14 days, on a 0–100 scale.",
-    read: "> 70 overbought (stretched, may cool off) · < 30 oversold (may bounce) · 30–70 neutral. Strong trends can stay overbought for weeks.",
+    what: "Relative Strength Index: momentum of recent gains vs losses over 14 days, on a 0-100 scale.",
+    read: "> 70 overbought (stretched, may cool off) · < 30 oversold (may bounce) · 30-70 neutral. Strong trends can stay overbought for weeks.",
   },
   macd: {
     title: "MACD histogram",
@@ -120,7 +120,7 @@ const G = {
   atr: {
     title: "ATR %",
     what: "Average True Range as a % of price: the typical daily trading range.",
-    read: "Higher = more volatile. Useful for sizing positions and placing stops (e.g. 2× ATR).",
+    read: "Higher = more volatile. Useful for sizing positions and placing stops (e.g. 2x ATR).",
   },
   trend: {
     title: "Trend",
@@ -140,17 +140,17 @@ const G = {
   momentum: {
     title: "Momentum",
     what: "Price return over the period (12-1 skips the most recent month).",
-    read: "Stocks with strong 6–12-month momentum have historically tended to keep outperforming; 1-month moves tend to partly reverse.",
+    read: "Stocks with strong 6-12-month momentum have historically tended to keep outperforming; 1-month moves tend to partly reverse.",
   },
 
-  // ── Sentiment & news ───────────────────────────────────────────────────
+  // -- Sentiment & news ---------------------------------------------------
   sentiment: {
     title: "News sentiment",
-    what: "Average tone of recent headlines about the company, from −1 (negative) to +1 (positive).",
+    what: "Average tone of recent headlines about the company, from -1 (negative) to +1 (positive).",
     read: "Extreme readings matter more than mild ones. Compare with price: positive news with falling price can signal it is already priced in.",
   },
 
-  // ── Fundamentals / valuation ───────────────────────────────────────────
+  // -- Fundamentals / valuation -------------------------------------------
   pe: {
     title: "P/E ratio",
     what: "Share price divided by earnings per share (trailing 12 months, or forward estimates).",
@@ -158,7 +158,7 @@ const G = {
   },
   ev_ebitda: {
     title: "EV / EBITDA",
-    what: "Enterprise value (equity + debt − cash) relative to operating cash earnings.",
+    what: "Enterprise value (equity + debt - cash) relative to operating cash earnings.",
     read: "Capital-structure-neutral valuation. Roughly < 10 cheap, > 20 expensive, but varies by sector.",
   },
   ps: {
@@ -203,16 +203,16 @@ const G = {
   },
   market_cap: {
     title: "Market cap",
-    what: "Share price × shares outstanding.",
+    what: "Share price x shares outstanding.",
     read: "Large caps are generally more stable and liquid than small caps.",
   },
   peer_rank: {
     title: "Peer percentile",
-    what: "Where this company ranks among its sector peers on the metric (0–100).",
+    what: "Where this company ranks among its sector peers on the metric (0-100).",
     read: "Higher percentile = better on that metric (for valuation, cheaper).",
   },
 
-  // ── Earnings ───────────────────────────────────────────────────────────
+  // -- Earnings -----------------------------------------------------------
   eps_surprise: {
     title: "EPS surprise",
     what: "Reported earnings per share vs the analyst consensus, in %.",
@@ -229,7 +229,7 @@ const G = {
     read: "Volatility rises around reports; forecasts and options pricing reflect that.",
   },
 
-  // ── Options ────────────────────────────────────────────────────────────
+  // -- Options ------------------------------------------------------------
   iv: {
     title: "Implied volatility",
     what: "Annualized volatility implied by option prices: the market's expectation of future movement.",
@@ -238,7 +238,7 @@ const G = {
   delta: {
     title: "Delta",
     what: "How much the option price changes for a $1 move in the stock; also a rough probability of finishing in the money.",
-    read: "Calls 0 to 1, puts −1 to 0. 0.5 = at the money.",
+    read: "Calls 0 to 1, puts -1 to 0. 0.5 = at the money.",
   },
   gamma: {
     title: "Gamma",
@@ -271,7 +271,7 @@ const G = {
     read: "Price sometimes gravitates toward it near expiry; it is a weak signal.",
   },
 
-  // ── Ownership ──────────────────────────────────────────────────────────
+  // -- Ownership ----------------------------------------------------------
   institutional: {
     title: "Institutional ownership",
     what: "Share of stock held by funds and institutions, from 13F filings (quarterly, delayed).",
@@ -283,7 +283,7 @@ const G = {
     read: "Open-market buys are a stronger signal than sales; sales are often planned or for diversification.",
   },
 
-  // ── Portfolio & risk ───────────────────────────────────────────────────
+  // -- Portfolio & risk ---------------------------------------------------
   pnl: {
     title: "Profit & loss",
     what: "Unrealized gain or loss versus your cost basis.",
@@ -292,7 +292,7 @@ const G = {
   weight: {
     title: "Weight",
     what: "Share of the portfolio's market value in this position.",
-    read: "Single positions above ~10–15% concentrate risk.",
+    read: "Single positions above ~10-15% concentrate risk.",
   },
   portfolio_beta: {
     title: "Portfolio beta",
@@ -316,7 +316,7 @@ const G = {
   },
   correlation: {
     title: "Correlation",
-    what: "How closely two holdings' daily returns move together (−1 to +1).",
+    what: "How closely two holdings' daily returns move together (-1 to +1).",
     read: "Many pairs above 0.7 means less diversification than the number of positions suggests.",
   },
   attribution: {
@@ -335,7 +335,7 @@ const G = {
     read: "Multiply by about 16 for an annualized figure.",
   },
 
-  // ── Market breadth & sectors ───────────────────────────────────────────
+  // -- Market breadth & sectors -------------------------------------------
   breadth: {
     title: "Market breadth",
     what: "How many stocks are participating in the market's move.",
@@ -358,15 +358,15 @@ const G = {
   },
   sector_heatmap: {
     title: "Sector performance",
-    what: "Returns of the sector ETFs (XLK, XLF, …) over the selected period.",
+    what: "Returns of the sector ETFs (XLK, XLF, ...) over the selected period.",
     read: "Leadership by defensive sectors (utilities, staples) often signals risk-off; cyclical leadership signals risk-on.",
   },
 
-  // ── Macro ──────────────────────────────────────────────────────────────
+  // -- Macro --------------------------------------------------------------
   vix: {
     title: "VIX",
     what: "Implied 30-day volatility of the S&P 500, the market's \"fear gauge\".",
-    read: "< 15 calm · 15–25 normal · > 25 stressed · > 35 panic. Spikes often coincide with market lows.",
+    read: "< 15 calm · 15-25 normal · > 25 stressed · > 35 panic. Spikes often coincide with market lows.",
   },
   yield_curve: {
     title: "Yield curve",
@@ -374,7 +374,7 @@ const G = {
     read: "Normally upward sloping. Inverted (short > long) has historically preceded recessions.",
   },
   t10y2y: {
-    title: "10Y − 2Y spread",
+    title: "10Y - 2Y spread",
     what: "Difference between 10-year and 2-year Treasury yields.",
     read: "Negative = inverted curve (recession warning). Re-steepening from inversion has often come shortly before downturns.",
   },
@@ -400,21 +400,21 @@ const G = {
   },
   release_calendar: {
     title: "Economic releases",
-    what: "Upcoming macro data (CPI, jobs, FOMC decisions…).",
+    what: "Upcoming macro data (CPI, jobs, FOMC decisions...).",
     read: "Expect higher volatility around high-impact releases.",
   },
 
-  // ── Screener ───────────────────────────────────────────────────────────
+  // -- Screener -----------------------------------------------------------
   screener: {
     title: "Screener",
     what: "Filter the universe on fundamentals, momentum, sentiment and the model's 5-day forecast.",
     read: "Start broad, then tighten. Combining a few uncorrelated signals (value + momentum + forecast) is more robust than one extreme filter.",
   },
 
-  // ── Additional terms (forecast detail, fundamentals, options, markets) ──
+  // -- Additional terms (forecast detail, fundamentals, options, markets) --
   confidence: {
     title: "Forecast confidence",
-    what: "How large the expected move is relative to the stock's normal volatility over the horizon (shown as 30–90%).",
+    what: "How large the expected move is relative to the stock's normal volatility over the horizon (shown as 30-90%).",
     read: "Higher = the forecast stands out from everyday noise. Low confidence means the expected move is small compared with typical swings.",
     caveat: "It is a signal-to-noise gauge, not a probability that the forecast is right.",
   },
@@ -436,18 +436,18 @@ const G = {
   },
   composite_score: {
     title: "Composite score",
-    what: "Weighted sum of the components, from −1 (all bearish) to +1 (all bullish).",
-    read: "Above +0.22 reads bullish, below −0.22 bearish, otherwise neutral. Confidence rises when more components point the same way.",
+    what: "Weighted sum of the components, from -1 (all bearish) to +1 (all bullish).",
+    read: "Above +0.22 reads bullish, below -0.22 bearish, otherwise neutral. Confidence rises when more components point the same way.",
   },
   signal_components: {
     title: "Signal components",
-    what: "Each input scaled to −1…+1: Forecast (model vs volatility), Trend (price vs 20/50-day averages and RSI), Momentum (5- and 20-day returns), News (sentiment and attention), Technicals (MACD).",
+    what: "Each input scaled to -1...+1: Forecast (model vs volatility), Trend (price vs 20/50-day averages and RSI), Momentum (5- and 20-day returns), News (sentiment and attention), Technicals (MACD).",
     read: "Components that disagree with the overall stance are the main risks to the read.",
   },
   news_pulse: {
     title: "Sentiment signals",
-    what: "Sentiment is the average headline tone per day (−1 to +1). News pulse combines unusual tone, unusual article volume and novelty into one attention score (about −3 to +3).",
-    read: "A pulse above ~1.5 means the stock is getting unusual, mostly positive attention; below −1.5 unusual negative attention. Pulse spikes often accompany large price moves.",
+    what: "Sentiment is the average headline tone per day (-1 to +1). News pulse combines unusual tone, unusual article volume and novelty into one attention score (about -3 to +3).",
+    read: "A pulse above ~1.5 means the stock is getting unusual, mostly positive attention; below -1.5 unusual negative attention. Pulse spikes often accompany large price moves.",
   },
   enterprise_value: {
     title: "Enterprise value",
@@ -468,12 +468,12 @@ const G = {
   analyst_target: {
     title: "Analyst price target",
     what: "The average 12-month price target from analysts covering the stock; high and low show the spread of opinions.",
-    read: "A wide high–low gap means analysts disagree. Targets tend to follow the price and are often optimistic, so treat upside as sentiment, not a forecast.",
+    read: "A wide high-low gap means analysts disagree. Targets tend to follow the price and are often optimistic, so treat upside as sentiment, not a forecast.",
   },
   current_ratio: {
     title: "Current ratio",
     what: "Current assets divided by current liabilities (bills due within a year).",
-    read: "> 1.5 comfortable · 1–1.5 adequate · < 1 may depend on new financing or cash flow to pay near-term bills.",
+    read: "> 1.5 comfortable · 1-1.5 adequate · < 1 may depend on new financing or cash flow to pay near-term bills.",
   },
   roa: {
     title: "Return on assets",
@@ -499,17 +499,17 @@ const G = {
     title: "Options chain",
     what: "Listed call and put contracts for the selected expiry, with prices, activity, implied volatility and (optionally) Black-Scholes greeks.",
     read: "IV is colored amber above 30% and red above 60%. Rows flagged Unusual trade far above their normal activity.",
-    caveat: "Data is delayed. “m” marks IV solved from the bid/ask mid because the vendor value was missing.",
+    caveat: "Data is delayed. "m" marks IV solved from the bid/ask mid because the vendor value was missing.",
   },
   ad_line: {
     title: "Advance-decline line",
-    what: "Running total of (advancers − decliners) each day.",
+    what: "Running total of (advancers - decliners) each day.",
     read: "Rising with the index confirms broad participation. An index making new highs while the A/D line falls is a classic warning sign.",
   },
   analyst_estimates: {
     title: "Analyst estimates",
     what: "Consensus EPS and revenue forecasts for upcoming quarters and fiscal years, with the range across analysts and growth vs the year-ago period.",
-    read: "A narrow low–high range means analysts agree. Growth is what the stock is priced for; results above it tend to be rewarded.",
+    read: "A narrow low-high range means analysts agree. Growth is what the stock is priced for; results above it tend to be rewarded.",
   },
   ownership_breakdown: {
     title: "Ownership breakdown",

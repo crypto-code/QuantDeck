@@ -68,7 +68,7 @@ function IndexCard({
       </div>
       <div className="mt-2.5 flex items-end justify-between gap-2">
         <span className="num text-lg font-semibold tracking-tight text-mist-100">
-          {live?.price ? fmtPrice(live.price) : "—"}
+          {live?.price ? fmtPrice(live.price) : "-"}
         </span>
         <Sparkline data={index.sparkline} positive={(change ?? 0) >= 0} height={30} className="w-20" />
       </div>
@@ -298,7 +298,7 @@ export function DashboardPage() {
           </h1>
           <p className="mt-0.5 text-xs text-mist-500">
             {syncing.length > 0
-              ? `Syncing ${syncing.length} ticker${syncing.length > 1 ? "s" : ""} in the background — the rest of your desk is live.`
+              ? `Syncing ${syncing.length} ticker${syncing.length > 1 ? "s" : ""} in the background - the rest of your desk is live.`
               : "Quotes, sentiment and forecasts across your watchlist."}
           </p>
         </div>
@@ -309,7 +309,7 @@ export function DashboardPage() {
             className="btn-ghost h-9 px-3 py-0 text-xs"
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshNews.isPending && "animate-spin")} />
-            {refreshNews.isPending ? "Scanning…" : "Scan news"}
+            {refreshNews.isPending ? "Scanning..." : "Scan news"}
           </button>
           <button onClick={() => openAdd()} className="btn-primary h-9 px-3.5 py-0 text-xs">
             <Plus className="h-4 w-4" /> Add ticker

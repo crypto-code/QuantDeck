@@ -87,7 +87,7 @@ export function LoginPage() {
             </h1>
             <p className="mt-4 text-sm leading-relaxed text-mist-400">
               A private research desk: live quotes, scored news, technicals and multi-model
-              forecasts — all running on your machine.
+              forecasts - all running on your machine.
             </p>
             <ul className="mt-7 space-y-2.5">
               {FEATURES.map((feature) => (
@@ -249,7 +249,7 @@ export function LoginPage() {
               {pending ? (
                 <span className="flex items-center gap-2">
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-ink-950/30 border-t-ink-950" />
-                  {mode === "login" ? "Signing in…" : "Creating…"}
+                  {mode === "login" ? "Signing in..." : "Creating..."}
                 </span>
               ) : (
                 <>

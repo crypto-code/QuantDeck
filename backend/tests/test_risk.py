@@ -93,8 +93,8 @@ def test_scenario_rates_and_history():
                         rate_betas={"A": -0.05, "B": None}, history=hist)
     names = {s["name"] for s in sc}
     assert "Rates +100bp" in names
-    assert "COVID crash (2020-02-19→2020-03-23)" in names
-    assert "2022 bear (2022-01-03→2022-10-12)" in names
+    assert "COVID crash (2020-02-19->2020-03-23)" in names
+    assert "2022 bear (2022-01-03->2022-10-12)" in names
     covid = next(s for s in sc if s["kind"] == "historical")
     assert "B" in covid["detail"]
 

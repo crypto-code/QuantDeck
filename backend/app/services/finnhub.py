@@ -13,8 +13,10 @@ from app.config import settings
 log = logging.getLogger(__name__)
 
 BASE = "https://finnhub.io/api/v1"
+_MAX_CONCURRENCY = 4
 _client: httpx.AsyncClient | None = None
 _rate_lock = asyncio.Lock()
+_rate_semaphore = asyncio.Semaphore(_MAX_CONCURRENCY)
 _last_call = 0.0
 
 
@@ -45,14 +47,25 @@ async def _get(path: str, params: dict[str, Any] | None = None) -> Any:
         return None
     params = dict(params or {})
     params["token"] = settings.finnhub_api_key
+
+    # Reserve a rate-limit slot under the lock (don't hold lock during I/O)
     async with _rate_lock:
-        wait = 0.12 - (time.monotonic() - _last_call)
-        if wait > 0:
-            await asyncio.sleep(wait)
+        now = time.monotonic()
+        next_allowed = max(now, _last_call + 0.12)
+        wait = next_allowed - now
+        _last_call = next_allowed
+
+    if wait > 0:
+        await asyncio.sleep(wait)
+
+    # Cap concurrency without holding the rate lock during the HTTP call
+    async with _rate_semaphore:
         try:
             resp = await client().get(f"{BASE}{path}", params=params)
-        finally:
-            _last_call = time.monotonic()
+        except Exception as exc:
+            log.debug("Finnhub request failed for %s: %s", path, exc)
+            return None
+
     if resp.status_code == 429:
         log.warning("Finnhub rate limited for %s", path)
         return None

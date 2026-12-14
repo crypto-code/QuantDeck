@@ -173,7 +173,7 @@ class TickerSignalDaily(SQLModel, table=True):
 
 
 class TickerEmbeddingAnchor(SQLModel, table=True):
-    """Daily mean embedding for a ticker — used to weight multi-ticker article sentiment."""
+    """Daily mean embedding for a ticker - used to weight multi-ticker article sentiment."""
 
     __tablename__ = "ticker_embedding_anchors"
 
@@ -386,7 +386,7 @@ class PredictionLog(SQLModel, table=True):
 
 
 class SimulationRun(SQLModel, table=True):
-    """Persistent RL simulation run — created immediately, result_json filled on completion."""
+    """Persistent RL simulation run - created immediately, result_json filled on completion."""
 
     __tablename__ = "simulation_runs"
     __table_args__ = (Index("ix_simulation_runs_user_created", "user_id", "created_at"),)

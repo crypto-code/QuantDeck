@@ -63,7 +63,7 @@ export const KNOWN_SECTORS = [
   "Utilities",
 ];
 
-/** SPDR sector-ETF names (heatmap) → ticker sector names (screener). */
+/** SPDR sector-ETF names (heatmap) -> ticker sector names (screener). */
 const ETF_TO_TICKER_SECTOR: Record<string, string> = {
   Financials: "Financial Services",
   "Health Care": "Healthcare",
@@ -84,9 +84,9 @@ export function isSignedField(field: string, meta?: ScreenField): boolean {
 }
 
 export function formatCell(value: unknown, meta?: ScreenField, field = ""): string {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "-";
   if (typeof value !== "number") return String(value);
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "-";
   switch (meta?.kind) {
     case "pct": {
       const pct = value * 100;
@@ -102,7 +102,7 @@ export function formatCell(value: unknown, meta?: ScreenField, field = ""): stri
   }
 }
 
-// ── draft (UI units) ⇄ filters (API units) ───────────────────────────────────
+// -- draft (UI units) ⇄ filters (API units) -----------------------------------
 
 export interface BandDraft {
   min: string;

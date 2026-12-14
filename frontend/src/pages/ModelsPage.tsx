@@ -72,7 +72,7 @@ function MonitoringBar() {
           ) : h.degraded ? (
             <span
               className="flex items-center gap-1"
-              title={`${h.source === "live" ? `Live IC over ${h.n ?? 0} realized forecasts` : "Backtest IC"} ${h.rolling_ic?.toFixed(3) ?? "—"} vs baseline ${h.baseline_ic?.toFixed(3) ?? "—"}${h.ic_lower != null ? ` · 90% lower bound ${h.ic_lower.toFixed(3)}` : ""}${h.psi != null ? ` · drift PSI ${h.psi.toFixed(2)}` : ""}`}
+              title={`${h.source === "live" ? `Live IC over ${h.n ?? 0} realized forecasts` : "Backtest IC"} ${h.rolling_ic?.toFixed(3) ?? "-"} vs baseline ${h.baseline_ic?.toFixed(3) ?? "-"}${h.ic_lower != null ? ` · 90% lower bound ${h.ic_lower.toFixed(3)}` : ""}${h.psi != null ? ` · drift PSI ${h.psi.toFixed(2)}` : ""}`}
             >
               <AlertTriangle className="h-3 w-3 text-amber-400" />
               <span className="text-amber-400 text-[9.5px]">
@@ -83,7 +83,7 @@ function MonitoringBar() {
             <>
               <span className="h-1.5 w-1.5 rounded-full bg-mint-400" />
               <span className="num text-[9.5px] text-mint-400">
-                IC {h.rolling_ic != null ? h.rolling_ic.toFixed(3) : "—"}
+                IC {h.rolling_ic != null ? h.rolling_ic.toFixed(3) : "-"}
               </span>
             </>
           )}
@@ -118,7 +118,7 @@ function VersionsSection() {
     <section>
       <SectionHeader
         title="Model versions"
-        subtitle={`Serving ${data.active ?? "—"}${data.promoted_at ? ` · promoted ${timeAgo(data.promoted_at)}` : ""}. Each horizon of a new run goes live only if it matches the live model on test IC and beats both baselines; other horizons keep the previous model.`}
+        subtitle={`Serving ${data.active ?? "-"}${data.promoted_at ? ` · promoted ${timeAgo(data.promoted_at)}` : ""}. Each horizon of a new run goes live only if it matches the live model on test IC and beats both baselines; other horizons keep the previous model.`}
       />
       {data.problems.length > 0 && (
         <div className="mb-2 flex items-start gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[0.07] px-3 py-2 text-[10.5px] text-amber-300">
@@ -147,16 +147,16 @@ function VersionsSection() {
                     {v.current && <span className="ml-2 rounded bg-mint-400/15 px-1.5 py-0.5 text-[9px] text-mint-400">live</span>}
                     {v.previous && <span className="ml-2 rounded bg-white/[0.06] px-1.5 py-0.5 text-[9px] text-mist-400">previous</span>}
                   </td>
-                  <td className="px-3 py-2 text-mist-400">{v.created_at ? timeAgo(v.created_at) : "—"}</td>
-                  <td className="px-3 py-2 num text-mist-300">{v.horizons.length ? v.horizons.map((h) => `${h}D`).join(", ") : "—"}</td>
+                  <td className="px-3 py-2 text-mist-400">{v.created_at ? timeAgo(v.created_at) : "-"}</td>
+                  <td className="px-3 py-2 num text-mist-300">{v.horizons.length ? v.horizons.map((h) => `${h}D`).join(", ") : "-"}</td>
                   <td className="px-3 py-2 text-mist-400" title={reasons.join("\n")}>
                     {v.promotion?.partial
-                      ? `Promoted ${(v.promotion.promoted_horizons ?? []).map((h) => `${h}D`).join(", ")} · kept previous ${(v.promotion.carried_forward ?? []).map((h) => `${h}D`).join(", ") || "—"}`
+                      ? `Promoted ${(v.promotion.promoted_horizons ?? []).map((h) => `${h}D`).join(", ")} · kept previous ${(v.promotion.carried_forward ?? []).map((h) => `${h}D`).join(", ") || "-"}`
                       : v.promotion?.promoted
                         ? "Passed gate"
                         : reasons.length
                           ? `Held back: ${reasons[0]}`
-                          : "—"}
+                          : "-"}
                   </td>
                   <td className="px-3 py-2 text-right">
                     <RollbackButton
@@ -209,7 +209,7 @@ function RollbackButton(props: {
   onConfirm: () => void;
 }) {
   if (props.disabled && !props.confirming) {
-    return <span className="text-[10px] text-mist-600">—</span>;
+    return <span className="text-[10px] text-mist-600">-</span>;
   }
   if (props.confirming) {
     return (
@@ -252,7 +252,7 @@ function StatusDot({ status }: { status?: string }) {
 }
 
 function pct(value?: number, digits = 1) {
-  return value === undefined ? "—" : `${(value * 100).toFixed(digits)}%`;
+  return value === undefined ? "-" : `${(value * 100).toFixed(digits)}%`;
 }
 
 function EnsembleCard({ ensemble }: { ensemble: EnsembleSummary }) {
@@ -285,10 +285,10 @@ function EnsembleCard({ ensemble }: { ensemble: EnsembleSummary }) {
       </div>
 
       <div className="mt-3 grid grid-cols-3 gap-1.5">
-        <MetricPill label="Val IC" value={val?.ic !== undefined ? val.ic.toFixed(4) : "—"} />
+        <MetricPill label="Val IC" value={val?.ic !== undefined ? val.ic.toFixed(4) : "-"} />
         <MetricPill
           label="Holdout IC"
-          value={test?.ic !== undefined ? test.ic.toFixed(4) : "—"}
+          value={test?.ic !== undefined ? test.ic.toFixed(4) : "-"}
         />
         <MetricPill label="Hit" value={pct(test?.hit ?? val?.hit)} />
       </div>
@@ -328,7 +328,7 @@ function EnsembleCard({ ensemble }: { ensemble: EnsembleSummary }) {
                 className="flex items-center justify-between text-[9px] text-mist-500"
               >
                 <span className="num">
-                  {slice.from} → {slice.to}
+                  {slice.from} -> {slice.to}
                 </span>
                 <span
                   className={cn(
@@ -336,7 +336,7 @@ function EnsembleCard({ ensemble }: { ensemble: EnsembleSummary }) {
                     (slice.ic ?? 0) >= 0 ? "text-mint-400/90" : "text-rose-400/90",
                   )}
                 >
-                  IC {slice.ic !== undefined ? slice.ic.toFixed(3) : "—"}
+                  IC {slice.ic !== undefined ? slice.ic.toFixed(3) : "-"}
                 </span>
               </div>
             ))}
@@ -346,7 +346,7 @@ function EnsembleCard({ ensemble }: { ensemble: EnsembleSummary }) {
 
       <div className="mt-2.5 flex items-center justify-between border-t border-white/[0.05] pt-2 text-[9px] text-mist-500">
         <span>{candidates ? `${candidates} candidates evaluated` : "legacy artifact"}</span>
-        <span>{ensemble.device?.toUpperCase() ?? "—"}</span>
+        <span>{ensemble.device?.toUpperCase() ?? "-"}</span>
       </div>
     </div>
   );
@@ -363,7 +363,7 @@ function MetricPill({ label, value }: { label: string; value: string }) {
 
 /** Format seconds as "Xh Ym" or "Ym" or "Xs" */
 function fmtDuration(s: number | null | undefined): string {
-  if (s == null || s < 0) return "—";
+  if (s == null || s < 0) return "-";
   if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
   const h = Math.floor(m / 60);
@@ -447,7 +447,7 @@ export function ModelsPage() {
           {workerState === "offline" && <WifiOff className="h-3 w-3" />}
           <span>
             Worker{" "}
-            {workerState === "online" ? "online" : workerState === "offline" ? "offline" : "busy — training"}
+            {workerState === "online" ? "online" : workerState === "offline" ? "offline" : "busy - training"}
             {" · "}{deviceLabel}
             {isStale && <span className="ml-1 opacity-60">(last known)</span>}
           </span>
@@ -469,7 +469,7 @@ export function ModelsPage() {
             {workerState === "online" ? "Healthy" : workerState === "offline" ? "Offline" : "Busy"}
           </div>
           <div className="truncate text-[9.5px] text-mist-500">
-            {isTraining ? "Training in progress" : workerData?.device?.torch ? `torch ${workerData.device.torch}` : "torch —"}
+            {isTraining ? "Training in progress" : workerData?.device?.torch ? `torch ${workerData.device.torch}` : "torch -"}
           </div>
         </div>
 
@@ -636,7 +636,7 @@ export function ModelsPage() {
             className="btn-primary mt-3 w-full py-2.5 text-xs"
           >
             <Play className="h-3.5 w-3.5" />
-            {activeJob ? "Training in progress…" : startTraining.isPending ? "Queueing…" : "Start training"}
+            {activeJob ? "Training in progress..." : startTraining.isPending ? "Queueing..." : "Start training"}
           </button>
           <p className="mt-2 text-center text-[9px] text-mist-500">
             Runs on the local worker. Dashboards stay responsive while it fits.
@@ -753,13 +753,13 @@ export function ModelsPage() {
                           (val.ic ?? 0) >= 0 ? "text-mint-400" : "text-rose-400",
                         )}
                       >
-                        {val.ic !== undefined ? val.ic.toFixed(4) : "—"}
+                        {val.ic !== undefined ? val.ic.toFixed(4) : "-"}
                       </td>
                       <td className="num px-2 py-2.5 text-mist-300">
-                        {val.hit !== undefined ? `${(val.hit * 100).toFixed(1)}%` : "—"}
+                        {val.hit !== undefined ? `${(val.hit * 100).toFixed(1)}%` : "-"}
                       </td>
                       <td className="num px-2 py-2.5 text-mist-400">
-                        {val.mae !== undefined ? val.mae.toFixed(4) : "—"}
+                        {val.mae !== undefined ? val.mae.toFixed(4) : "-"}
                       </td>
                       <td
                         className={cn(
@@ -767,7 +767,7 @@ export function ModelsPage() {
                           (test.ic ?? 0) >= 0 ? "text-mint-400" : "text-rose-400",
                         )}
                       >
-                        {test.ic !== undefined ? test.ic.toFixed(4) : "—"}
+                        {test.ic !== undefined ? test.ic.toFixed(4) : "-"}
                       </td>
                       <td className="px-2 py-2.5">
                         <span className="flex items-center gap-1.5 text-[9.5px] text-mist-400">

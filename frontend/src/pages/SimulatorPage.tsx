@@ -51,7 +51,7 @@ function StockChart({
   }, [drawIn]);
 
   if (!curve || curve.length < 2) {
-    return <div className="flex h-48 items-center justify-center text-mist-600 text-xs">Waiting for data…</div>;
+    return <div className="flex h-48 items-center justify-center text-mist-600 text-xs">Waiting for data...</div>;
   }
 
   const width = 700;
@@ -251,7 +251,7 @@ function StockChart({
             <div className="mt-1.5 border-t border-white/[0.1] pt-1.5 space-y-0.5">
               {hoveredTrades.map((t, i) => (
                 <div key={i} className={cn("font-semibold", t.action === "buy" ? "text-mint-400" : "text-rose-400")}>
-                  {t.action === "buy" ? "▲ BUY" : "▼ SELL"} {t.symbol} — {t.shares.toFixed(2)}sh @ ${t.price.toFixed(2)}
+                  {t.action === "buy" ? "▲ BUY" : "▼ SELL"} {t.symbol} - {t.shares.toFixed(2)}sh @ ${t.price.toFixed(2)}
                   <span className="ml-1 text-mist-500 font-normal">${t.dollar_amount.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                   {t.datetime && (
                     <div className="text-mist-500 font-normal">{t.datetime.slice(11, 19)}</div>
@@ -277,7 +277,7 @@ const PROFILE_COLORS: Record<string, string> = {
 
 function PopulationChart({ runs, bestLabel }: { runs: SimGroupRunSummary[]; bestLabel: string | null }) {
   const allPoints = runs.flatMap((r) => r.partial_equity_curve.map((p) => p.portfolio_value_usd));
-  if (allPoints.length === 0) return <div className="flex h-48 items-center justify-center text-mist-600 text-xs">Waiting for data…</div>;
+  if (allPoints.length === 0) return <div className="flex h-48 items-center justify-center text-mist-600 text-xs">Waiting for data...</div>;
 
   const width = 600;
   const height = 180;
@@ -359,7 +359,7 @@ function LivePnL({ pnl }: { pnl: number }) {
   const isPos = displayed >= 0;
   return (
     <div className={cn("text-2xl font-semibold num tabular-nums", isPos ? "text-mint-400" : "text-rose-400")}>
-      {isPos ? "+" : "−"}${Math.abs(displayed).toLocaleString()}
+      {isPos ? "+" : "-"}${Math.abs(displayed).toLocaleString()}
     </div>
   );
 }
@@ -438,7 +438,7 @@ function GroupRow({ groupId, runs, active, onClick, onDeleteAll }: {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <span className={cn("rounded px-1 py-0.5 text-[8.5px] font-semibold", isGA ? "bg-violet-400/10 text-violet-300" : "bg-sky-400/10 text-sky-300")}>
-            {isGA ? `GA ×${runs.length}` : `Pop ×${runs.length}`}
+            {isGA ? `GA x${runs.length}` : `Pop x${runs.length}`}
           </span>
           {isGA && maxGen && <span className="text-[8.5px] text-mist-600">Gen {maxGen}/{3}</span>}
           <span className="text-[10px] text-mist-400">{String(cfg?.start_date ?? "").slice(0, 7)}</span>
@@ -447,7 +447,7 @@ function GroupRow({ groupId, runs, active, onClick, onDeleteAll }: {
       </div>
       <div className="mt-0.5 flex items-center gap-2">
         <span className={cn("text-[11px] font-semibold num", allDone && bestRet !== null ? (bestRet >= 0 ? "text-mint-400" : "text-rose-400") : "text-mist-400")}>
-          {allDone && bestRet !== null ? `Best ${bestRet >= 0 ? "+" : ""}${bestRet.toFixed(1)}%` : anyRunning ? "running…" : "queued"}
+          {allDone && bestRet !== null ? `Best ${bestRet >= 0 ? "+" : ""}${bestRet.toFixed(1)}%` : anyRunning ? "running..." : "queued"}
         </span>
       </div>
       <div className="text-[9px] text-mist-600">${Number(cfg?.initial_capital ?? 10000).toLocaleString()}</div>
@@ -459,7 +459,7 @@ function GroupRow({ groupId, runs, active, onClick, onDeleteAll }: {
 function GroupResultsPanel({ groupId, initialCapital }: { groupId: string; initialCapital: number }) {
   const { data: groupData, isLoading } = useSimGroup(groupId);
 
-  if (isLoading) return <div className="panel px-4 py-6 text-center text-mist-500 text-xs">Loading results…</div>;
+  if (isLoading) return <div className="panel px-4 py-6 text-center text-mist-500 text-xs">Loading results...</div>;
   if (!groupData?.runs.length) return null;
 
   const runs = groupData.runs;
@@ -473,7 +473,7 @@ function GroupResultsPanel({ groupId, initialCapital }: { groupId: string; initi
       <div className="panel px-4 py-3">
         <div className="flex items-center justify-between mb-3">
           <div className="text-[11px] font-semibold text-mist-300">
-            {isGA ? `Genetic Algorithm — ${new Set(runs.map(r => r.generation)).size} Generations · ${runs.length} Individuals` : "Population Run — 3 Risk Profiles"}
+            {isGA ? `Genetic Algorithm - ${new Set(runs.map(r => r.generation)).size} Generations · ${runs.length} Individuals` : "Population Run - 3 Risk Profiles"}
           </div>
           {bestSharpe && (
             <div className="text-[10px] text-mint-400">
@@ -499,16 +499,16 @@ function GroupResultsPanel({ groupId, initialCapital }: { groupId: string; initi
                 const isBest = r.label === bestSharpe?.label;
                 return (
                   <tr key={r.id} className={cn("border-b border-white/[0.03]", isBest ? "bg-mint-400/[0.05]" : "")}>
-                    {isGA && <td className="px-2 py-1.5 text-mist-500 num">{r.generation ?? "—"}</td>}
+                    {isGA && <td className="px-2 py-1.5 text-mist-500 num">{r.generation ?? "-"}</td>}
                     <td className={cn("px-2 py-1.5 font-semibold", isBest ? "text-mint-300" : "text-mist-300")}>
                       {isBest ? "⭐ " : ""}{r.label}
                     </td>
                     <td className={cn("px-2 py-1.5 text-right num", m && m.total_return_pct >= 0 ? "text-mint-400" : "text-rose-400")}>
-                      {m ? `${m.total_return_pct >= 0 ? "+" : ""}${m.total_return_pct.toFixed(1)}%` : r.status === "done" ? "—" : r.status}
+                      {m ? `${m.total_return_pct >= 0 ? "+" : ""}${m.total_return_pct.toFixed(1)}%` : r.status === "done" ? "-" : r.status}
                     </td>
-                    <td className="px-2 py-1.5 text-right text-mist-300 num">{m ? m.sharpe.toFixed(2) : "—"}</td>
-                    <td className="px-2 py-1.5 text-right text-rose-400 num">{m ? `${(m.max_drawdown * -100).toFixed(1)}%` : "—"}</td>
-                    <td className="px-2 py-1.5 text-right text-mist-500 num">{m ? m.n_trades : "—"}</td>
+                    <td className="px-2 py-1.5 text-right text-mist-300 num">{m ? m.sharpe.toFixed(2) : "-"}</td>
+                    <td className="px-2 py-1.5 text-right text-rose-400 num">{m ? `${(m.max_drawdown * -100).toFixed(1)}%` : "-"}</td>
+                    <td className="px-2 py-1.5 text-right text-mist-500 num">{m ? m.n_trades : "-"}</td>
                   </tr>
                 );
               })}
@@ -594,7 +594,7 @@ function LiveRunPanel({
       )}
 
       {curve.length < 2 && (
-        <p className="text-[11px] text-mist-600 text-center py-4">Simulating — chart will appear shortly…</p>
+        <p className="text-[11px] text-mist-600 text-center py-4">Simulating - chart will appear shortly...</p>
       )}
     </div>
   );
@@ -633,15 +633,15 @@ function PopulationLivePanel({
       <div className="flex items-center gap-2">
         <div className="text-[11px] font-semibold text-mist-300">
           {isGA
-            ? `Genetic Algorithm — Generation ${maxGen} of ${3}`
-            : "Population Run — 3 risk profiles competing"}
+            ? `Genetic Algorithm - Generation ${maxGen} of ${3}`
+            : "Population Run - 3 risk profiles competing"}
         </div>
         {isGA && maxGen && maxGen > 1 && (
           <span className="text-[9px] text-violet-300 bg-violet-400/10 px-1.5 py-0.5 rounded">{runs.length} individuals total</span>
         )}
       </div>
 
-      {/* Per-profile progress rows — show current generation for GA */}
+      {/* Per-profile progress rows - show current generation for GA */}
       <div className="space-y-2">
         {activeGenRuns.map((r) => {
           const color = isGA ? SYM_COLORS[activeGenRuns.indexOf(r) % SYM_COLORS.length] : (PROFILE_COLORS[r.label ?? ""] ?? "#94a3b8");
@@ -657,7 +657,7 @@ function PopulationLivePanel({
               </div>
               <span className="text-[9px] text-mist-500 num tabular-nums w-8 text-right">{r.progress_pct.toFixed(0)}%</span>
               <span className={cn("text-[10px] font-semibold num tabular-nums w-20 text-right", r.latest_pnl_usd >= 0 ? "text-mint-400" : "text-rose-400")}>
-                {r.latest_pnl_usd >= 0 ? "+" : "−"}${Math.abs(r.latest_pnl_usd).toLocaleString()}
+                {r.latest_pnl_usd >= 0 ? "+" : "-"}${Math.abs(r.latest_pnl_usd).toLocaleString()}
               </span>
               {isWinner && <span className="text-[9px] text-amber-300">⭐ best</span>}
             </div>
@@ -665,7 +665,7 @@ function PopulationLivePanel({
         })}
       </div>
 
-      {/* Population chart — current generation */}
+      {/* Population chart - current generation */}
       {activeGenRuns.some((r) => r.partial_equity_curve.length >= 2) && (
         <PopulationChart runs={activeGenRuns} bestLabel={bestLabel} />
       )}
@@ -915,7 +915,7 @@ export function SimulatorPage() {
             className="ml-auto flex items-center gap-2 rounded-xl border border-mint-400/30 bg-mint-400/10 px-4 py-2 text-[11px] font-semibold text-mint-300 transition hover:bg-mint-400/20 disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
-            {starting ? "Queuing…" : "Run Simulation"}
+            {starting ? "Queuing..." : "Run Simulation"}
           </button>
         </div>
 
@@ -941,7 +941,7 @@ export function SimulatorPage() {
           <GroupResultsPanel groupId={activeGroupId} initialCapital={Number(capital) || 10000} />
         )}
 
-        {/* Results panel — single run only */}
+        {/* Results panel - single run only */}
         {result && metrics && benchmark && !activeGroupId && (
           <>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -1039,7 +1039,7 @@ export function SimulatorPage() {
                                 <span title={`${trade.reason_top3.map((r) => `${r.feature}: ${r.impact.toFixed(3)}`).join(", ")}`}>
                                   {trade.reason_top3[0].feature.replace(/_/g, " ")}
                                 </span>
-                              ) : "—"}
+                              ) : "-"}
                             </td>
                           </tr>
                         ))}

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import math
 from datetime import datetime, timedelta
 from typing import Any
@@ -10,6 +12,7 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.db import SessionLocal
 from app.ml.features import compute_features, technicals
 from app.models import Insight, NewsItem, NewsSymbolMap, TickerSignalDaily
 from app.services import bars, signals
@@ -18,6 +21,29 @@ from app.services.news import latest_for_symbols
 from app.services.predictions import get_prediction
 from app.services.symbols import canonical
 from app.utils import iso, utcnow
+
+log = logging.getLogger(__name__)
+
+_refresh_tasks: dict[str, asyncio.Task] = {}
+
+
+def _schedule_refresh(symbol: str) -> None:
+    if symbol in _refresh_tasks and not _refresh_tasks[symbol].done():
+        return
+
+    async def _do() -> None:
+        import app.services.insights as _m
+        try:
+            async with _m.SessionLocal() as s:
+                await _m.build_insights(s, symbol, allow_prediction=True)
+        except Exception as exc:
+            log.debug("Background insight refresh failed for %s: %s", symbol, exc)
+        finally:
+            _refresh_tasks.pop(symbol, None)
+
+    task = asyncio.create_task(_do())
+    _refresh_tasks[symbol] = task
+    task.add_done_callback(lambda _t: _refresh_tasks.pop(symbol, None))
 
 STANCE_THRESHOLD = 0.22
 
@@ -232,6 +258,18 @@ async def build_insights(
 async def get_insights(session: AsyncSession, symbol: str, refresh: bool = False) -> dict[str, Any]:
     symbol = canonical(symbol)
     row = await session.get(Insight, symbol)
-    if row is not None and not refresh and row.as_of > utcnow() - timedelta(hours=6):
+
+    if refresh:
+        return await build_insights(session, symbol, allow_prediction=True)
+
+    if row is not None:
+        if row.as_of > utcnow() - timedelta(hours=6):
+            return row.payload_json
+        # Stale: return immediately and schedule background rebuild
+        _schedule_refresh(symbol)
         return row.payload_json
-    return await build_insights(session, symbol, allow_prediction=True)
+
+    # No row: build inline without remote (fast), then schedule full refresh
+    payload = await build_insights(session, symbol, allow_prediction=False)
+    _schedule_refresh(symbol)
+    return payload

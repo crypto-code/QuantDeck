@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import asyncio
 import logging
+import signal as _signal
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -457,3 +459,22 @@ def start_scheduler() -> AsyncIOScheduler:
     scheduler.start()
     log.info("Scheduler started with %s jobs", len(scheduler.get_jobs()))
     return scheduler
+
+
+async def run_scheduler() -> None:
+    """Entry point for the standalone scheduler process (python -m app.cli scheduler)."""
+    from app.db import init_db
+
+    await init_db()
+    scheduler = start_scheduler()
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (_signal.SIGINT, _signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, stop.set)
+        except (NotImplementedError, OSError):
+            pass
+    try:
+        await stop.wait()
+    finally:
+        scheduler.shutdown(wait=False)

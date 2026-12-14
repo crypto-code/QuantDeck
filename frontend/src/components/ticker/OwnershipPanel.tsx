@@ -16,11 +16,11 @@ import {
 const MINT = "#5EF2C0";
 
 function fmtMoney(v: number | null | undefined) {
-  return v == null ? "—" : `$${fmtCompact(v)}`;
+  return v == null ? "-" : `$${fmtCompact(v)}`;
 }
 
 function fmtHolderValue(value: number | null, kind: "pct" | "count") {
-  if (value == null) return "—";
+  if (value == null) return "-";
   return kind === "pct" ? fmtPctValue(value, 2) : fmtCompact(value);
 }
 
@@ -79,7 +79,7 @@ export function OwnershipPanel({ symbol }: { symbol: string }) {
   const chartData = topInstitutional
     .filter((h) => h.pct_out != null)
     .map((h) => ({
-      holder: h.holder.length > 20 ? h.holder.slice(0, 20) + "…" : h.holder,
+      holder: h.holder.length > 20 ? h.holder.slice(0, 20) + "..." : h.holder,
       pct_out: h.pct_out as number,
       value: h.value,
     }));
@@ -236,7 +236,7 @@ export function OwnershipPanel({ symbol }: { symbol: string }) {
                   return (
                     <tr key={i} className="text-[11px] transition hover:bg-white/[0.02]">
                       <td className="num px-2 py-2 text-mist-500">{fmtDate(tx.date)}</td>
-                      <td className="px-2 py-2 text-mist-200">{tx.insider || "—"}</td>
+                      <td className="px-2 py-2 text-mist-200">{tx.insider || "-"}</td>
                       <td className="px-2 py-2 text-[10px] text-mist-500">{tx.relation}</td>
                       <td className="px-2 py-2">
                         <span
@@ -250,7 +250,7 @@ export function OwnershipPanel({ symbol }: { symbol: string }) {
                                 : "bg-white/[0.06] text-mist-400",
                           )}
                         >
-                          {tx.transaction || "—"}
+                          {tx.transaction || "-"}
                         </span>
                       </td>
                       <td className="num px-2 py-2 text-right text-mist-400">{fmtCompact(tx.shares)}</td>

@@ -59,7 +59,7 @@ export function UniverseList() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter symbol…"
+                placeholder="Filter symbol..."
                 className="input h-9 w-40 pl-9 text-xs"
               />
             </div>
@@ -153,7 +153,7 @@ export function UniverseList() {
                     </div>
                   </div>
                   <span className="num text-right text-xs text-mist-200">
-                    {item.quote?.price ? `$${fmtPrice(item.quote.price)}` : "—"}
+                    {item.quote?.price ? `$${fmtPrice(item.quote.price)}` : "-"}
                   </span>
                   <div className="hidden justify-end sm:flex">
                     <Sparkline data={item.sparkline} positive={change >= 0} height={26} className="w-24" />

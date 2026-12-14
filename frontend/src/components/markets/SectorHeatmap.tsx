@@ -107,7 +107,7 @@ export function SectorHeatmap({
                 )}
                 style={{ background: divergingColor(v, limit), color: inkOn(v, limit) }}
               >
-                {v == null ? "—" : fmtPct(v, 1)}
+                {v == null ? "-" : fmtPct(v, 1)}
               </div>
             </td>
           );
@@ -163,7 +163,7 @@ export function SectorHeatmap({
       <div className="mb-2 h-4 text-[11px] text-mist-400">
         {hovered && hover ? (
           <span>
-            <span className="num font-semibold text-mist-100">{hoveredValue == null ? "—" : fmtPct(hoveredValue)}</span>
+            <span className="num font-semibold text-mist-100">{hoveredValue == null ? "-" : fmtPct(hoveredValue)}</span>
             <span className="text-mist-500">
               {" "}
               · {hovered.name} ({hovered.symbol}) · {windowLabel(hover.window)} return

@@ -1,10 +1,10 @@
 """Walk-forward RL training for the SAC+LSTM portfolio agent.
 
 Training schedule:
-  Fold 1 : train 2006–2015  val 2015–2017
-  Fold 2 : train 2006–2018  val 2018–2020
-  Final  : train 2006–2020  val 2020–2022
-  Test   : held-out 2022–2026 (never trained on)
+  Fold 1 : train 2006-2015  val 2015-2017
+  Fold 2 : train 2006-2018  val 2018-2020
+  Final  : train 2006-2020  val 2020-2022
+  Test   : held-out 2022-2026 (never trained on)
 
 Saves agent checkpoint to model_dir/rl/agent_vN.pt and validation report
 to model_dir/rl/validation_vN.json.
@@ -133,7 +133,7 @@ def train_rl(
     total_folds = len(FOLDS)
 
     for fi, fold in enumerate(FOLDS):
-        fold_label = f"Fold {fi+1}/{total_folds}: train {fold['train_start']}–{fold['train_end']}"
+        fold_label = f"Fold {fi+1}/{total_folds}: train {fold['train_start']}-{fold['train_end']}"
         log.info(fold_label)
         if progress_callback:
             progress_callback(fi / (total_folds + 1) * 80, fold_label)
@@ -181,7 +181,7 @@ def train_rl(
             val_metrics = _run_episode(val_env, agent, train=False)
             spy = _spy_buy_hold(dataset, fold["val_start"], fold["val_end"], initial_capital)
             fold_results.append({
-                "period": f"{fold['val_start']}–{fold['val_end']}",
+                "period": f"{fold['val_start']}-{fold['val_end']}",
                 **val_metrics,
                 "vs_spy_return": val_metrics["total_return"] - spy["total_return"],
                 "spy_sharpe": spy["sharpe"],
@@ -197,9 +197,9 @@ def train_rl(
             log.warning("Validation failed for fold %d: %s", fi + 1, exc)
 
     # Final training on full period
-    log.info("Final training on 2006–2020")
+    log.info("Final training on 2006-2020")
     if progress_callback:
-        progress_callback(80.0, "Final training 2006–2020")
+        progress_callback(80.0, "Final training 2006-2020")
 
     final_agent: SACAgent | None = None
     try:
@@ -224,11 +224,11 @@ def train_rl(
     except ValueError as exc:
         log.error("Final training failed: %s", exc)
 
-    # Test on held-out 2022–2026
+    # Test on held-out 2022-2026
     test_metrics: dict[str, float] = {}
     if final_agent is not None:
         if progress_callback:
-            progress_callback(92.0, "Evaluating on held-out test 2022–2026")
+            progress_callback(92.0, "Evaluating on held-out test 2022-2026")
         try:
             test_env = TradingEnv(
                 dataset,

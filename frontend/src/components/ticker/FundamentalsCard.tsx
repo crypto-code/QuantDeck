@@ -43,15 +43,15 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 function fmt(v: number | null | undefined, decimals = 2, suffix = ""): string {
-  if (v == null) return "—";
+  if (v == null) return "-";
   return `${Number(v).toFixed(decimals)}${suffix}`;
 }
 function fmtMult(v: number | null | undefined): string {
-  if (v == null) return "—";
-  return `${Number(v).toFixed(1)}×`;
+  if (v == null) return "-";
+  return `${Number(v).toFixed(1)}x`;
 }
 function fmtPctField(v: number | null | undefined): string {
-  if (v == null) return "—";
+  if (v == null) return "-";
   return fmtPct(Number(v) * 100);
 }
 function tone(v: number | null | undefined): "mint" | "rose" | "neutral" {
@@ -130,7 +130,7 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
         </p>
       )}
 
-      {/* Core valuation — always visible */}
+      {/* Core valuation - always visible */}
       <div className="mt-2 divide-y divide-white/[0.04]">
         <SectionLabel>Valuation</SectionLabel>
         <Row label="Market cap"       value={fmtCompact(Number(data?.market_cap) || null)} info={{ term: "market_cap" }} />
@@ -157,8 +157,8 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
             current:
               pe != null && fpe != null && pe > 0 && fpe > 0
                 ? fpe < pe
-                  ? `Forward ${fpe.toFixed(1)}× is below trailing ${pe.toFixed(1)}×: analysts expect earnings to grow.`
-                  : `Forward ${fpe.toFixed(1)}× is above trailing ${pe.toFixed(1)}×: analysts expect earnings to shrink.`
+                  ? `Forward ${fpe.toFixed(1)}x is below trailing ${pe.toFixed(1)}x: analysts expect earnings to grow.`
+                  : `Forward ${fpe.toFixed(1)}x is above trailing ${pe.toFixed(1)}x: analysts expect earnings to shrink.`
                 : undefined,
           }}
         />
@@ -179,13 +179,13 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
                     : `${peg.toFixed(2)}: P/E is roughly in line with expected growth.`,
           }}
         />
-        <Row label="EPS (TTM)"        value={data?.eps_ttm ? `$${fmt(data.eps_ttm)}` : "—"} info={{ term: "eps" }} />
-        <Row label="Fwd EPS"          value={data?.eps_forward ? `$${fmt(data.eps_forward)}` : "—"} />
+        <Row label="EPS (TTM)"        value={data?.eps_ttm ? `$${fmt(data.eps_ttm)}` : "-"} info={{ term: "eps" }} />
+        <Row label="Fwd EPS"          value={data?.eps_forward ? `$${fmt(data.eps_forward)}` : "-"} />
 
         <SectionLabel>Analyst</SectionLabel>
         <Row
           label="Target (mean)"
-          value={data?.target_mean ? `$${fmt(data.target_mean)}` : "—"}
+          value={data?.target_mean ? `$${fmt(data.target_mean)}` : "-"}
           tone={upside != null ? (upside >= 0 ? "mint" : "rose") : "neutral"}
           info={{
             term: "analyst_target",
@@ -200,8 +200,8 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
         {upside != null && (
           <Row label="Upside"       value={fmtPct(upside)}         tone={upside >= 0 ? "mint" : "rose"} />
         )}
-        <Row label="Target high"    value={data?.target_high ? `$${fmt(data.target_high)}` : "—"} />
-        <Row label="Target low"     value={data?.target_low  ? `$${fmt(data.target_low)}`  : "—"} />
+        <Row label="Target high"    value={data?.target_high ? `$${fmt(data.target_high)}` : "-"} />
+        <Row label="Target low"     value={data?.target_low  ? `$${fmt(data.target_low)}`  : "-"} />
         {data?.analyst_count != null && (
           <Row label="Analysts"     value={String(data.analyst_count)} />
         )}
@@ -222,8 +222,8 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
             <Row label="Total debt"     value={fmtCompact(Number(data?.total_debt) || null)} />
             <Row label="Total cash"     value={fmtCompact(Number(data?.total_cash) || null)} />
             <Row label="Total equity"   value={fmtCompact(Number(data?.total_equity) || null)} />
-            <Row label="Book value/sh"  value={data?.book_value ? `$${fmt(data.book_value)}` : "—"} />
-            <Row label="Debt / Equity"  value={fmt(data?.debt_to_equity, 2, "×")} info={{ term: "debt_equity" }} />
+            <Row label="Book value/sh"  value={data?.book_value ? `$${fmt(data.book_value)}` : "-"} />
+            <Row label="Debt / Equity"  value={fmt(data?.debt_to_equity, 2, "x")} info={{ term: "debt_equity" }} />
             <Row
               label="Current ratio"
               value={fmt(data?.current_ratio)}
@@ -271,8 +271,8 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
             <SectionLabel>Share Stats</SectionLabel>
             <Row label="Shares out"      value={fmtCompact(Number(data?.shares_outstanding) || null)} />
             <Row label="Float"           value={fmtCompact(Number(data?.float_shares) || null)} />
-            <Row label="52W high"        value={data?.fifty_two_week_high ? `$${fmt(data.fifty_two_week_high)}` : "—"} />
-            <Row label="52W low"         value={data?.fifty_two_week_low  ? `$${fmt(data.fifty_two_week_low)}`  : "—"} />
+            <Row label="52W high"        value={data?.fifty_two_week_high ? `$${fmt(data.fifty_two_week_high)}` : "-"} />
+            <Row label="52W low"         value={data?.fifty_two_week_low  ? `$${fmt(data.fifty_two_week_low)}`  : "-"} />
             {livePrice && data?.fifty_two_week_high && (
               <Row
                 label="From 52W high"
@@ -347,7 +347,7 @@ export function FundamentalsCard({ symbol, price }: { symbol: string; price?: nu
                     ? `$${fmtPrice(event.eps_actual, 2)} actual`
                     : event.eps_estimate != null
                       ? `$${fmtPrice(event.eps_estimate, 2)} est.`
-                      : "—"}
+                      : "-"}
                 </span>
               </div>
             ))}

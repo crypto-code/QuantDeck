@@ -2,7 +2,7 @@
  * Spawns and supervises the Python backend (API + ML worker).
  *
  * Dev:       <repo>/backend/.venv/bin/python -m app.cli api|worker   (cwd = backend/)
- * Packaged:  <resources>/backend/alphascope[.exe] api|worker         (PyInstaller one-folder)
+ * Packaged:  <resources>/backend/quantdeck[.exe] api|worker         (PyInstaller one-folder)
  *
  * Ports: reuse the ports from the previous launch when they are still free (keeps the web
  * origin stable so localStorage survives), otherwise pick fresh free ports.
@@ -91,31 +91,31 @@ function repoRoot(): string {
 function command(service: ServiceName): { cmd: string; args: string[]; cwd: string } {
   if (app.isPackaged) {
     const dir = path.join(process.resourcesPath, "backend");
-    const exe = path.join(dir, process.platform === "win32" ? "alphascope.exe" : "alphascope");
+    const exe = path.join(dir, process.platform === "win32" ? "quantdeck.exe" : "quantdeck");
     return { cmd: exe, args: [service], cwd: dir };
   }
   const backend = path.join(repoRoot(), "backend");
   const py =
-    process.env.ALPHASCOPE_PYTHON ||
+    process.env.QUANTDECK_PYTHON ||
     path.join(backend, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   return { cmd: py, args: ["-m", "app.cli", service], cwd: backend };
 }
 
 export function serviceEnv(ports: Ports): NodeJS.ProcessEnv {
   const userData = app.getPath("userData");
-  const dataDir = app.isPackaged ? path.join(userData, "data") : process.env.ALPHASCOPE_DATA_DIR || "";
-  // Packaged builds read API keys from <userData>/alphascope.env (dev uses the repo .env).
-  const fileEnv = app.isPackaged ? readEnvFile(path.join(userData, "alphascope.env")) : {};
+  const dataDir = app.isPackaged ? path.join(userData, "data") : process.env.QUANTDECK_DATA_DIR || "";
+  // Packaged builds read API keys from <userData>/quantdeck.env (dev uses the repo .env).
+  const fileEnv = app.isPackaged ? readEnvFile(path.join(userData, "quantdeck.env")) : {};
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     ...fileEnv,
-    ALPHASCOPE_API_PORT: String(ports.api),
-    ALPHASCOPE_WORKER_PORT: String(ports.worker),
-    ALPHASCOPE_DESKTOP: "1",
+    QUANTDECK_API_PORT: String(ports.api),
+    QUANTDECK_WORKER_PORT: String(ports.worker),
+    QUANTDECK_DESKTOP: "1",
     PYTHONUNBUFFERED: "1",
   };
-  if (dataDir) env.ALPHASCOPE_DATA_DIR = dataDir;
-  if (app.isPackaged) env.ALPHASCOPE_STATIC_DIR = path.join(process.resourcesPath, "web");
+  if (dataDir) env.QUANTDECK_DATA_DIR = dataDir;
+  if (app.isPackaged) env.QUANTDECK_STATIC_DIR = path.join(process.resourcesPath, "web");
   return env;
 }
 

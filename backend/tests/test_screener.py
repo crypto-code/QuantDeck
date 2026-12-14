@@ -16,7 +16,7 @@ from app.services import screener
 from app.utils import utcnow
 
 
-# ── unit: apply_filters ──────────────────────────────────────────────────────
+# -- unit: apply_filters ------------------------------------------------------
 
 
 def _frame() -> pd.DataFrame:
@@ -80,7 +80,7 @@ def test_frame_to_rows_json_safe():
     assert set(rows[0]) == set(screener.FIELDS)
 
 
-# ── API ──────────────────────────────────────────────────────────────────────
+# -- API ----------------------------------------------------------------------
 
 
 async def _seed(session_factory) -> None:

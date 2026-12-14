@@ -83,7 +83,7 @@ export function InsightPanel({ symbol, enabled }: { symbol: string; enabled: boo
               <InfoTip
                 term="composite_score"
                 size={11}
-                current={`${score > 0 ? "+" : ""}${score.toFixed(3)} → ${insight.stance ?? "neutral"} (bullish above +0.22, bearish below −0.22). Confidence ${Math.round(
+                current={`${score > 0 ? "+" : ""}${score.toFixed(3)} -> ${insight.stance ?? "neutral"} (bullish above +0.22, bearish below -0.22). Confidence ${Math.round(
                   (insight.confidence ?? 0) * 100,
                 )}% reflects how many components agree.`}
               />
@@ -116,7 +116,7 @@ export function InsightPanel({ symbol, enabled }: { symbol: string; enabled: boo
         {insight.components && (
           <div className="grid grid-cols-2 gap-x-4 gap-y-2">
             <div className="col-span-2 -mb-1 flex items-center justify-between text-[9px] uppercase tracking-wider text-mist-500">
-              <span>Components (−1 to +1)</span>
+              <span>Components (-1 to +1)</span>
               <InfoTip term="signal_components" size={10} />
             </div>
             {Object.entries(insight.components).map(([key, value]) => {

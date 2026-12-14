@@ -20,9 +20,9 @@ FEATURE_VERSION = 1  # bump when feature schema changes to invalidate caches
 class SymbolData:
     symbol: str
     dates: list[str]           # YYYY-MM-DD strings, trading days
-    features: np.ndarray       # shape (T, F) — normalized feature matrix
-    closes: np.ndarray         # shape (T,) — raw close prices
-    opens: np.ndarray          # shape (T,) — open prices (execution price)
+    features: np.ndarray       # shape (T, F) - normalized feature matrix
+    closes: np.ndarray         # shape (T,) - raw close prices
+    opens: np.ndarray          # shape (T,) - open prices (execution price)
     feature_names: list[str]
 
 
@@ -59,7 +59,7 @@ def load_rl_dataset(
 
     for symbol, frame in frames.items():
         if frame is None or frame.empty:
-            log.warning("Empty frame for %s — skipped", symbol)
+            log.warning("Empty frame for %s - skipped", symbol)
             continue
         idx = pd.to_datetime(frame.index)
         mask = (idx >= start_ts) & (idx <= end_ts)
@@ -71,7 +71,7 @@ def load_rl_dataset(
         dates = [str(d)[:10] for d in sub.index]
         all_dates.update(dates)
 
-        # Feature matrix — fill missing cols with 0
+        # Feature matrix - fill missing cols with 0
         feat_matrix = np.zeros((len(sub), len(feature_cols)), dtype=np.float32)
         for i, col in enumerate(feature_cols):
             if col in sub.columns:
@@ -101,7 +101,7 @@ def load_rl_dataset(
         if all(d in set(sd.dates) for sd in symbol_data.values())
     )
     if len(common) < 20:
-        raise ValueError(f"Only {len(common)} common trading days — need >= 20")
+        raise ValueError(f"Only {len(common)} common trading days - need >= 20")
 
     valid_symbols = [s for s in symbols if s in symbol_data]
     return RLDataset(
@@ -116,7 +116,7 @@ def load_rl_dataset(
 def get_obs_at(dataset: RLDataset, date: str, seq_len: int = 20) -> np.ndarray:
     """Return observation vector at `date` for all symbols.
 
-    Shape: (N_symbols × (F + 2) + N_symbols + 3,) where +2 is H5/H10 placeholder (zeros for now).
+    Shape: (N_symbols x (F + 2) + N_symbols + 3,) where +2 is H5/H10 placeholder (zeros for now).
     """
     n = len(dataset.symbols)
     f = dataset.feature_dim

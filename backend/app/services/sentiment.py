@@ -54,7 +54,7 @@ class SentimentEngine:
             from app.config import settings
 
             device = "cpu"
-            if os.environ.get("ALPHASCOPE_SENTIMENT_MPS") == "1":
+            if os.environ.get("QUANTDECK_SENTIMENT_MPS") == "1":
                 if settings.device in ("auto", "mps") and torch.backends.mps.is_available():
                     device = "mps"
             tokenizer = AutoTokenizer.from_pretrained(settings.sentiment_model)
@@ -169,7 +169,7 @@ class SentimentEngine:
             from app.config import settings
 
             device = "cpu"
-            if os.environ.get("ALPHASCOPE_SENTIMENT_MPS") == "1":
+            if os.environ.get("QUANTDECK_SENTIMENT_MPS") == "1":
                 try:
                     import torch
 

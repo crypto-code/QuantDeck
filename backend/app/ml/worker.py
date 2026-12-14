@@ -4,6 +4,7 @@ import asyncio
 import logging
 import multiprocessing as mp
 import threading
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Literal, Any
 
@@ -21,9 +22,8 @@ from app.models import ModelRun, TrainingJob
 from app.utils import iso, utcnow
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
-log = logging.getLogger("alphascope.ml")
+log = logging.getLogger("quantdeck.ml")
 
-app = FastAPI(title="AlphaScope ML Worker", version="1.0")
 _train_lock = asyncio.Lock()
 # Training runs in a child process: CPU-bound feature building and model fitting would
 # otherwise hold the GIL and starve this server's event loop (health checks time out and the
@@ -58,8 +58,9 @@ class TrainRequest(BaseModel):
     tune_hyperparams: bool = False
 
 
-@app.on_event("startup")
-async def startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # --- startup ---
     settings.ensure_dirs()
     await init_db()
     configure_threads(4)
@@ -80,14 +81,9 @@ async def startup() -> None:
     threading.Thread(target=_preload, daemon=True).start()
     log.info("ML worker ready on port %s", settings.ml_worker_port)
 
+    yield
 
-@app.get("/")
-async def root() -> dict:
-    return {"service": "alphascope-ml", "status": "ok"}
-
-
-@app.on_event("shutdown")
-async def shutdown() -> None:
+    # --- shutdown ---
     proc = _train_proc
     if proc is not None and proc.is_alive():
         log.warning("Stopping training process %s for worker shutdown", proc.pid)
@@ -95,6 +91,14 @@ async def shutdown() -> None:
         await asyncio.to_thread(proc.join, 10)
         if proc.is_alive():
             proc.kill()
+
+
+app = FastAPI(title="QuantDeck ML Worker", version="1.0", lifespan=lifespan)
+
+
+@app.get("/")
+async def root() -> dict:
+    return {"service": "quantdeck-ml", "status": "ok"}
 
 
 async def _reconcile_stale_jobs() -> None:

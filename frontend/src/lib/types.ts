@@ -465,7 +465,7 @@ export interface PeersResponse {
   symbol: string;
   sector: string;
   peers: PeerItem[];
-  /** Percentile rank (0–100) of the subject vs peers; null when not computable. */
+  /** Percentile rank (0-100) of the subject vs peers; null when not computable. */
   ranks: Record<string, number | null>;
 }
 
@@ -637,7 +637,7 @@ export interface MonitoringResponse {
 }
 
 
-// ── M2: portfolios, risk, imports ────────────────────────────────────────────
+// -- M2: portfolios, risk, imports --------------------------------------------
 
 export interface PortfolioInfo {
   id: number;
@@ -692,7 +692,7 @@ export interface PortfolioRisk {
   error?: string;
 }
 
-// ── M2: screener ─────────────────────────────────────────────────────────────
+// -- M2: screener -------------------------------------------------------------
 
 export type ScreenFieldKind = "pct" | "ratio" | "money" | "num" | "str";
 
@@ -735,7 +735,7 @@ export interface SavedScreen {
   updated_at: string | null;
 }
 
-// ── M2: macro / breadth / sectors ────────────────────────────────────────────
+// -- M2: macro / breadth / sectors --------------------------------------------
 
 export interface MacroSeries {
   id: string;
@@ -809,7 +809,7 @@ export interface SectorsResponse {
   error?: string;
 }
 
-// ── M2: earnings detail, filings search/summary, workspaces ──────────────────
+// -- M2: earnings detail, filings search/summary, workspaces ------------------
 
 export interface EarningsEstimate {
   eps_avg: number | null;
@@ -891,6 +891,7 @@ export interface SimTrade {
   datetime?: string;
   symbol: string;
   action: "buy" | "sell";
+  side?: string | null;
   shares: number;
   price: number;
   dollar_amount: number;
@@ -931,6 +932,7 @@ export interface SimResult {
   metrics: SimMetrics;
   benchmark: SimBenchmark;
   agent_type?: "rl" | "rule_based";
+  ga?: { fitness: number; genome?: Record<string, unknown> } | null;
 }
 
 export interface SimRun {
@@ -958,9 +960,42 @@ export interface SimGroupRunSummary {
   partial_equity_curve: SimEquityPoint[];
   latest_pnl_usd: number;
   sharpe: number | null;
+  fitness?: number | null;
   error: string | null;
   generation?: number | null;
   result?: SimResult | null;
+}
+
+export interface SimGroupWinner {
+  runId: string;
+  label: string;
+  generation: number | null;
+  selectionBasis: "fitness" | "sharpe" | "return";
+  score: number;
+  genome: Record<string, unknown> | null;
+  metrics: SimMetrics | null;
+  result?: SimResult | null;
+}
+
+export interface SimGroupResponse {
+  runs: SimGroupRunSummary[];
+  best_sharpe: { label: string; sharpe: number } | null;
+  winner: SimGroupWinner | null;
+  all_done: boolean;
+}
+
+export interface SimOrderInstruction {
+  symbol: string;
+  side: "BUY" | "SELL" | "SELL_SHORT" | "BUY_TO_COVER";
+  shares: number;
+  referencePrice: number;
+  notional: number;
+  note?: string;
+}
+
+export interface SimDayOrders {
+  date: string;
+  orders: SimOrderInstruction[];
 }
 
 export interface SimGroupEvent {

@@ -13,7 +13,7 @@ function weekOf(dateStr: string) {
   sun.setDate(mon.getDate() + 6);
   const f = (x: Date) => x.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const key = `${mon.getFullYear()}-${String(mon.getMonth() + 1).padStart(2, "0")}-${String(mon.getDate()).padStart(2, "0")}`;
-  return { key, label: `Week of ${f(mon)} – ${f(sun)}` };
+  return { key, label: `Week of ${f(mon)} - ${f(sun)}` };
 }
 
 function groupByWeek(events: MacroRelease[]) {
@@ -115,8 +115,8 @@ export function ReleaseCalendar({
       {data && (
         <p className="text-[10px] text-mist-600">
           Source: {data.source === "FRED" ? "FRED release calendar" : "static schedule (estimated dates)"}
-          {data.as_of ? ` · updated ${timeAgo(data.as_of)}` : ""}. “Scheduled” dates are confirmed by the publisher;
-          “Estimated” dates follow the usual cadence and may shift.
+          {data.as_of ? ` · updated ${timeAgo(data.as_of)}` : ""}. "Scheduled" dates are confirmed by the publisher;
+          "Estimated" dates follow the usual cadence and may shift.
         </p>
       )}
     </div>

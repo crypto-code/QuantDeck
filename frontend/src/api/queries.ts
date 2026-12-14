@@ -715,7 +715,7 @@ export function useImportAlpaca() {
   });
 }
 
-// ── screener ─────────────────────────────────────────────────────────────────
+// -- screener -----------------------------------------------------------------
 
 export function useScreenFields() {
   return useQuery({
@@ -766,7 +766,7 @@ export function useDeleteScreen() {
   });
 }
 
-// ── macro / breadth / sectors ────────────────────────────────────────────────
+// -- macro / breadth / sectors ------------------------------------------------
 
 export function useMacroHistory(series: string[] = [], days = 730) {
   const ids = series.join(",");
@@ -801,7 +801,7 @@ export function useSectors() {
   });
 }
 
-// ── earnings detail / filings search / workspaces ────────────────────────────
+// -- earnings detail / filings search / workspaces ----------------------------
 
 export function useEarningsDetail(symbol: string, enabled = true) {
   return useQuery({
@@ -1034,5 +1034,5 @@ export function useFeatureImportance(horizon: number) {
   });
 }
 
-// suppress unused import warning — WorkerHealth is used by callers via re-export
+// suppress unused import warning - WorkerHealth is used by callers via re-export
 export type { WorkerHealth, NewsItem };
