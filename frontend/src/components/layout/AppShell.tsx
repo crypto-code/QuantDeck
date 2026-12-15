@@ -24,7 +24,7 @@ export function AppShell() {
       });
       // Desktop shell: also raise a native notification when the window isn't focused.
       if (desktop && !document.hasFocus()) {
-        void desktop.notify(alert.symbol ? `AlphaScope · ${alert.symbol}` : "AlphaScope", alert.message);
+        void desktop.notify(alert.symbol ? `QuantDeck · ${alert.symbol}` : "QuantDeck", alert.message);
       }
     }
   });
@@ -61,7 +61,7 @@ export function AppShell() {
           </motion.div>
         </main>
         <footer className="hidden items-center justify-between px-8 pb-6 text-[10px] text-mist-500 lg:flex">
-          <span>AlphaScope · local-first research terminal</span>
+          <span>QuantDeck · local-first research terminal</span>
           <span className="flex items-center gap-3">
             <Link to="/models" className="inline-flex items-center gap-1 hover:text-mist-300">
               Model registry <ArrowUpRight className="h-3 w-3" />

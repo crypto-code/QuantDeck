@@ -10,7 +10,7 @@ import {
 import { ApiError } from "@/api/client";
 import type { PortfolioInfo } from "@/lib/types";
 
-const STORAGE_KEY = "alphascope.portfolioId";
+const STORAGE_KEY = "quantdeck.portfolioId";
 
 function readStored(): number | null {
   try {

@@ -328,7 +328,7 @@ function EnsembleCard({ ensemble }: { ensemble: EnsembleSummary }) {
                 className="flex items-center justify-between text-[9px] text-mist-500"
               >
                 <span className="num">
-                  {slice.from} -> {slice.to}
+                  {slice.from} {"->"} {slice.to}
                 </span>
                 <span
                   className={cn(

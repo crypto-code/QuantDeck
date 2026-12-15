@@ -16,7 +16,7 @@ data/cache/
 data/models/versions/
 
 */.venv/
-*/alphascope_backend.egg-info/
+*/quantdeck_backend.egg-info/
 .env
 
 # Python bytecode

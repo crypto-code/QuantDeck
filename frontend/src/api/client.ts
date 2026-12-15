@@ -1,4 +1,4 @@
-const TOKEN_KEY = "alphascope.token";
+const TOKEN_KEY = "quantdeck.token";
 
 let accessToken: string | null = localStorage.getItem(TOKEN_KEY);
 let refreshing: Promise<boolean> | null = null;
@@ -10,7 +10,7 @@ let refreshing: Promise<boolean> | null = null;
  */
 type AuthMessage = { type: "token"; token: string } | { type: "logout" };
 const channel: BroadcastChannel | null =
-  typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("alphascope.auth") : null;
+  typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("quantdeck.auth") : null;
 
 channel?.addEventListener("message", (event: MessageEvent<AuthMessage>) => {
   const msg = event.data;
@@ -18,7 +18,7 @@ channel?.addEventListener("message", (event: MessageEvent<AuthMessage>) => {
     accessToken = msg.token;
   } else if (msg?.type === "logout") {
     accessToken = null;
-    window.dispatchEvent(new CustomEvent("alphascope:logout-sync"));
+    window.dispatchEvent(new CustomEvent("quantdeck:logout-sync"));
   }
 });
 
@@ -71,7 +71,7 @@ export function refreshToken(stale: string | null = accessToken): Promise<boolea
       return doRefresh();
     };
     const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
-    refreshing = (locks ? locks.request("alphascope.refresh", run) : run()).finally(() => {
+    refreshing = (locks ? locks.request("quantdeck.refresh", run) : run()).finally(() => {
       refreshing = null;
     });
   }
@@ -101,7 +101,7 @@ async function request<T>(
     const ok = await refreshToken(sent);
     if (ok) return request<T>(path, init, false);
     setToken(null);
-    window.dispatchEvent(new CustomEvent("alphascope:unauthorized"));
+    window.dispatchEvent(new CustomEvent("quantdeck:unauthorized"));
   }
 
   if (!res.ok) {

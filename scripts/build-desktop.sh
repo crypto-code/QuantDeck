@@ -11,7 +11,7 @@ echo "==> frontend"
 echo "==> backend (PyInstaller)"
 PY="$ROOT/backend/.venv/bin/python"
 "$PY" -m pip show pyinstaller >/dev/null 2>&1 || "$PY" -m pip install "pyinstaller>=6.10"
-(cd "$ROOT" && "$PY" -m PyInstaller desktop/pyinstaller/alphascope.spec \
+(cd "$ROOT" && "$PY" -m PyInstaller desktop/pyinstaller/quantdeck.spec \
   --distpath build/pyinstaller --workpath build/pyinstaller-work --noconfirm)
 
 echo "==> electron ($TARGET)"

@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 
-const apiPort = process.env.ALPHASCOPE_API_PORT ?? "8011";
+const apiPort = process.env.QUANTDECK_API_PORT ?? "8011";
 const devPort = Number(process.env.VITE_PORT ?? 5173);
 
 export default defineConfig({

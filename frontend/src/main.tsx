@@ -18,7 +18,7 @@ const queryClient = new QueryClient({
   },
 });
 
-window.addEventListener("alphascope:unauthorized", () => {
+window.addEventListener("quantdeck:unauthorized", () => {
   useAuth.getState().clear();
 });
 

@@ -57,7 +57,7 @@ const COL_TERM: Record<string, GlossaryKey> = {
   forecast_h10: "forecast",
 };
 
-const COLUMNS_KEY = "alphascope.screener.columns";
+const COLUMNS_KEY = "quantdeck.screener.columns";
 
 function loadColumns(): string[] {
   try {

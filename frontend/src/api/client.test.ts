@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const TOKEN_KEY = "alphascope.token";
+const TOKEN_KEY = "quantdeck.token";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -58,7 +58,7 @@ describe("token refresh lock", () => {
     const { refreshToken } = await loadClient();
 
     await expect(refreshToken(null)).resolves.toBe(true);
-    expect(request).toHaveBeenCalledWith("alphascope.refresh", expect.any(Function));
+    expect(request).toHaveBeenCalledWith("quantdeck.refresh", expect.any(Function));
   });
 
   it("clears the session and signals logout when refresh fails", async () => {
@@ -68,11 +68,11 @@ describe("token refresh lock", () => {
     ));
     const { api, getToken } = await loadClient();
     const onUnauthorized = vi.fn();
-    window.addEventListener("alphascope:unauthorized", onUnauthorized);
+    window.addEventListener("quantdeck:unauthorized", onUnauthorized);
 
     await expect(api.get("/api/a")).rejects.toMatchObject({ status: 401 });
     expect(getToken()).toBeNull();
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
-    window.removeEventListener("alphascope:unauthorized", onUnauthorized);
+    window.removeEventListener("quantdeck:unauthorized", onUnauthorized);
   });
 });

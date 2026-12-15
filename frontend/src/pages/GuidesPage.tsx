@@ -83,7 +83,7 @@ export function GuidesPage() {
           Guides
         </h1>
         <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-mist-500">
-          How AlphaScope ingests data, builds forecasts, evaluates models, and runs as a local macOS
+          How QuantDeck ingests data, builds forecasts, evaluates models, and runs as a local macOS
           service. Everything here is research tooling, not investment advice.
         </p>
       </div>
@@ -294,7 +294,7 @@ export function GuidesPage() {
           ))}
         </div>
         <p className="mt-3 text-[9.5px] leading-relaxed text-mist-600">
-          AlphaScope runs entirely on this machine. Market data depends on the configured Alpaca and
+          QuantDeck runs entirely on this machine. Market data depends on the configured Alpaca and
           Finnhub keys; missing keys degrade to seeded data rather than failing the app.
         </p>
       </section>

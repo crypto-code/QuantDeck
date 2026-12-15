@@ -9,11 +9,11 @@ export interface DesktopBridge {
 
 declare global {
   interface Window {
-    alphascope?: DesktopBridge;
+    quantdeck?: DesktopBridge;
   }
 }
 
-export const desktop: DesktopBridge | undefined = typeof window !== "undefined" ? window.alphascope : undefined;
+export const desktop: DesktopBridge | undefined = typeof window !== "undefined" ? window.quantdeck : undefined;
 
 /** True when this page is a chromeless detached window (`?window=1`). */
 export function isChromeless(search: string = typeof window !== "undefined" ? window.location.search : ""): boolean {
@@ -28,7 +28,7 @@ export function openTickerWindow(symbol: string): void {
   }
   window.open(
     `/ticker/${encodeURIComponent(symbol)}?window=1`,
-    `alphascope-${symbol}`,
+    `quantdeck-${symbol}`,
     "popup,width=1100,height=760",
   );
 }

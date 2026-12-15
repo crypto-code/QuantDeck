@@ -499,7 +499,7 @@ const G = {
     title: "Options chain",
     what: "Listed call and put contracts for the selected expiry, with prices, activity, implied volatility and (optionally) Black-Scholes greeks.",
     read: "IV is colored amber above 30% and red above 60%. Rows flagged Unusual trade far above their normal activity.",
-    caveat: "Data is delayed. "m" marks IV solved from the bid/ask mid because the vendor value was missing.",
+    caveat: 'Data is delayed. "m" marks IV solved from the bid/ask mid because the vendor value was missing.',
   },
   ad_line: {
     title: "Advance-decline line",

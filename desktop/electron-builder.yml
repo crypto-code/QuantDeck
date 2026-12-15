@@ -1,6 +1,6 @@
 # Unsigned builds. Signing/notarization/auto-update are deferred until credentials exist.
-appId: app.alphascope.desktop
-productName: AlphaScope
+appId: app.quantdeck.desktop
+productName: QuantDeck
 directories:
   output: release
   buildResources: build
@@ -9,9 +9,9 @@ files:
   - package.json
 extraResources:
   # PyInstaller one-folder bundle (scripts/build-desktop.sh puts it here)
-  - from: ../build/pyinstaller/alphascope
+  - from: ../build/pyinstaller/quantdeck
     to: backend
-  # Built SPA, served by the bundled API via ALPHASCOPE_STATIC_DIR
+  # Built SPA, served by the bundled API via QUANTDECK_STATIC_DIR
   - from: ../frontend/dist
     to: web
   - from: build/trayTemplate.png

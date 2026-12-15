@@ -1,4 +1,4 @@
-# <img src="logo.png" height="32" alt=""/> QuantDeck: AI Equity Research Terminal - Live Market Data, NLP Sentiment, Multi-Model Forecasting & Trading Simulation
+# <img src="./assets/logo.png" height="32" alt=""/> QuantDeck: AI Equity Research Terminal - Live Market Data, NLP Sentiment, Multi-Model Forecasting & Trading Simulation
 
 Local-first AI equity research terminal: live quotes over WebSocket, news aggregation
 with FinBERT sentiment scoring, technical and fundamental analysis, an ensemble of
@@ -7,6 +7,8 @@ tracking, strategy simulation with RL and genetic-algorithm agents, and a large-
 screener. Everything runs on one machine - FastAPI + SQLite + a standalone scheduler
 on the backend, React + Vite on the frontend, and a dedicated ML worker for model
 training and inference.
+
+<img src="./assets/demo.png" alt="Demo Screenshot" width="100%">
 
 ## Features
 

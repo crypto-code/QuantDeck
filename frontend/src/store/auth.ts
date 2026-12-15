@@ -55,7 +55,7 @@ export const useAuth = create<AuthStore>((set) => ({
 
 // Another window logged out -> drop this window's session too.
 if (typeof window !== "undefined") {
-  window.addEventListener("alphascope:logout-sync", () => {
+  window.addEventListener("quantdeck:logout-sync", () => {
     useAuth.setState({ user: null, status: "guest" });
   });
 }
