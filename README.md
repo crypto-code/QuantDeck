@@ -1,4 +1,10 @@
-# <img src="./assets/logo.png" height="32" alt=""/> QuantDeck: AI Equity Research Terminal - Live Market Data, NLP Sentiment, Multi-Model Forecasting & Trading Simulation
+<div>
+  <h1>
+    <img src="logo.png" height=100px align="left"/>
+    QuantDeck: AI Equity Research Terminal - Live Market Data, NLP Sentiment, Multi-Model Forecasting &amp; Trading Simulation
+  </h1>
+</div>
+
 
 Local-first AI equity research terminal: live quotes over WebSocket, news aggregation
 with FinBERT sentiment scoring, technical and fundamental analysis, an ensemble of
